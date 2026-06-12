@@ -1,0 +1,37 @@
+{
+  "Home": {
+    "established": "Established in 2026",
+    "heroTitleLine1": "Cultivating Greenery for the ",
+    "heroTitleLine2": "Modern Sanctuary",
+    "heroDescription": "Bespoke botanical collections designed to transform your living space into a refined gallery of exotic flora.",
+    "viewCollection": "View collection",
+    "addedToFavorites": "Added to favorites",
+    "heroImageAlt": "Lush Monstera Deliciosa in a minimalist white-walled conservatory.",
+    "indoorImageAlt": "Selection of rare tropical plants in a high-end minimalist interior.",
+    "luxuryIndoorTitle": "Luxury Indoor Selection",
+    "luxuryIndoorDescription": "Hand-picked varieties for architectural brilliance.",
+    "discoverSelection": "Discover the selection",
+    "outdoorImageAlt": "Outdoor collection of sculptural succulents and rare palms.",
+    "exoticOutdoorTitle": "Exotic Outdoor",
+    "exploreVarieties": "Explore the varieties",
+    "comingSoon": "Coming soon",
+    "gardenSculpturesTitle": "Bespoke Garden Sculptures",
+    "gardenSculpturesDescription": "Blending fine craftsmanship with organic life.",
+    "notifyMe": "Notify me",
+    "newArrivals": "New arrivals",
+    "summerArchive": "The Summer Archive",
+    "viewAllProducts": "View all products",
+    "philosophyQuote": "Plants are the silent language of a home full of soul.",
+    "philosophyLabel": "The Verdora Philosophy",
+    "joinConservatory": "Join the conservatory",
+    "newsletterDescription": "Receive personalized care guides, priority access to rare species, and décor inspiration delivered straight to your inbox.",
+    "emailPlaceholder": "Email address",
+    "subscribe": "Subscribe",
+    "newsletterImageAlt": "Sunlight filtering through large palm leaves."
+  },
+  "Navbar": {
+    "home": "Home",
+    "collection": "Collection",
+    "rareSpecies": "Rare species"
+  }
+}

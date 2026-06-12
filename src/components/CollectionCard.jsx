@@ -1,0 +1,127 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Heart, Sun, CloudRain, Sprout, MapPin, Flame, CloudSun, Droplets, Leaf, Shield, Zap } from "lucide-react";
+
+/* ─── Badge config ─────────────────────────────────────────── */
+const BADGE = {
+  rare:       { label: "Rare Find",  className: "bg-on-tertiary-container text-white" },
+  bestseller: { label: "Bestseller", className: "bg-primary text-white" },
+  new:        { label: "New In",     className: "bg-secondary text-white" },
+};
+
+/* ─── Light icon by level ──────────────────────────────────── */
+const LIGHT_ICON = {
+  low:    { icon: CloudSun,  className: "text-blue-400" },
+  medium: { icon: Sun,       className: "text-amber-400" },
+  high:   { icon: Flame,     className: "text-orange-500" },
+};
+
+/* ─── Watering icon by level ───────────────────────────────── */
+const WATER_ICON = {
+  low:    { icon: Droplets,  className: "text-sky-300" },
+  medium: { icon: CloudRain, className: "text-sky-500" },
+  high:   { icon: CloudRain, className: "text-blue-600" },
+};
+
+/* ─── Care icon by level ───────────────────────────────────── */
+const CARE_ICON = {
+  easy:     { icon: Shield, className: "text-green-500" },
+  moderate: { icon: Leaf,   className: "text-amber-400" },
+  expert:   { icon: Zap,    className: "text-red-400" },
+};
+
+/* ─── Meta pill ────────────────────────────────────────────── */
+function MetaPill({ label, value, iconEl }) {
+  return (
+    <div className="flex flex-col gap-1 bg-surface-container-low px-3 py-2.5 min-w-0">
+      <span className="font-label-sm text-[9px] uppercase tracking-[0.15em] text-on-surface-variant/50">
+        {label}
+      </span>
+      <div className="flex items-center gap-1.5">
+        {iconEl}
+        <span className="font-body-md text-[12px] text-primary truncate leading-snug">
+          {value}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ─── CollectionCard ───────────────────────────────────────── */
+export default function CollectionCard({ plant, isFavorite = false, onToggleFavorite }) {
+  const badge = plant.badge ? BADGE[plant.badge] : null;
+
+  const light = LIGHT_ICON[plant.light.level];
+  const water = WATER_ICON[plant.watering.level];
+  const care  = CARE_ICON[plant.care.level];
+
+  return (
+    <article className="group flex flex-col gap-0">
+
+      {/* ── Image ── */}
+      <Link href={`/plant/${plant.id}`} className="block">
+        <div className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
+          <Image
+           src={`/images/${plant.image}.jpg`}
+            alt={plant.name}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+
+          {badge && (
+            <span className={`absolute top-4 left-4 ${badge.className} font-label-sm text-[9px] uppercase tracking-[0.18em] px-3 py-1`}>
+              {badge.label}
+            </span>
+          )}
+
+          <button
+            aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+            onClick={(e) => { e.preventDefault(); onToggleFavorite(); }}
+            className={[
+              "absolute top-4 right-4 w-8 h-8 flex items-center justify-center",
+              "bg-background/80 backdrop-blur-sm",
+              "opacity-0 group-hover:opacity-100 transition-opacity duration-300",
+              isFavorite ? "text-on-tertiary-container" : "text-on-surface-variant",
+            ].join(" ")}
+          >
+            <Heart size={15} className={isFavorite ? "fill-on-tertiary-container" : ""} />
+          </button>
+        </div>
+      </Link>
+
+      {/* ── Name ── */}
+      <div className="pt-4 pb-3">
+        <Link href={`/plant/${plant.id}`} className="hover:text-on-tertiary-container transition-colors">
+          <h3 className="font-headline-md text-headline-md text-primary leading-tight">{plant.name}</h3>
+        </Link>
+      </div>
+
+      {/* ── Metadata grid 2×2 ── */}
+      <div className="grid grid-cols-2 gap-1.5">
+        <MetaPill
+          label="Origin"
+          value={plant.origin}
+          iconEl={<MapPin size={11} className="text-primary/40 shrink-0" />}
+        />
+        <MetaPill
+          label="Light"
+          value={plant.light.label}
+          iconEl={<light.icon size={11} className={`${light.className} shrink-0`} />}
+        />
+        <MetaPill
+          label="Watering"
+          value={plant.watering.label}
+          iconEl={<water.icon size={11} className={`${water.className} shrink-0`} />}
+        />
+        <MetaPill
+          label="Care"
+          value={plant.care.label}
+          iconEl={<care.icon size={11} className={`${care.className} shrink-0`} />}
+        />
+      </div>
+    </article>
+  );
+}

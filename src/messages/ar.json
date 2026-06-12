@@ -1,0 +1,40 @@
+{
+  "Home": {
+    "established": "تأسست في 2026",
+    "heroTitleLine1": "تنسيق المساحات الخضراء ",
+    "heroTitleLine2": "للمنزل العصري",
+    "heroDescription": "مجموعات نباتية مصممة خصيصاً لتحويل مساحتك إلى صالة عرض راقية للنباتات النادرة.",
+    "viewCollection": "عرض المجموعة",
+    "addToFavorites": "أضف إلى المفضلة",
+    "addedToFavorites": "تمت الإضافة إلى المفضلة",
+    "heroImageAlt": "نبات مونستيرا ديليسيوزا في شرفة بيضاء بتصميم بسيط.",
+    "indoorImageAlt": "تشكيلة نباتات استوائية نادرة في ديكور داخلي راقٍ.",
+    "luxuryIndoorTitle": "تشكيلة داخلية فاخرة",
+    "luxuryIndoorDescription": "أصناف مختارة بعناية لتألق معماري.",
+    "discoverSelection": "اكتشف التشكيلة",
+    "outdoorImageAlt": "تشكيلة خارجية من النباتات العصارية النادرة والنخيل.",
+    "exoticOutdoorTitle": "نباتات خارجية استثنائية",
+    "exploreVarieties": "استكشف الأصناف",
+    "comingSoon": "قريباً",
+    "gardenSculpturesTitle": "منحوتات حدائق مخصصة",
+    "gardenSculpturesDescription": "دمج الحرفية الفنية مع الحياة العضوية.",
+    "notifyMe": "أعلمني",
+    "newArrivals": "وصل حديثاً",
+    "summerArchive": "أرشيف الصيف",
+    "viewAllProducts": "عرض جميع المنتجات",
+    "philosophyQuote": "النباتات هي اللغة الصامتة لمنزل مليء بالروح.",
+    "philosophyLabel": "فلسفة فيردورا",
+    "joinConservatory": "انضم إلى Conservatory",
+    "newsletterDescription": "احصل على دليل العناية المخصص، وصول مبكر للأنواع النادرة، وإلهام للتصميم الداخلي مباشرة في بريدك.",
+    "emailPlaceholder": "البريد الإلكتروني",
+    "subscribe": "اشترك",
+    "newsletterImageAlt": "ضوء الشمس يتسلل عبر أوراق النخيل الكبيرة."
+  },
+  
+  "Navbar": {
+    "home": "الرئيسية",
+    "collection": "المجموعة",
+    "rareSpecies": "الأنواع النادرة"
+  }
+
+}

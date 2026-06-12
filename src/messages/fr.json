@@ -1,0 +1,38 @@
+{
+  "Home": {
+    "established": "Établi en 2026",
+    "heroTitleLine1": "Cultiver la verdure pour le ",
+    "heroTitleLine2": "Sanctuaire moderne",
+    "heroDescription": "Collections botaniques sur mesure conçues pour transformer votre espace de vie en une galerie raffinée de flore exotique.",
+    "viewCollection": "Voir la collection",
+    "addedToFavorites": "Ajouté aux favoris",
+    "heroImageAlt": "Monstera Deliciosa luxuriante dans une véranda minimaliste aux murs blancs.",
+    "indoorImageAlt": "Sélection de plantes tropicales rares dans un intérieur minimaliste haut de gamme.",
+    "luxuryIndoorTitle": "Sélection d'intérieur de luxe",
+    "luxuryIndoorDescription": "Variétés sélectionnées à la main pour une brillance architecturale.",
+    "discoverSelection": "Découvrir la sélection",
+    "outdoorImageAlt": "Collection extérieure de succulentes sculpturales et palmiers rares.",
+    "exoticOutdoorTitle": "Extérieur exotique",
+    "exploreVarieties": "Explorer les variétés",
+    "comingSoon": "Bientôt disponible",
+    "gardenSculpturesTitle": "Sculptures de jardin sur mesure",
+    "gardenSculpturesDescription": "Allier l'artisanat d'art à la vie organique.",
+    "notifyMe": "Me prévenir",
+    "newArrivals": "Nouveautés",
+    "summerArchive": "L'archive de l'été",
+    "viewAllProducts": "Voir tous les produits",
+    "philosophyQuote": "Les plantes sont le langage silencieux d'une maison pleine d'âme.",
+    "philosophyLabel": "La philosophie Verdora",
+    "joinConservatory": "Rejoindre le conservatoire",
+    "newsletterDescription": "Recevez des guides d'entretien personnalisés, un accès prioritaire aux espèces rares, et des inspirations déco directement dans votre boîte mail.",
+    "emailPlaceholder": "Adresse e-mail",
+    "subscribe": "S'abonner",
+    "newsletterImageAlt": "Lumière du soleil filtrant à travers de grandes feuilles de palmier."
+  },
+  "Navbar": {
+    "home": "Accueil",
+    "collection": "Collection",
+    "rareSpecies": "Espèces rares"
+  }
+
+}

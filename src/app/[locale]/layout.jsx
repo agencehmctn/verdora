@@ -1,0 +1,66 @@
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { routing } from "@/i18n/routing";
+import { FavoritesProvider } from "@/context/FavoritesContext";
+import "../globals.css";
+import { Fraunces, Inter, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const amiri = Amiri({
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  variable: "--font-display-ar",
+  display: "swap",
+});
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-body-ar",
+  display: "swap",
+});
+export const metadata = {
+  title: "Botanica",
+  description: "Curating Greenery for the Modern Sanctuary",
+};
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export default async function RootLayout({ children, params }) {
+  const { locale } = await params;
+
+  if (!routing.locales.includes(locale)) {
+    notFound();
+  }
+
+  const messages = await getMessages();
+  const dir = locale === "ar" ? "rtl" : "ltr";
+
+  return (
+    <html lang={locale} dir={dir} className={`scroll-smooth ${fraunces.variable} ${inter.variable} ${amiri.variable} ${plexArabic.variable}`}>
+      <body className="bg-background text-on-surface font-body-md selection:bg-on-tertiary-container selection:text-white">
+        <NextIntlClientProvider messages={messages}>
+          <FavoritesProvider>
+            {children}
+          </FavoritesProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

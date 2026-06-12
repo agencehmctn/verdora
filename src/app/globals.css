@@ -1,26 +1,154 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Enable class-based dark mode (Tailwind v4 defaults to media-query based) */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Colors (Material 3 "Botanica" palette) */
+  --color-secondary-fixed: #cceacf;
+  --color-primary-container: #1a2e22;
+  --color-on-tertiary: #ffffff;
+  --color-on-primary-container: #809686;
+  --color-error-container: #ffdad6;
+  --color-secondary-container: #c9e7cc;
+  --color-on-surface-variant: #424843;
+  --color-surface-container-low: #f2f4f2;
+  --color-on-background: #191c1b;
+  --color-surface-tint: #4e6355;
+  --color-surface-container-highest: #e1e3e1;
+  --color-on-secondary-container: #4e6953;
+  --color-on-tertiary-fixed: #410001;
+  --color-inverse-primary: #b5ccbb;
+  --color-surface-container: #eceeec;
+  --color-tertiary-fixed: #ffdad5;
+  --color-tertiary-container: #5c0002;
+  --color-on-secondary: #ffffff;
+  --color-background: #f8faf8;
+  --color-inverse-surface: #2e3130;
+  --color-surface-dim: #d8dad9;
+  --color-primary-fixed-dim: #b5ccbb;
+  --color-on-secondary-fixed-variant: #334d38;
+  --color-secondary: #4a654f;
+  --color-primary: #05190e;
+  --color-on-tertiary-container: #ff5546;
+  --color-on-primary-fixed-variant: #374b3e;
+  --color-primary-fixed: #d0e8d6;
+  --color-inverse-on-surface: #eff1ef;
+  --color-on-error-container: #93000a;
+  --color-on-primary-fixed: #0b1f14;
+  --color-surface-bright: #f8faf8;
+  --color-on-secondary-fixed: #062010;
+  --color-surface: #f8faf8;
+  --color-tertiary: #350001;
+  --color-on-primary: #ffffff;
+  --color-on-tertiary-fixed-variant: #930005;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-variant: #e1e3e1;
+  --color-outline-variant: #c3c8c2;
+  --color-on-error: #ffffff;
+  --color-error: #ba1a1a;
+  --color-on-surface: #191c1b;
+  --color-secondary-fixed-dim: #b0ceb4;
+  --color-outline: #737873;
+  --color-surface-container-high: #e6e9e7;
+  --color-tertiary-fixed-dim: #ffb4aa;
+
+  /* Border radius */
+  --radius: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+
+  /* Spacing tokens (px-margin-desktop, max-w-container-max, gap-gutter, ...) */
+  --spacing-unit: 8px;
+  --spacing-margin-desktop: 64px;
+  --spacing-container-max: 1280px;
+  --spacing-gutter: 24px;
+  --spacing-margin-mobile: 20px;
+
+  /* Font families
+     Latin font first, Arabic font as fallback — the browser automatically
+     uses the Arabic glyphs for Arabic text and the Latin font for the rest.
+     Variables are injected by next/font in app/[locale]/layout.jsx:
+       --font-display     -> Fraunces (latin titles)
+       --font-display-ar  -> Amiri (arabic titles)
+       --font-body        -> Inter (latin body)
+       --font-body-ar     -> IBM Plex Sans Arabic (arabic body) */
+  --font-headline-lg: var(--font-display), var(--font-display-ar), serif;
+  --font-label-sm: var(--font-body), var(--font-body-ar), sans-serif;
+  --font-body-lg: var(--font-body), var(--font-body-ar), sans-serif;
+  --font-headline-md: var(--font-display), var(--font-display-ar), serif;
+  --font-body-md: var(--font-body), var(--font-body-ar), sans-serif;
+  --font-display-lg: var(--font-display), var(--font-display-ar), serif;
+  --font-display-lg-mobile: var(--font-display), var(--font-display-ar), serif;
+
+  /* Font sizes (with matching line-height / weight / letter-spacing) */
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 1.3;
+  --text-headline-lg--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 1;
+  --text-label-sm--letter-spacing: 0.05em;
+  --text-label-sm--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--font-weight: 400;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 1.4;
+  --text-headline-md--font-weight: 600;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.6;
+  --text-body-md--font-weight: 400;
+
+  --text-display-lg: 64px;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 40px;
+  --text-display-lg-mobile--line-height: 1.2;
+  --text-display-lg-mobile--font-weight: 700;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f8faf8;
+  color: #191c1b;
+  font-family: var(--font-body), var(--font-body-ar), sans-serif;
+}
+
+/* Raw heading tags (without a Tailwind font class) inherit the display font */
+h1,
+h2,
+h3,
+.logo {
+  font-family: var(--font-display), var(--font-display-ar), serif;
+}
+
+/* Fraunces looks more dramatic at large sizes with optical sizing on */
+h1,
+.font-display-lg,
+.font-display-lg-mobile {
+  font-optical-sizing: auto;
+}
+
+.glass-header {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.soft-shadow {
+  box-shadow: 0 20px 40px -15px rgba(74, 101, 79, 0.08);
+}
+
+::selection {
+  background-color: #ff5546;
+  color: #ffffff;
 }
