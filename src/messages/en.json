@@ -107,7 +107,9 @@
       "cuba-florida": "Cuba & Florida",
       "southeast-asia": "Southeast Asia",
       "madagascar": "Madagascar",
-       "arabian-peninsula": "Arabian Peninsula"
+       "arabian-peninsula": "Arabian Peninsula",
+       "brazil": "Brazil",
+       "china": "China"
     }
   },
   
@@ -267,6 +269,19 @@
   "tip3Title": "Cleaner Air",
   "tip3Body": "Known for filtering the air, place it in the bedroom or office for a healthier atmosphere."
 },
+"middlemist-red": {
+  "heroDescription": "With its vivid pink, many-petalled blooms, Middlemist's Red is one of the rarest plants on Earth — only two known specimens survive worldwide.",
+  "storyTitle": "The rarest flower in the world",
+  "storyParagraph1": "Originally from China, Middlemist's Red was brought to England in 1804 and then vanished entirely from the wild, leaving just two known specimens in the world today.",
+  "storyParagraph2": "With its intricate, rose-like camellia blooms, Middlemist's Red embodies absolute rarity — a living treasure beyond price.",
+  "quote": "To own Middlemist's Red is to guard the rarest bloom history has ever known.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it plenty of indirect light, away from the harsh direct sun that can stress its foliage.",
+  "tip2Title": "Acidic Soil",
+  "tip2Body": "Like any camellia, it prefers well-draining acidic soil and dislikes lime in water and soil.",
+  "tip3Title": "Stability and Patience",
+  "tip3Body": "It needs stable conditions and meticulous care — reserved for expert hands alone."
+},
     "ghost-orchid": {
       "heroDescription": "Enigmatic and leafless, the Ghost Orchid seems to float in mid-air — one of the rarest and most coveted plants in the world.",
       "storyTitle": "The floating mystery of Cuba and Florida",
@@ -293,6 +308,19 @@
   "tip3Title": "Regular Watering",
   "tip3Body": "Water when the surface soil dries out, without waterlogging, and avoid wetting the foliage."
 },
+"black-orchid": {
+  "heroDescription": "With its near-black, deeply pigmented blooms, the Black Orchid is one of the most mysterious and coveted plants — a symbol of rare elegance.",
+  "storyTitle": "The dark jewel of Brazil",
+  "storyParagraph1": "Native to the forests of Brazil, the Black Orchid captivates with its deeply pigmented flowers that appear velvety black in dim light.",
+  "storyParagraph2": "Rare and delicate, it rewards the patient grower with extraordinary blooms that make it a true treasure among collectors worldwide.",
+  "quote": "The Black Orchid isn't just a flower — it's a mystery slowly unfolding.",
+  "tip1Title": "Dim Light",
+  "tip1Body": "It needs indirect light that mimics forest shade; never expose it to direct sun, which scorches its blooms.",
+  "tip2Title": "High Humidity",
+  "tip2Body": "Maintain a humid, stable atmosphere; it thrives in a climate close to a tropical greenhouse.",
+  "tip3Title": "Balanced Watering",
+  "tip3Body": "Water regularly without waterlogging, letting the roots breathe between waterings."
+},
 "aloe-vera": {
   "heroDescription": "With its fleshy leaves full of soothing gel, the Aloe Vera pairs clean beauty with medicinal virtues prized since antiquity.",
   "storyTitle": "The succulent of a thousand virtues",
@@ -305,6 +333,19 @@
   "tip2Body": "Let the soil dry out completely between waterings; excess water rots its roots.",
   "tip3Title": "Good Drainage",
   "tip3Body": "Use a cactus mix in a pot with drainage holes: it hates sitting in water."
+},
+"spider-plant": {
+  "heroDescription": "With its arching striped leaves and dangling spider-like plantlets, the Spider Plant is one of the easiest and most generous houseplants around.",
+  "storyTitle": "The generous spider from South Africa",
+  "storyParagraph1": "Native to South Africa, the Spider Plant is known for its arching, striped foliage and the little plantlets that dangle from long stems like hanging spiders.",
+  "storyParagraph2": "Hardy, forgiving, and quick to multiply, it purifies the air and fills hangers with elegance, making it ideal for beginners and trailing displays alike.",
+  "quote": "The Spider Plant gives you a new plant every time you care for it.",
+  "tip1Title": "Flexible Light",
+  "tip1Body": "It thrives from low light to bright indirect light, though good light brings out its crisp white stripes.",
+  "tip2Title": "Easy Propagation",
+  "tip2Body": "Snip off one of the plantlets and place it in water or soil; it roots quickly into a plant of its own.",
+  "tip3Title": "Regular Watering",
+  "tip3Body": "Keep it lightly moist and avoid fluoride-rich water, which can scorch the leaf tips."
 }
   },
   

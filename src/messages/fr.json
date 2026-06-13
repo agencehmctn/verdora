@@ -107,7 +107,9 @@
       "cuba-florida": "Cuba et Floride",
        "southeast-asia": "Asie du Sud-Est",
        "madagascar": "Madagascar",
-       "arabian-peninsula": "Péninsule arabique"
+       "arabian-peninsula": "Péninsule arabique",
+       "brazil": "Brésil",
+       "china": "Chine"
     }
   },
   
@@ -280,6 +282,7 @@
       "tip3Title": "Ne pas déranger",
       "tip3Body": "Extrêmement sensible, elle réclame stabilité et patience — réservée aux mains expertes."
     },
+    
     "geranium": {
   "heroDescription": "Avec ses bouquets de fleurs généreuses et son feuillage parfumé, le Géranium à grandes fleurs est l'incontournable des balcons ensoleillés.",
   "storyTitle": "La star colorée des balcons",
@@ -293,6 +296,32 @@
   "tip3Title": "Arrosage régulier",
   "tip3Body": "Arrosez quand la terre sèche en surface, sans détremper, et évitez de mouiller le feuillage."
 },
+"middlemist-red": {
+  "heroDescription": "Avec ses fleurs roses éclatantes aux multiples pétales, le Middlemist's Red est l'une des plantes les plus rares de la planète — seuls deux spécimens connus subsistent dans le monde.",
+  "storyTitle": "La fleur la plus rare du monde",
+  "storyParagraph1": "Originaire de Chine, le Middlemist's Red fut introduit en Angleterre en 1804 avant de disparaître totalement à l'état sauvage, ne laissant que deux spécimens connus dans le monde aujourd'hui.",
+  "storyParagraph2": "Avec ses fleurs de camélia délicates évoquant la rose, le Middlemist's Red incarne la rareté absolue — un trésor vivant qui n'a pas de prix.",
+  "quote": "Posséder un Middlemist's Red, c'est veiller sur la floraison la plus rare que l'histoire ait connue.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière indirecte abondante, à l'écart du soleil direct qui peut épuiser son feuillage.",
+  "tip2Title": "Sol acide",
+  "tip2Body": "Comme tout camélia, il préfère un sol acide bien drainé et déteste le calcaire dans l'eau et la terre.",
+  "tip3Title": "Stabilité et patience",
+  "tip3Body": "Il réclame des conditions stables et des soins méticuleux — réservé aux mains expertes."
+},
+"black-orchid": {
+  "heroDescription": "Avec ses fleurs profondément pigmentées, presque noires, l'Orchidée Noire est l'une des plantes les plus mystérieuses et convoitées — un symbole d'élégance rare.",
+  "storyTitle": "Le joyau sombre du Brésil",
+  "storyParagraph1": "Originaire des forêts du Brésil, l'Orchidée Noire fascine par ses fleurs intensément pigmentées qui paraissent d'un noir velouté sous une lumière tamisée.",
+  "storyParagraph2": "Rare et délicate, elle récompense le cultivateur patient par une floraison extraordinaire qui en fait un véritable trésor pour les collectionneurs du monde entier.",
+  "quote": "L'Orchidée Noire n'est pas qu'une fleur — c'est un mystère qui se dévoile lentement.",
+  "tip1Title": "Lumière tamisée",
+  "tip1Body": "Elle a besoin d'une lumière indirecte imitant l'ombre de la forêt ; ne l'exposez jamais au soleil direct, qui brûle ses fleurs.",
+  "tip2Title": "Humidité élevée",
+  "tip2Body": "Maintenez une atmosphère humide et stable ; elle prospère dans un climat proche d'une serre tropicale.",
+  "tip3Title": "Arrosage équilibré",
+  "tip3Body": "Arrosez régulièrement sans détremper, en laissant les racines respirer entre deux arrosages."
+},
 "aloe-vera": {
   "heroDescription": "Avec ses feuilles charnues remplies de gel apaisant, l'Aloe vera allie beauté épurée et vertus médicinales reconnues depuis l'Antiquité.",
   "storyTitle": "La succulente aux mille vertus",
@@ -305,6 +334,19 @@
   "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; l'excès d'eau fait pourrir ses racines.",
   "tip3Title": "Bon drainage",
   "tip3Body": "Utilisez un terreau pour cactées dans un pot percé : elle déteste avoir les pieds dans l'eau."
+},
+"spider-plant": {
+  "heroDescription": "Avec ses feuilles arquées et rayées et ses plantules retombantes comme de petites araignées, le Chlorophytum est l'une des plantes d'intérieur les plus faciles et généreuses.",
+  "storyTitle": "L'araignée généreuse d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, le Chlorophytum est réputé pour son feuillage arqué et rayé et pour ses petites plantules qui pendent au bout de longues tiges comme des araignées suspendues.",
+  "storyParagraph2": "Robuste, indulgent et prompt à se multiplier, il purifie l'air et habille les suspensions avec élégance, ce qui en fait l'idéal des débutants et des compositions retombantes.",
+  "quote": "Le Chlorophytum vous offre une nouvelle plante à chaque fois que vous en prenez soin.",
+  "tip1Title": "Lumière flexible",
+  "tip1Body": "Il prospère de la lumière faible à la lumière vive indirecte, mais une bonne lumière révèle ses rayures blanches.",
+  "tip2Title": "Bouturage facile",
+  "tip2Body": "Coupez une plantule et placez-la dans l'eau ou la terre ; elle s'enracine rapidement en une plante autonome.",
+  "tip3Title": "Arrosage régulier",
+  "tip3Body": "Maintenez un léger niveau d'humidité et évitez l'eau riche en fluor, qui peut brûler le bout des feuilles."
 }
   },
 
