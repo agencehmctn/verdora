@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 function InstagramIcon() {
   return (
@@ -18,26 +21,36 @@ function FacebookIcon() {
   );
 }
 
-const footerLinks = {
-  Discover: [
-    { label: "Collection", href: "/collection" },
-    { label: "Rare Species", href: "/collection/rare" },
-    { label: "Botanical Journal", href: "#" },
-  ],
-  Service: [
-    { label: "Shipping", href: "#" },
-    { label: "Returns", href: "#" },
-    { label: "Plant Care Consult", href: "#" },
-    { label: "Contact", href: "#" },
-  ],
-};
+const footerSections = [
+  {
+    titleKey: "discover",
+    links: [
+      { labelKey: "collection", href: "/collection" },
+      { labelKey: "rareSpecies", href: "/collection/rare" },
+      { labelKey: "journal", href: "#" },
+    ],
+  },
+  {
+    titleKey: "service",
+    links: [
+      { labelKey: "shipping", href: "#" },
+      { labelKey: "returns", href: "#" },
+      { labelKey: "consult", href: "#" },
+      { labelKey: "contact", href: "#" },
+    ],
+  },
+];
 
 const socials = [
-  { href: "#", icon: InstagramIcon, label: "Instagram" },
+  { href: "https://www.instagram.com/verdora.plant", icon: InstagramIcon, label: "Instagram" },
   { href: "#", icon: FacebookIcon, label: "Facebook" },
 ];
 
+const legalKeys = ["privacy", "terms", "cookies"];
+
 export default function Footer() {
+  const t = useTranslations("Footer");
+
   return (
     <footer className="w-full mt-20 bg-surface-container-low">
       <div className="h-px bg-gradient-to-r from-transparent via-on-tertiary-container/40 to-transparent" />
@@ -51,7 +64,6 @@ export default function Footer() {
               href="/"
               className="flex items-center gap-2 w-fit hover:opacity-75 transition-opacity"
             >
-              {/* Inline V icon — mirrors Navbar */}
               <svg viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-7 w-auto text-primary" aria-hidden="true">
                 <path d="M24 18 C18 10, 8 8, 10 2 C10 2, 22 4, 26 16" fill="#6B7F5E" opacity="0.85" />
                 <path d="M25 22 C30 14, 40 14, 38 8 C38 8, 28 10, 24 20" fill="#8A9E78" opacity="0.9" />
@@ -64,7 +76,7 @@ export default function Footer() {
             </Link>
 
             <p className="font-body-md text-on-surface-variant leading-relaxed max-w-[200px]">
-              Curating greenery for the modern sanctuary since 2024.
+              {t("tagline")}
             </p>
 
             {/* Social icons */}
@@ -83,19 +95,19 @@ export default function Footer() {
           </div>
 
           {/* Nav columns */}
-          {Object.entries(footerLinks).map(([section, links]) => (
-            <div key={section}>
+          {footerSections.map((section) => (
+            <div key={section.titleKey}>
               <h4 className="font-label-sm text-label-sm uppercase tracking-widest text-primary mb-8">
-                {section}
+                {t(section.titleKey)}
               </h4>
               <ul className="space-y-4">
-                {links.map(({ label, href }) => (
-                  <li key={label}>
+                {section.links.map(({ labelKey, href }) => (
+                  <li key={labelKey}>
                     <Link
                       href={href}
                       className="font-body-md text-on-surface-variant hover:text-on-tertiary-container transition-colors duration-200"
                     >
-                      {label}
+                      {t(`links.${labelKey}`)}
                     </Link>
                   </li>
                 ))}
@@ -103,40 +115,21 @@ export default function Footer() {
             </div>
           ))}
 
-          {/* Newsletter */}
-          <div>
-            <h4 className="font-label-sm text-label-sm uppercase tracking-widest text-primary mb-8">
-              Newsletter
-            </h4>
-            <p className="font-body-md text-on-surface-variant mb-6 leading-relaxed">
-              Early access to rare species &amp; care guides.
-            </p>
-            <div className="flex flex-col gap-3">
-              <input
-                type="email"
-                placeholder="Email Address"
-                className="bg-background border border-outline-variant px-4 py-3 font-body-md text-primary placeholder:text-on-surface-variant/50 focus:outline-none focus:border-on-tertiary-container transition-colors"
-              />
-              <button className="bg-on-tertiary-container text-white font-label-sm text-label-sm uppercase tracking-widest px-4 py-3 hover:brightness-110 transition-all">
-                Subscribe
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Bottom bar */}
         <div className="mt-16 pt-8 border-t border-outline-variant/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <p className="font-body-md text-on-surface-variant text-sm">
-            © 2024 Verdora. All rights reserved.
+            {t("rights")}
           </p>
           <div className="flex gap-6">
-            {["Privacy", "Terms", "Cookies"].map((item) => (
+            {legalKeys.map((key) => (
               <a
-                key={item}
+                key={key}
                 href="#"
                 className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant hover:text-primary transition-colors text-[10px]"
               >
-                {item}
+                {t(`legal.${key}`)}
               </a>
             ))}
           </div>

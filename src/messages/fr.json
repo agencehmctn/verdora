@@ -28,11 +28,314 @@
     "emailPlaceholder": "Adresse e-mail",
     "subscribe": "S'abonner",
     "newsletterImageAlt": "Lumière du soleil filtrant à travers de grandes feuilles de palmier."
+  ,    "loadMore": "Voir plus",
+"showLess": "Voir moins"
   },
   "Navbar": {
     "home": "Accueil",
     "collection": "Collection",
     "rareSpecies": "Espèces rares"
-  }
+  },
+  "Collection": {
+    "season": "Printemps 2026",
+    "title": "Notre Collection",
+    "description": "Une sélection raffinée d'espèces rares et exotiques, choisies pour les intérieurs élégants. Chaque spécimen est une œuvre d'art vivante.",
+    "speciesCount": "{count} espèces",
+    "sortAsc": "Trier A → Z",
+    "sortDesc": "Trier Z → A",
+    "noResults": "Aucune plante ne correspond à ces filtres.",
+    "resetFilters": "Réinitialiser les filtres",
+    "joinSociety": "Rejoindre la société botanique",
+    "loadMore": "Voir plus",
+"showLess": "Voir moins"
+  },
+  "Filter": {
+    "categoryLabel": "Catégorie",
+    "filter": "Filtrer",
+    "reset": "Réinitialiser ({count})",
+    "groups": {
+      "light": "Lumière",
+      "watering": "Arrosage",
+      "care": "Entretien"
+    },
+    "category": {
+      "all": "Tout",
+      "indoor": "Intérieur",
+      "outdoor": "Extérieur"
+    },
+    "level": {
+      "low": "Faible",
+      "medium": "Moyen",
+      "high": "Élevé",
+      "easy": "Facile",
+      "moderate": "Modéré",
+      "expert": "Expert"
+    }
+  },
+
+
+  "Card": {
+    "origin": "Origine",
+    "light": "Lumière",
+    "watering": "Arrosage",
+    "care": "Entretien",
+    "addToFavorites": "Ajouter aux favoris",
+    "removeFromFavorites": "Retirer des favoris",
+    "imageAlt": "{name} en pot, photographié sur fond neutre",
+    "badge": {
+      "rare": "Trouvaille rare",
+      "bestseller": "Meilleure vente",
+      "new": "Nouveauté"
+    },
+    "lightValue": {
+      "brightIndirect": "Lumière vive indirecte",
+      "moderate": "Modérée",
+      "fullSun": "Plein soleil",
+      "dappledShade": "Ombre tachetée",
+       "lowToBright": "Faible à vive"
+    },
+    "wateringValue": {
+      "weekly": "Hebdomadaire",
+      "biWeekly": "Bimensuel",
+      "mistingOnly": "Brumisation uniquement",
+       "rarely": "Rarement"
+    },
+    "origins": {
+      "west-africa": "Afrique de l'Ouest",
+      "central-america": "Amérique centrale",
+      "south-africa": "Afrique du Sud",
+      "cuba-florida": "Cuba et Floride",
+       "southeast-asia": "Asie du Sud-Est",
+       "madagascar": "Madagascar",
+       "arabian-peninsula": "Péninsule arabique"
+    }
+  },
+  
+  "Rare": {
+    "tagline": "Édition limitée",
+    "title": "Espèces rares",
+    "description": "Des spécimens introuvables ailleurs — chacun cultivé avec soin et disponible en très petites quantités.",
+    "speciesCount": "{count} espèces",
+    "sortAsc": "Trier A → Z",
+    "sortDesc": "Trier Z → A",
+    "noResults": "Aucune plante rare ne correspond à ces filtres.",
+    "resetFilters": "Réinitialiser les filtres",
+    "newsletterTitle": "Soyez les premiers informés",
+    "newsletterDescription": "Les arrivages rares partent vite. Abonnez-vous pour accéder en avant-première aux nouveaux spécimens avant leur mise en ligne.",
+    "emailPlaceholder": "Adresse e-mail",
+    "subscribe": "S'abonner"
+  },
+
+  "Plant": {
+    "similarTitle": "Plantes similaires",
+"similarSubtitle": "D'autres trésors botaniques à découvrir.",
+    "notFound": "Plante introuvable.",
+    "backToCollection": "Retour à la collection",
+    "collection": "Collection",
+    "categoryIndoor": "Essentiel d'intérieur",
+    "categoryOutdoor": "Sélection d'extérieur",
+    "heroDescription": "Un spécimen raffiné, célébré pour son feuillage spectaculaire et sa présence architecturale — une sculpture vivante pour le sanctuaire moderne.",
+    "added": "Ajouté aux favoris",
+    "addToFavorites": "Ajouter aux favoris",
+    "careProfileTitle": "Profil d'entretien",
+    "careProfileSubtitle": "Un guide pour que votre compagnon botanique s'épanouisse.",
+    "care": {
+      "origin": "Origine",
+      "light": "Lumière",
+      "watering": "Arrosage",
+      "maintenance": "Entretien"
+    },
+    "storyTitle": "La majesté sculpturale des tropiques",
+    "storyParagraph1": "Originaire des luxuriantes forêts tropicales humides, le {name} a voyagé du sol de la forêt jusqu'aux sommets du design d'intérieur moderne. Sa silhouette apporte un rare caractère architectural à tout espace de vie.",
+    "storyParagraph2": "Au-delà de sa forme saisissante, il est un symbole de résilience et de longévité — une sculpture vivante qui évolue avec le temps, devenant plus expressive à mesure qu'elle s'installe dans son sanctuaire.",
+    "quote": "Une maison soignée n'est complète qu'avec le caractère architectural de la nature.",
+    "stylingTipLabel": "Astuce déco {n}",
+    "stylingTips": {
+      "tip1Title": "Le coin signature",
+      "tip1Body": "Placez votre plante dans un coin aux tons neutres où son feuillage vert vif peut ressortir. Utilisez un support haut pour lui donner de la hauteur et de la présence.",
+      "tip2Title": "Contraste de textures",
+      "tip2Body": "Associez les larges feuilles à des matières texturées comme le lin, le bois brut ou les tapis tissés à la main pour un rendu organique équilibré.",
+      "tip3Title": "Support de grimpe",
+      "tip3Body": "À mesure qu'elle grandit, offrez-lui un tuteur en mousse. Cela favorise la croissance verticale et crée un effet jungle spectaculaire, même dans les petits appartements urbains."
+    },
+    "ctaTitle": "Faites entrer le sanctuaire chez vous",
+    "ctaAdopt": "Adopter cette plante"
+  },
+
+  "PlantContent": {
+    "fiddle-leaf-fig": {
+      "heroDescription": "Reconnaissable à ses grandes feuilles nervurées en forme de violon, le Figuier Lyre est l'incarnation du drame botanique pour intérieurs raffinés.",
+      "storyTitle": "L'élégance verticale venue d'Afrique de l'Ouest",
+      "storyParagraph1": "Originaire des forêts tropicales d'Afrique de l'Ouest, le Figuier Lyre s'est imposé comme la pièce maîtresse du design d'intérieur contemporain grâce à ses feuilles spectaculaires.",
+      "storyParagraph2": "Exigeant mais gratifiant, il récompense les soins attentifs par une croissance majestueuse, devenant un véritable arbre d'intérieur au fil des années.",
+      "quote": "Une seule feuille de Figuier Lyre suffit à transformer une pièce en galerie.",
+      "tip1Title": "Lumière constante",
+      "tip1Body": "Placez-le près d'une fenêtre lumineuse sans soleil direct, et évitez de le déplacer : il déteste les changements d'emplacement.",
+      "tip2Title": "Feuilles propres",
+      "tip2Body": "Essuyez régulièrement ses grandes feuilles avec un chiffon humide pour maximiser la photosynthèse et préserver leur éclat.",
+      "tip3Title": "Rotation douce",
+      "tip3Body": "Tournez le pot d'un quart de tour chaque semaine pour une croissance équilibrée vers la lumière."
+    },
+    "kalanchoe": {
+  "heroDescription": "Avec ses fleurs vives groupées en bouquets et ses feuilles charnues, le Kalanchoé apporte une touche de couleur durable et sans effort.",
+  "storyTitle": "La fleuriste résistante de Madagascar",
+  "storyParagraph1": "Originaire de Madagascar, le Kalanchoé est une succulente qui conjugue la robustesse des plantes grasses avec une floraison généreuse et éclatante.",
+  "storyParagraph2": "Peu exigeant et longtemps fleuri, il illumine un rebord de fenêtre des semaines durant, ce qui en fait un cadeau et une plante d'intérieur de choix.",
+  "quote": "Le Kalanchoé prouve qu'une plante facile peut aussi être spectaculaire.",
+  "tip1Title": "Beaucoup de lumière",
+  "tip1Body": "Offrez-lui une lumière vive, voire du soleil direct : c'est la clé d'une floraison abondante et répétée.",
+  "tip2Title": "Arrosage parcimonieux",
+  "tip2Body": "Comme toute succulente, laissez la terre sécher entre deux arrosages et évitez l'excès d'eau.",
+  "tip3Title": "Relancer la floraison",
+  "tip3Body": "Retirez les fleurs fanées et offrez-lui des nuits plus longues et sombres pour stimuler une nouvelle floraison."
+},
+    "monstera-deliciosa": {
+      "heroDescription": "Avec ses feuilles fendues iconiques, la Monstera Deliciosa apporte une touche de jungle tropicale tout en restant remarquablement facile à vivre.",
+      "storyTitle": "La splendeur fendue d'Amérique centrale",
+      "storyParagraph1": "Native des forêts tropicales d'Amérique centrale, la Monstera grimpe naturellement vers la lumière, développant ses célèbres perforations à mesure qu'elle mûrit.",
+      "storyParagraph2": "Symbole de longévité et d'abondance, elle s'épanouit avec peu d'efforts, ce qui en fait la favorite des amateurs comme des collectionneurs.",
+      "quote": "La Monstera ne se contente pas de pousser, elle raconte une histoire à chaque nouvelle feuille.",
+      "tip1Title": "Offrez-lui un tuteur",
+      "tip1Body": "Un tuteur en mousse encourage la croissance verticale et des feuilles plus grandes et plus fendues.",
+      "tip2Title": "Lumière indirecte",
+      "tip2Body": "Une lumière vive mais filtrée favorise les fenestrations caractéristiques sans brûler le feuillage.",
+      "tip3Title": "Arrosage modéré",
+      "tip3Body": "Laissez sécher les premiers centimètres de terre entre deux arrosages pour éviter l'excès d'eau."
+    },
+    "pothos": {
+  "heroDescription": "Avec ses lianes retombantes et son feuillage panaché, le Pothos est la plante grimpante par excellence — généreuse, vigoureuse et infaillible.",
+  "storyTitle": "La grimpante généreuse d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire des forêts tropicales d'Asie du Sud-Est, le Pothos grimpe et retombe avec aisance, habillant étagères et suspensions de ses cascades de feuilles en cœur.",
+  "storyParagraph2": "Quasi increvable, il pardonne les oublis d'arrosage et s'épanouit dans presque toutes les lumières, ce qui en fait la première plante idéale pour tout débutant.",
+  "quote": "Le Pothos grandit partout où on lui laisse un peu de place.",
+  "tip1Title": "Lumière flexible",
+  "tip1Body": "Il prospère de l'ombre légère à la lumière vive ; plus la lumière est forte, plus son feuillage panaché est marqué.",
+  "tip2Title": "Bouturage facile",
+  "tip2Body": "Coupez une tige sous un nœud, placez-la dans l'eau, et elle développera des racines en quelques jours.",
+  "tip3Title": "Taille régulière",
+  "tip3Body": "Pincez les tiges trop longues pour encourager une croissance dense et touffue."
+},
+    "birds-of-paradise": {
+      "heroDescription": "Aux allures de palmier tropical, l'Oiseau de Paradis offre un feuillage spectaculaire et, avec patience, des fleurs en forme d'oiseau en plein vol.",
+      "storyTitle": "L'exubérance tropicale d'Afrique du Sud",
+      "storyParagraph1": "Originaire d'Afrique du Sud, l'Oiseau de Paradis tire son nom de ses fleurs extraordinaires évoquant le plumage d'un oiseau exotique.",
+      "storyParagraph2": "Robuste et imposant, il apporte une verticalité luxuriante et devient le point focal naturel de tout espace lumineux.",
+      "quote": "Peu de plantes rivalisent avec la prestance théâtrale de l'Oiseau de Paradis.",
+      "tip1Title": "Beaucoup de lumière",
+      "tip1Body": "Placez-le dans l'endroit le plus lumineux possible ; le plein soleil favorise la floraison.",
+      "tip2Title": "Espace généreux",
+      "tip2Body": "Ses larges feuilles ont besoin d'espace pour se déployer sans s'abîmer contre les murs ou meubles.",
+      "tip3Title": "Humidité ambiante",
+      "tip3Body": "Une brumisation occasionnelle reproduit son climat natal et garde le feuillage en pleine santé."
+    },
+    "euphorbia-milii": {
+  "heroDescription": "Aussi appelée couronne d'épines, l'Euphorbia milii allie tiges épineuses et petites fleurs vives qui s'épanouissent presque toute l'année.",
+  "storyTitle": "La couronne d'épines de Madagascar",
+  "storyParagraph1": "Originaire de Madagascar, l'Euphorbia milii est une succulente arbustive qui contraste ses tiges hérissées d'épines avec des bractées colorées d'un charme inattendu.",
+  "storyParagraph2": "Résistante à la sécheresse et étonnamment florifère, elle récompense le moindre rayon de soleil par une floraison généreuse et durable.",
+  "quote": "L'Euphorbia milii prouve que la beauté sait aussi se défendre.",
+  "tip1Title": "Soleil abondant",
+  "tip1Body": "Placez-la en pleine lumière : c'est la condition d'une floraison continue tout au long de l'année.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Laissez la terre sécher entre deux arrosages ; comme toute succulente, elle craint l'excès d'eau.",
+  "tip3Title": "Manipuler avec soin",
+  "tip3Body": "Ses épines et sa sève laiteuse sont irritantes : portez des gants et tenez-la hors de portée des enfants."
+},
+    "coleus": {
+  "heroDescription": "Avec son feuillage aux couleurs flamboyantes et changeantes, le Coléus est une explosion de teintes vives qui rivalise avec n'importe quelle fleur.",
+  "storyTitle": "La palette vivante d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, le Coléus est cultivé non pour ses fleurs mais pour ses feuilles spectaculaires, mêlant vert, pourpre, rose et bordeaux dans des motifs uniques.",
+  "storyParagraph2": "Rapide et facile à vivre, il transforme un coin terne en tableau coloré, et se multiplie sans effort par simple bouturage.",
+  "quote": "Le Coléus prouve qu'une feuille peut être aussi éclatante qu'une fleur.",
+  "tip1Title": "Couleurs préservées",
+  "tip1Body": "Offrez-lui une lumière vive mais indirecte : trop de soleil pâlit ses teintes, trop d'ombre les ternit.",
+  "tip2Title": "Sol humide",
+  "tip2Body": "Gardez la terre légèrement humide en permanence ; il déteste se dessécher complètement.",
+  "tip3Title": "Pincer pour étoffer",
+  "tip3Body": "Pincez les extrémités et retirez les boutons floraux pour favoriser un feuillage dense et touffu."
+},
+    "snake-plant": {
+  "heroDescription": "Avec ses feuilles dressées comme des lames, la Sansevière est l'une des plantes d'intérieur les plus robustes et les plus faciles à vivre.",
+  "storyTitle": "La résistante venue d'Afrique de l'Ouest",
+  "storyParagraph1": "Originaire d'Afrique de l'Ouest, la Sansevière est réputée pour sa robustesse exceptionnelle : elle prospère là où d'autres plantes renoncent.",
+  "storyParagraph2": "Symbole de purification de l'air et de sérénité, elle s'adapte à presque toutes les conditions, ce qui en fait la plante idéale pour les débutants comme pour les espaces exigeants.",
+  "quote": "La Sansevière ne demande presque rien et offre beaucoup.",
+  "tip1Title": "Tolérante à tout",
+  "tip1Body": "Elle s'accommode aussi bien d'un coin sombre que d'une lumière vive, ce qui la rend imbattable en intérieur.",
+  "tip2Title": "Arrosage minimal",
+  "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; en hiver, une fois par mois suffit largement.",
+  "tip3Title": "Air plus pur",
+  "tip3Body": "Connue pour filtrer l'air, placez-la dans la chambre ou le bureau pour une atmosphère plus saine."
+},
+    "ghost-orchid": {
+      "heroDescription": "Énigmatique et sans feuilles, l'Orchidée Fantôme semble flotter dans les airs — l'une des plantes les plus rares et convoitées au monde.",
+      "storyTitle": "Le mystère flottant de Cuba et de Floride",
+      "storyParagraph1": "Vivant accrochée aux arbres des marécages de Cuba et de Floride, l'Orchidée Fantôme ne possède pas de feuilles : elle se nourrit grâce à ses racines vertes photosynthétiques.",
+      "storyParagraph2": "Sa fleur blanche éthérée, apparaissant rarement, lui a valu son nom et une aura de légende parmi les collectionneurs du monde entier.",
+      "quote": "Posséder une Orchidée Fantôme, c'est veiller sur un fragment de mystère vivant.",
+      "tip1Title": "Humidité élevée",
+      "tip1Body": "Elle exige une atmosphère constamment humide, proche de celle d'une serre tropicale.",
+      "tip2Title": "Lumière tamisée",
+      "tip2Body": "Reproduisez l'ombre dense de la canopée : jamais de soleil direct sur ses racines.",
+      "tip3Title": "Ne pas déranger",
+      "tip3Body": "Extrêmement sensible, elle réclame stabilité et patience — réservée aux mains expertes."
+    },
+    "geranium": {
+  "heroDescription": "Avec ses bouquets de fleurs généreuses et son feuillage parfumé, le Géranium à grandes fleurs est l'incontournable des balcons ensoleillés.",
+  "storyTitle": "La star colorée des balcons",
+  "storyParagraph1": "Originaire d'Afrique du Sud, le Géranium à grandes fleurs séduit par ses corolles éclatantes qui fleurissent sans relâche du printemps à l'automne.",
+  "storyParagraph2": "Robuste, florifère et peu exigeant, il habille jardinières et rebords de fenêtre d'une explosion de couleurs, pour un entretien minimal.",
+  "quote": "Un balcon sans géranium est un balcon qui attend ses couleurs.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui une exposition bien ensoleillée : plus il reçoit de lumière, plus il fleurit abondamment.",
+  "tip2Title": "Fleurs fanées",
+  "tip2Body": "Retirez régulièrement les fleurs fanées pour stimuler une floraison continue et durable.",
+  "tip3Title": "Arrosage régulier",
+  "tip3Body": "Arrosez quand la terre sèche en surface, sans détremper, et évitez de mouiller le feuillage."
+},
+"aloe-vera": {
+  "heroDescription": "Avec ses feuilles charnues remplies de gel apaisant, l'Aloe vera allie beauté épurée et vertus médicinales reconnues depuis l'Antiquité.",
+  "storyTitle": "La succulente aux mille vertus",
+  "storyParagraph1": "Originaire de la péninsule arabique, l'Aloe vera est cultivé depuis des millénaires pour le gel cicatrisant et hydratant que renferment ses feuilles.",
+  "storyParagraph2": "Quasi indestructible, elle prospère dans la sécheresse et la lumière, ce qui en fait une plante d'intérieur aussi décorative que pratique.",
+  "quote": "L'Aloe vera est une pharmacie vivante posée sur le rebord de la fenêtre.",
+  "tip1Title": "Soleil généreux",
+  "tip1Body": "Placez-la dans un endroit très lumineux ; un manque de soleil étiole ses feuilles et les rend molles.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; l'excès d'eau fait pourrir ses racines.",
+  "tip3Title": "Bon drainage",
+  "tip3Body": "Utilisez un terreau pour cactées dans un pot percé : elle déteste avoir les pieds dans l'eau."
+}
+  },
+
+  "Footer": {
+    "tagline": "Nous cultivons la verdure pour le sanctuaire moderne depuis 2024.",
+    "discover": "Découvrir",
+    "service": "Service",
+    "links": {
+      "collection": "Collection",
+      "rareSpecies": "Espèces rares",
+      "journal": "Journal botanique",
+      "shipping": "Livraison",
+      "returns": "Retours",
+      "consult": "Conseil en entretien",
+      "contact": "Contact"
+    },
+    "rights": "© 2024 Verdora. Tous droits réservés.",
+    "legal": {
+      "privacy": "Confidentialité",
+      "terms": "Conditions",
+      "cookies": "Cookies"
+    }
+  },
+  "Metadata": {
+  "home": "Accueil",
+  "collection": "Notre Collection",
+  "rare": "Espèces rares",
+  "description": "Nous cultivons la verdure pour le sanctuaire moderne"
+}
+
+
+
 
 }

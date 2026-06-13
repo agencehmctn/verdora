@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { useTranslations } from "next-intl";
 import { SlidersHorizontal, X, Sun, CloudSun, Flame, Droplets, CloudRain, Shield, Leaf, Zap, LayoutGrid } from "lucide-react";
 import { categoryOptions, levelOptions, filterGroups } from "@/lib/collection";
 
@@ -72,6 +73,7 @@ export default function FilterPanel({
 }) {
   const panelRef = useRef(null);
   const innerRef = useRef(null);
+  const t = useTranslations("Filter");
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -91,13 +93,13 @@ export default function FilterPanel({
         {/* Category */}
         <div>
           <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">
-            Catégorie
+            {t("categoryLabel")}
           </p>
           <div className="flex flex-wrap gap-2">
             {categoryOptions.map((opt) => (
               <Pill
                 key={opt.value}
-                label={opt.label}
+                label={t(`category.${opt.value}`)}
                 value={opt.value}
                 groupKey="category"
                 active={category === opt.value}
@@ -112,13 +114,13 @@ export default function FilterPanel({
           {filterGroups.map((group) => (
             <div key={group.key}>
               <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">
-                {group.label}
+                {t(`groups.${group.key}`)}
               </p>
               <div className="flex flex-wrap gap-2">
                 {levelOptions[group.key].map((lvl) => (
                   <Pill
                     key={lvl.value}
-                    label={lvl.label}
+                    label={t(`level.${lvl.value}`)}
                     value={lvl.value}
                     groupKey={group.key}
                     active={filters[group.key].has(lvl.value)}
@@ -138,7 +140,7 @@ export default function FilterPanel({
             className="cursor-pointer inline-flex items-center gap-2 font-label-sm text-label-sm uppercase tracking-widest text-on-tertiary-container hover:underline w-fit transition-opacity hover:opacity-70"
           >
             <X size={13} />
-            Réinitialiser ({activeCount})
+            {t("reset", { count: activeCount })}
           </button>
         )}
       </div>
@@ -149,6 +151,7 @@ export default function FilterPanel({
 /* ─── Toggle button ────────────────────────────────────────── */
 export function FilterToggleButton({ open, onClick, activeCount }) {
   const ref = useRef(null);
+  const t = useTranslations("Filter");
 
   const handleClick = () => {
     pop(ref.current);
@@ -170,7 +173,7 @@ export function FilterToggleButton({ open, onClick, activeCount }) {
       ].join(" ")}
     >
       <SlidersHorizontal size={15} />
-      Filtrer
+      {t("filter")}
       {activeCount > 0 && (
         <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-on-tertiary-container text-white text-[9px] font-bold">
           {activeCount}

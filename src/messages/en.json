@@ -1,37 +1,338 @@
 {
   "Home": {
-    "established": "Established in 2026",
-    "heroTitleLine1": "Cultivating Greenery for the ",
-    "heroTitleLine2": "Modern Sanctuary",
+    "established": "Established 2026",
+    "heroTitleLine1": "Cultivating greenery for the ",
+    "heroTitleLine2": "Modern sanctuary",
     "heroDescription": "Bespoke botanical collections designed to transform your living space into a refined gallery of exotic flora.",
     "viewCollection": "View collection",
     "addedToFavorites": "Added to favorites",
-    "heroImageAlt": "Lush Monstera Deliciosa in a minimalist white-walled conservatory.",
+    "heroImageAlt": "Lush Monstera Deliciosa in a minimalist conservatory with white walls.",
     "indoorImageAlt": "Selection of rare tropical plants in a high-end minimalist interior.",
-    "luxuryIndoorTitle": "Luxury Indoor Selection",
+    "luxuryIndoorTitle": "Luxury indoor selection",
     "luxuryIndoorDescription": "Hand-picked varieties for architectural brilliance.",
     "discoverSelection": "Discover the selection",
     "outdoorImageAlt": "Outdoor collection of sculptural succulents and rare palms.",
-    "exoticOutdoorTitle": "Exotic Outdoor",
-    "exploreVarieties": "Explore the varieties",
+    "exoticOutdoorTitle": "Exotic outdoor",
+    "exploreVarieties": "Explore varieties",
     "comingSoon": "Coming soon",
-    "gardenSculpturesTitle": "Bespoke Garden Sculptures",
+    "gardenSculpturesTitle": "Bespoke garden sculptures",
     "gardenSculpturesDescription": "Blending fine craftsmanship with organic life.",
     "notifyMe": "Notify me",
     "newArrivals": "New arrivals",
-    "summerArchive": "The Summer Archive",
+    "summerArchive": "The summer archive",
     "viewAllProducts": "View all products",
-    "philosophyQuote": "Plants are the silent language of a home full of soul.",
-    "philosophyLabel": "The Verdora Philosophy",
+    "philosophyQuote": "Plants are the silent language of a soulful home.",
+    "philosophyLabel": "The Verdora philosophy",
     "joinConservatory": "Join the conservatory",
-    "newsletterDescription": "Receive personalized care guides, priority access to rare species, and décor inspiration delivered straight to your inbox.",
+    "newsletterDescription": "Receive personalized care guides, priority access to rare species, and décor inspiration straight to your inbox.",
     "emailPlaceholder": "Email address",
     "subscribe": "Subscribe",
-    "newsletterImageAlt": "Sunlight filtering through large palm leaves."
+    "newsletterImageAlt": "Sunlight filtering through large palm leaves.",
+  "loadMore": "Load more",
+"showLess": "Show less"
   },
   "Navbar": {
     "home": "Home",
     "collection": "Collection",
     "rareSpecies": "Rare species"
-  }
+  },
+  "Collection": {
+    "season": "Spring 2026",
+    "title": "Our Collection",
+    "description": "A refined selection of rare and exotic species, chosen for elegant interiors. Every specimen is a living work of art.",
+    "speciesCount": "{count} species",
+    "sortAsc": "Sort A → Z",
+    "sortDesc": "Sort Z → A",
+    "noResults": "No plants match these filters.",
+    "resetFilters": "Reset filters",
+    "joinSociety": "Join the Botanical Society",
+  "loadMore": "Load more",
+"showLess": "Show less"
+  },
+  "Filter": {
+    "categoryLabel": "Category",
+    "filter": "Filter",
+    "reset": "Reset ({count})",
+    "groups": {
+      "light": "Light",
+      "watering": "Watering",
+      "care": "Care"
+    },
+    "category": {
+      "all": "All",
+      "indoor": "Indoor",
+      "outdoor": "Outdoor"
+    },
+    "level": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "expert": "Expert"
+    }
+  },
+
+
+  "Card": {
+    "origin": "Origin",
+    "light": "Light",
+    "watering": "Watering",
+    "care": "Care",
+    "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites",
+    "imageAlt": "{name} in a pot, photographed against a neutral background",
+    "badge": {
+      "rare": "Rare Find",
+      "bestseller": "Bestseller",
+      "new": "New In"
+    },
+    "lightValue": {
+      "brightIndirect": "Bright indirect",
+      "moderate": "Moderate",
+      "fullSun": "Full sun",
+      "dappledShade": "Dappled shade",
+      "lowToBright": "Low to bright"
+    },
+    "wateringValue": {
+      "weekly": "Weekly",
+      "biWeekly": "Bi-weekly",
+      "mistingOnly": "Misting only",
+      "rarely": "Rarely"
+    },
+    "origins": {
+      "west-africa": "West Africa",
+      "central-america": "Central America",
+      "south-africa": "South Africa",
+      "cuba-florida": "Cuba & Florida",
+      "southeast-asia": "Southeast Asia",
+      "madagascar": "Madagascar",
+       "arabian-peninsula": "Arabian Peninsula"
+    }
+  },
+  
+  "Rare": {
+    "tagline": "Limited Edition",
+    "title": "Rare Species",
+    "description": "Specimens found nowhere else — each one carefully cultivated and available in very limited quantities.",
+    "speciesCount": "{count} species",
+    "sortAsc": "Sort A → Z",
+    "sortDesc": "Sort Z → A",
+    "noResults": "No rare plants match these filters.",
+    "resetFilters": "Reset filters",
+    "newsletterTitle": "Be First to Know",
+    "newsletterDescription": "Rare arrivals sell out fast. Subscribe to get early access to new specimens before they go public.",
+    "emailPlaceholder": "Email address",
+    "subscribe": "Subscribe"
+  },
+
+  "Plant": {
+    "similarTitle": "Similar plants",
+"similarSubtitle": "More botanical treasures to discover.",
+    "notFound": "Plant not found.",
+    "backToCollection": "Back to collection",
+    "collection": "Collection",
+    "categoryIndoor": "Indoor Essential",
+    "categoryOutdoor": "Outdoor Selection",
+    "heroDescription": "A refined specimen celebrated for its dramatic foliage and architectural presence — a living sculpture for the modern sanctuary.",
+    "added": "Added to favorites",
+    "addToFavorites": "Add to favorites",
+    "careProfileTitle": "Care Profile",
+    "careProfileSubtitle": "A guide to ensuring your botanical companion thrives.",
+    "care": {
+      "origin": "Origin",
+      "light": "Light",
+      "watering": "Watering",
+      "maintenance": "Maintenance"
+    },
+    "storyTitle": "The sculptural majesty of the tropics",
+    "storyParagraph1": "Native to lush tropical rainforests, the {name} has journeyed from the forest floor to the heights of modern interior design. Its silhouette brings rare architectural drama to any living space.",
+    "storyParagraph2": "Beyond its striking form, it is a symbol of resilience and longevity — a living sculpture that evolves over time, growing more expressive as it settles into its sanctuary.",
+    "quote": "A curated home isn't complete without the architectural drama of nature.",
+    "stylingTipLabel": "Styling Tip {n}",
+    "stylingTips": {
+      "tip1Title": "The Statement Corner",
+      "tip1Body": "Place your plant in a neutral-toned corner where its vibrant green foliage can pop. Use a tall plant stand to give it extra height and presence.",
+      "tip2Title": "Texture Contrast",
+      "tip2Body": "Pair broad leaves with textured materials like linen, raw wood, or hand-woven rugs for a balanced organic look.",
+      "tip3Title": "Climbing Support",
+      "tip3Body": "As it grows, provide a moss pole. This encourages vertical growth, creating a dramatic jungle effect even in smaller urban apartments."
+    },
+    "ctaTitle": "Bring the Sanctuary Home",
+    "ctaAdopt": "Adopt This Plant"
+  },
+
+  "PlantContent": {
+    "fiddle-leaf-fig": {
+      "heroDescription": "Recognizable by its large, veined violin-shaped leaves, the Fiddle Leaf Fig is the embodiment of botanical drama for refined interiors.",
+      "storyTitle": "Vertical elegance from West Africa",
+      "storyParagraph1": "Native to the tropical rainforests of West Africa, the Fiddle Leaf Fig has established itself as a centerpiece of contemporary interior design thanks to its spectacular leaves.",
+      "storyParagraph2": "Demanding but rewarding, it repays attentive care with majestic growth, becoming a true indoor tree over the years.",
+      "quote": "A single Fiddle Leaf Fig leaf is enough to turn a room into a gallery.",
+      "tip1Title": "Consistent Light",
+      "tip1Body": "Place it near a bright window without direct sun, and avoid moving it: it dislikes changes in location.",
+      "tip2Title": "Clean Leaves",
+      "tip2Body": "Regularly wipe its large leaves with a damp cloth to maximize photosynthesis and preserve their shine.",
+      "tip3Title": "Gentle Rotation",
+      "tip3Body": "Turn the pot a quarter turn each week for balanced growth toward the light."
+    },
+    "kalanchoe": {
+  "heroDescription": "With its vivid clustered blooms and fleshy leaves, the Kalanchoe brings a lasting, effortless splash of color.",
+  "storyTitle": "The hardy bloomer from Madagascar",
+  "storyParagraph1": "Native to Madagascar, the Kalanchoe is a succulent that pairs the toughness of fleshy plants with generous, vibrant flowering.",
+  "storyParagraph2": "Low-maintenance and long-blooming, it brightens a windowsill for weeks on end, making it a favorite gift and houseplant.",
+  "quote": "The Kalanchoe proves that an easy plant can also be spectacular.",
+  "tip1Title": "Plenty of Light",
+  "tip1Body": "Give it bright light, even direct sun: it's the key to abundant, repeated flowering.",
+  "tip2Title": "Sparing Watering",
+  "tip2Body": "Like any succulent, let the soil dry between waterings and avoid overwatering.",
+  "tip3Title": "Trigger Reblooming",
+  "tip3Body": "Remove spent flowers and give it longer, darker nights to encourage a fresh bloom."
+},
+    "monstera-deliciosa": {
+      "heroDescription": "With its iconic split leaves, the Monstera Deliciosa brings a touch of tropical jungle while remaining remarkably easy to live with.",
+      "storyTitle": "The split-leaf splendor of Central America",
+      "storyParagraph1": "Native to the tropical rainforests of Central America, the Monstera naturally climbs toward the light, developing its famous perforations as it matures.",
+      "storyParagraph2": "A symbol of longevity and abundance, it thrives with little effort, making it a favorite among beginners and collectors alike.",
+      "quote": "The Monstera doesn't just grow, it tells a story with every new leaf.",
+      "tip1Title": "Give It a Support",
+      "tip1Body": "A moss pole encourages vertical growth and larger, more deeply split leaves.",
+      "tip2Title": "Indirect Light",
+      "tip2Body": "Bright but filtered light promotes its characteristic fenestrations without scorching the foliage.",
+      "tip3Title": "Moderate Watering",
+      "tip3Body": "Let the top few centimeters of soil dry out between waterings to avoid overwatering."
+    },
+    "pothos": {
+  "heroDescription": "With its trailing vines and variegated foliage, the Pothos is the ultimate climbing plant — generous, vigorous, and foolproof.",
+  "storyTitle": "The generous climber from Southeast Asia",
+  "storyParagraph1": "Native to the tropical forests of Southeast Asia, the Pothos climbs and trails with ease, dressing shelves and hangers with cascades of heart-shaped leaves.",
+  "storyParagraph2": "Nearly indestructible, it forgives missed waterings and thrives in almost any light, making it the ideal first plant for any beginner.",
+  "quote": "The Pothos grows wherever you give it a little room.",
+  "tip1Title": "Flexible Light",
+  "tip1Body": "It thrives from light shade to bright light; the stronger the light, the more pronounced its variegation.",
+  "tip2Title": "Easy Propagation",
+  "tip2Body": "Cut a stem below a node, place it in water, and it will develop roots within a few days.",
+  "tip3Title": "Regular Pruning",
+  "tip3Body": "Pinch back overly long stems to encourage dense, bushy growth."
+},
+    "birds-of-paradise": {
+      "heroDescription": "With its tropical palm-like appearance, the Bird of Paradise offers spectacular foliage and, with patience, flowers shaped like a bird in flight.",
+      "storyTitle": "The tropical exuberance of South Africa",
+      "storyParagraph1": "Native to South Africa, the Bird of Paradise takes its name from its extraordinary flowers evoking the plumage of an exotic bird.",
+      "storyParagraph2": "Robust and imposing, it brings lush verticality and naturally becomes the focal point of any bright space.",
+      "quote": "Few plants rival the theatrical presence of the Bird of Paradise.",
+      "tip1Title": "Plenty of Light",
+      "tip1Body": "Place it in the brightest spot possible; full sun encourages flowering.",
+      "tip2Title": "Generous Space",
+      "tip2Body": "Its broad leaves need room to unfurl without getting damaged against walls or furniture.",
+      "tip3Title": "Ambient Humidity",
+      "tip3Body": "Occasional misting recreates its native climate and keeps the foliage in full health."
+    },
+    "euphorbia-milii": {
+  "heroDescription": "Also known as the crown of thorns, the Euphorbia Milii pairs thorny stems with small, vivid flowers that bloom nearly all year round.",
+  "storyTitle": "The crown of thorns from Madagascar",
+  "storyParagraph1": "Native to Madagascar, the Euphorbia Milii is a shrubby succulent that contrasts its thorn-covered stems with colorful bracts of unexpected charm.",
+  "storyParagraph2": "Drought-resistant and surprisingly free-flowering, it rewards even a little sunshine with generous, long-lasting blooms.",
+  "quote": "The Euphorbia Milii proves that beauty knows how to defend itself.",
+  "tip1Title": "Abundant Sun",
+  "tip1Body": "Place it in full light: it's the key to continuous flowering throughout the year.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Let the soil dry between waterings; like any succulent, it dislikes excess water.",
+  "tip3Title": "Handle with Care",
+  "tip3Body": "Its thorns and milky sap are irritating: wear gloves and keep it out of reach of children."
+},
+    "coleus": {
+  "heroDescription": "With its blazing, ever-shifting foliage, the Coleus is a burst of vivid color that rivals any flower.",
+  "storyTitle": "The living palette of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, the Coleus is grown not for its flowers but for its spectacular leaves, blending green, purple, pink, and burgundy in unique patterns.",
+  "storyParagraph2": "Fast-growing and easygoing, it turns a dull corner into a colorful canvas, and propagates effortlessly from simple cuttings.",
+  "quote": "The Coleus proves that a leaf can be as striking as a flower.",
+  "tip1Title": "Preserved Colors",
+  "tip1Body": "Give it bright but indirect light: too much sun fades its hues, too much shade dulls them.",
+  "tip2Title": "Moist Soil",
+  "tip2Body": "Keep the soil lightly moist at all times; it dislikes drying out completely.",
+  "tip3Title": "Pinch to Bush Out",
+  "tip3Body": "Pinch the tips and remove flower buds to encourage dense, bushy foliage."
+},
+   "snake-plant": {
+  "heroDescription": "With its upright, blade-like leaves, the Snake Plant is one of the toughest and most forgiving houseplants of all.",
+  "storyTitle": "The hardy one from West Africa",
+  "storyParagraph1": "Native to West Africa, the Snake Plant is renowned for its exceptional hardiness: it thrives where other plants give up.",
+  "storyParagraph2": "A symbol of air purification and calm, it adapts to almost any condition, making it the ideal plant for beginners and demanding spaces alike.",
+  "quote": "The Snake Plant asks for almost nothing and gives a great deal.",
+  "tip1Title": "Tolerates Anything",
+  "tip1Body": "It does equally well in a dim corner or in bright light, making it unbeatable indoors.",
+  "tip2Title": "Minimal Watering",
+  "tip2Body": "Let the soil dry out completely between waterings; in winter, once a month is plenty.",
+  "tip3Title": "Cleaner Air",
+  "tip3Body": "Known for filtering the air, place it in the bedroom or office for a healthier atmosphere."
+},
+    "ghost-orchid": {
+      "heroDescription": "Enigmatic and leafless, the Ghost Orchid seems to float in mid-air — one of the rarest and most coveted plants in the world.",
+      "storyTitle": "The floating mystery of Cuba and Florida",
+      "storyParagraph1": "Clinging to the trees of the swamps of Cuba and Florida, the Ghost Orchid has no leaves: it feeds through its green, photosynthetic roots.",
+      "storyParagraph2": "Its ethereal white flower, appearing only rarely, gave it its name and a legendary aura among collectors around the world.",
+      "quote": "To own a Ghost Orchid is to watch over a fragment of living mystery.",
+      "tip1Title": "High Humidity",
+      "tip1Body": "It requires a constantly humid atmosphere, close to that of a tropical greenhouse.",
+      "tip2Title": "Dim Light",
+      "tip2Body": "Recreate the dense shade of the canopy: never direct sun on its roots.",
+      "tip3Title": "Do Not Disturb",
+      "tip3Body": "Extremely sensitive, it demands stability and patience — reserved for expert hands."
+    },
+    "geranium": {
+  "heroDescription": "With its generous flower clusters and fragrant foliage, the large-flowered Geranium is a must-have for sunny balconies.",
+  "storyTitle": "The colorful star of balconies",
+  "storyParagraph1": "Native to South Africa, the large-flowered Geranium charms with its vivid blooms that flower tirelessly from spring to autumn.",
+  "storyParagraph2": "Hardy, free-flowering, and undemanding, it dresses planters and windowsills in a burst of color with minimal care.",
+  "quote": "A balcony without a geranium is a balcony waiting for its colors.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny spot: the more light it gets, the more abundantly it flowers.",
+  "tip2Title": "Deadheading",
+  "tip2Body": "Regularly remove spent flowers to encourage continuous, long-lasting blooming.",
+  "tip3Title": "Regular Watering",
+  "tip3Body": "Water when the surface soil dries out, without waterlogging, and avoid wetting the foliage."
+},
+"aloe-vera": {
+  "heroDescription": "With its fleshy leaves full of soothing gel, the Aloe Vera pairs clean beauty with medicinal virtues prized since antiquity.",
+  "storyTitle": "The succulent of a thousand virtues",
+  "storyParagraph1": "Native to the Arabian Peninsula, Aloe Vera has been cultivated for millennia for the healing, moisturizing gel held within its leaves.",
+  "storyParagraph2": "Nearly indestructible, it thrives in drought and light, making it a houseplant that is as decorative as it is useful.",
+  "quote": "The Aloe Vera is a living pharmacy sitting on the windowsill.",
+  "tip1Title": "Generous Sun",
+  "tip1Body": "Place it in a very bright spot; too little sun leaves its leaves pale and floppy.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let the soil dry out completely between waterings; excess water rots its roots.",
+  "tip3Title": "Good Drainage",
+  "tip3Body": "Use a cactus mix in a pot with drainage holes: it hates sitting in water."
+}
+  },
+  
+  "Footer": {
+    "tagline": "Curating greenery for the modern sanctuary since 2024.",
+    "discover": "Discover",
+    "service": "Service",
+    "links": {
+      "collection": "Collection",
+      "rareSpecies": "Rare Species",
+      "journal": "Botanical Journal",
+      "shipping": "Shipping",
+      "returns": "Returns",
+      "consult": "Plant Care Consult",
+      "contact": "Contact"
+    },
+    "rights": "© 2024 Verdora. All rights reserved.",
+    "legal": {
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "cookies": "Cookies"
+    }
+  },
+  "Metadata": {
+  "home": "Home",
+  "collection": "Our Collection",
+  "rare": "Rare Species",
+  "description": "Curating Greenery for the Modern Sanctuary"
+}
+
 }

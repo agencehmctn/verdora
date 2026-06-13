@@ -1,5 +1,5 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { FavoritesProvider } from "@/context/FavoritesContext";
@@ -33,11 +33,19 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-body-ar",
   display: "swap",
 });
-export const metadata = {
-  title: "Botanica",
-  description: "Curating Greenery for the Modern Sanctuary",
-};
 
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+
+  return {
+    title: {
+      template: "%s — Verdora",
+      default: t("home"),
+    },
+    description: t("description"),
+  };
+}
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

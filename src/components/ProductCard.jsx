@@ -1,14 +1,16 @@
 "use client";
 
 import Image from "next/image";
-
+import { useTranslations } from "next-intl";
 export default function ProductCard({ product, isFavorite, onToggleFavorite, FavoriteButton }) {
+  const t = useTranslations("Card");
+ 
   return (
     <div className="group">
       <div className="relative aspect-[3/4] overflow-hidden mb-6 bg-surface-container-low">
         <Image
-          src={`/images/${product.image}.jpg`}
-          alt={product.alt}
+          src={`/images/${product.image}.webp`}
+          alt={t("imageAlt", { name: product.name })}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="object-cover transition-transform duration-700 group-hover:scale-110"

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ArrowUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -11,6 +12,23 @@ import FilterPanel, { FilterToggleButton } from "@/components/FilterPanel";
 import { plants } from "@/lib/collection";
 import { useFavorites } from "@/context/FavoritesContext";
 
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
 
 const emptyFilters = () => ({
   light: new Set(),
@@ -18,17 +36,38 @@ const emptyFilters = () => ({
   care: new Set(),
 });
 
+// Combien de cartes afficher par "page" selon l'écran
+const PAGE_DESKTOP = 9;
+const PAGE_MOBILE = 5;
+
 export default function CollectionPage() {
-  
-const { favorites, toggle, favoriteCount } = useFavorites();
+  const { favorites, toggle, favoriteCount } = useFavorites();
+  const t = useTranslations("Collection");
+
   const [category, setCategory] = useState("all");
   const [filters, setFilters] = useState(emptyFilters);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortAsc, setSortAsc] = useState(true);
 
+  // Pagination
+  const [pageSize, setPageSize] = useState(PAGE_DESKTOP);
+  const [visibleCount, setVisibleCount] = useState(PAGE_DESKTOP);
+
   const gridRef = useRef(null);
   const sortIconRef = useRef(null);
 
+  // Détecte mobile vs desktop pour fixer la taille de page
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const apply = () => {
+      const size = mq.matches ? PAGE_MOBILE : PAGE_DESKTOP;
+      setPageSize(size);
+      setVisibleCount(size); // réinitialise à une page quand on bascule
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   const toggleFavorite = (id) => {
     toggle(id);
@@ -77,7 +116,17 @@ const { favorites, toggle, favoriteCount } = useFavorites();
     );
   }, [category, filters, sortAsc]);
 
-  const visibleIds = visiblePlants.map((p) => p.id).join("|");
+  // Quand les filtres/tri changent, on revient à la première page
+  useEffect(() => {
+    setVisibleCount(pageSize);
+  }, [category, filters, sortAsc, pageSize]);
+
+  // La tranche réellement affichée
+  const shownPlants = visiblePlants.slice(0, visibleCount);
+  const hasMore = visibleCount < visiblePlants.length;
+  const canShowLess = visibleCount > pageSize;
+
+  const visibleIds = shownPlants.map((p) => p.id).join("|");
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -107,6 +156,11 @@ const { favorites, toggle, favoriteCount } = useFavorites();
     }
   };
 
+  const socials = [
+    { href: "https://www.instagram.com/verdora.plant", icon: InstagramIcon, label: "Instagram" },
+    { href: "#", icon: FacebookIcon, label: "Facebook" },
+  ];
+
   return (
     <>
       <Navbar favoriteCount={favoriteCount} />
@@ -118,14 +172,13 @@ const { favorites, toggle, favoriteCount } = useFavorites();
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
                 <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-4 block">
-                  Spring 2024
+                  {t("season")}
                 </span>
                 <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary leading-tight">
-                  Our Collection
+                  {t("title")}
                 </h1>
                 <p className="font-body-lg text-body-lg text-on-surface-variant mt-4">
-                  A curated selection of rare and exotic species, chosen for
-                  the refined interior. Every specimen is a living work of art.
+                  {t("description")}
                 </p>
               </div>
               <div className="flex gap-4">
@@ -142,7 +195,7 @@ const { favorites, toggle, favoriteCount } = useFavorites();
                   <span ref={sortIconRef} className="inline-flex">
                     <ArrowUpDown size={16} />
                   </span>
-                  Sort {sortAsc ? "A → Z" : "Z → A"}
+                  {sortAsc ? t("sortAsc") : t("sortDesc")}
                 </button>
               </div>
             </div>
@@ -165,35 +218,65 @@ const { favorites, toggle, favoriteCount } = useFavorites();
         {/* Plant Grid */}
         <section className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
           <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-8">
-            {visiblePlants.length} species
+            {t("speciesCount", { count: visiblePlants.length })}
           </p>
 
           {visiblePlants.length > 0 ? (
-            <div
-              ref={gridRef}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-x-12"
-            >
-              {visiblePlants.map((plant) => (
-                <div key={plant.id} data-card>
-                  <CollectionCard
-                    plant={plant}
-                    isFavorite={!!favorites[plant.id]}
-                    onToggleFavorite={() => toggleFavorite(plant.id)}
-                  />
+            <>
+              <div
+                ref={gridRef}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-x-12"
+              >
+                {shownPlants.map((plant) => (
+                  <div key={plant.id} data-card>
+                    <CollectionCard
+                      plant={plant}
+                      isFavorite={!!favorites[plant.id]}
+                      onToggleFavorite={() => toggleFavorite(plant.id)}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Pagination buttons */}
+              {(hasMore || canShowLess) && (
+                <div className="flex justify-center gap-4 mt-16">
+                  {hasMore && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisibleCount((c) =>
+                          Math.min(c + pageSize, visiblePlants.length)
+                        )
+                      }
+                      className="px-9 py-3.5 bg-on-tertiary-container text-white font-label-sm text-label-sm uppercase tracking-widest hover:brightness-110 transition-all shadow-md"
+                    >
+                      {t("loadMore")}
+                    </button>
+                  )}
+                  {canShowLess && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(pageSize)}
+                      className="px-9 py-3.5 border border-outline-variant text-on-surface-variant font-label-sm text-label-sm uppercase tracking-widest hover:bg-surface-container-low transition-all"
+                    >
+                      {t("showLess")}
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           ) : (
             <div className="text-center py-24">
               <p className="font-headline-md text-headline-md text-primary mb-4">
-                No plants match these filters.
+                {t("noResults")}
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
                 className="font-label-sm text-label-sm uppercase tracking-widest text-on-tertiary-container hover:underline"
               >
-                Reset filters
+                {t("resetFilters")}
               </button>
             </div>
           )}
@@ -207,25 +290,29 @@ const { favorites, toggle, favoriteCount } = useFavorites();
           className="px-6 md:px-margin-desktop max-w-container-max mx-auto text-center"
         >
           <h2 className="font-headline-lg text-headline-lg text-secondary-fixed mb-6">
-            Join the Botanical Society
+            {t("joinSociety")}
           </h2>
-          <p className="font-body-lg text-body-lg max-w-xl mx-auto mb-10 opacity-80">
-            Receive curated care guides, early access to rare drops, and
-            botanical inspiration directly to your inbox.
-          </p>
-          <form className="max-w-md mx-auto flex gap-2">
-            <input
-              className="flex-1 bg-surface-container-lowest/10 border-none rounded-lg px-6 text-on-primary focus:ring-1 focus:ring-secondary-fixed placeholder:text-on-primary-container/50"
-              placeholder="Email Address"
-              type="email"
-            />
-            <button
-              className="bg-on-tertiary-container text-on-tertiary px-8 py-4 rounded-lg font-label-sm text-label-sm uppercase tracking-widest hover:scale-105 transition-transform"
-              type="submit"
-            >
-              Subscribe
-            </button>
-          </form>
+          <div className="flex justify-center items-center gap-4 mt-6">
+            {socials.map(({ href, icon: Icon, label }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                className="
+                  w-10 h-10
+                  flex items-center justify-center
+                  border border-white/30
+                  text-white
+                  rounded-full
+                  hover:bg-white
+                  hover:text-black
+                  transition-all duration-300
+                "
+              >
+                <Icon />
+              </a>
+            ))}
+          </div>
         </Reveal>
       </section>
 

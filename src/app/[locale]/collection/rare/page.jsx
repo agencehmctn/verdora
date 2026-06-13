@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ArrowUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -10,7 +11,23 @@ import CollectionCard from "@/components/CollectionCard";
 import FilterPanel, { FilterToggleButton } from "@/components/FilterPanel";
 import { plants } from "@/lib/collection";
 import { useFavorites } from "@/context/FavoritesContext";
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
+function FacebookIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4" aria-hidden="true">
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
 const rarePlants = plants.filter((p) => p.badge === "rare");
 
 const emptyFilters = () => ({
@@ -21,6 +38,8 @@ const emptyFilters = () => ({
 
 export default function RarePage() {
   const { favorites, toggle, favoriteCount } = useFavorites();
+  const t = useTranslations("Rare");
+
   const [filters, setFilters] = useState(emptyFilters);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortAsc, setSortAsc] = useState(true);
@@ -92,7 +111,10 @@ export default function RarePage() {
       });
     }
   };
-
+ const socials = [
+    { href: "https://www.instagram.com/verdora.plant", icon: InstagramIcon, label: "Instagram" },
+    { href: "#", icon: FacebookIcon, label: "Facebook" },
+  ];
   return (
     <>
       <Navbar favoriteCount={favoriteCount} />
@@ -104,14 +126,13 @@ export default function RarePage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
                 <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-4 block">
-                  Limited Edition
+                  {t("tagline")}
                 </span>
                 <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary leading-tight">
-                  Rare Species
+                  {t("title")}
                 </h1>
                 <p className="font-body-lg text-body-lg text-on-surface-variant mt-4">
-                  Specimens found nowhere else — each one carefully cultivated
-                  and available in very limited quantities.
+                  {t("description")}
                 </p>
               </div>
               <div className="flex gap-4">
@@ -128,7 +149,7 @@ export default function RarePage() {
                   <span ref={sortIconRef} className="inline-flex">
                     <ArrowUpDown size={16} />
                   </span>
-                  Sort {sortAsc ? "A → Z" : "Z → A"}
+                  {sortAsc ? t("sortAsc") : t("sortDesc")}
                 </button>
               </div>
             </div>
@@ -151,7 +172,7 @@ export default function RarePage() {
         {/* Plant Grid */}
         <section className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
           <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-8">
-            {visiblePlants.length} species
+            {t("speciesCount", { count: visiblePlants.length })}
           </p>
 
           {visiblePlants.length > 0 ? (
@@ -172,14 +193,14 @@ export default function RarePage() {
           ) : (
             <div className="text-center py-24">
               <p className="font-headline-md text-headline-md text-primary mb-4">
-                No rare plants match these filters.
+                {t("noResults")}
               </p>
               <button
                 type="button"
                 onClick={resetFilters}
                 className="font-label-sm text-label-sm uppercase tracking-widest text-on-tertiary-container hover:underline"
               >
-                Reset filters
+                {t("resetFilters")}
               </button>
             </div>
           )}
@@ -193,25 +214,29 @@ export default function RarePage() {
           className="px-6 md:px-margin-desktop max-w-container-max mx-auto text-center"
         >
           <h2 className="font-headline-lg text-headline-lg text-secondary-fixed mb-6">
-            Be First to Know
+            {t("newsletterTitle")}
           </h2>
-          <p className="font-body-lg text-body-lg max-w-xl mx-auto mb-10 opacity-80">
-            Rare arrivals sell out fast. Subscribe to get early access to new
-            specimens before they go public.
-          </p>
-          <form className="max-w-md mx-auto flex gap-2">
-            <input
-              className="flex-1 bg-surface-container-lowest/10 border-none rounded-lg px-6 text-on-primary focus:ring-1 focus:ring-secondary-fixed placeholder:text-on-primary-container/50"
-              placeholder="Email Address"
-              type="email"
-            />
-            <button
-              className="bg-on-tertiary-container text-on-tertiary px-8 py-4 rounded-lg font-label-sm text-label-sm uppercase tracking-widest hover:scale-105 transition-transform"
-              type="submit"
-            >
-              Subscribe
-            </button>
-          </form>
+         <div className="flex justify-center items-center gap-4 mt-6">
+            {socials.map(({ href, icon: Icon, label }) => (
+              <a
+                key={label}
+                href={href}
+                aria-label={label}
+                className="
+                  w-10 h-10
+                  flex items-center justify-center
+                  border border-white/30
+                  text-white
+                  rounded-full
+                  hover:bg-white
+                  hover:text-black
+                  transition-all duration-300
+                "
+              >
+                <Icon />
+              </a>
+            ))}
+          </div>
         </Reveal>
       </section>
 

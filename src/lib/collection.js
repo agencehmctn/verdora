@@ -1,112 +1,147 @@
-/**
- * collection.js — Botanica plant data
- *
- * Pour ajouter une plante  : copier un objet et modifier ses champs.
- * Pour supprimer une plante : retirer l'objet du tableau.
- * Pour modifier              : changer directement les valeurs.
- *
- * Champs disponibles :
- *   id          — identifiant unique (slug)
- *   name        — nom affiché
- *   category    — "indoor" | "outdoor"
- *   image       — URL de l'image
- *   badge       — "rare" | "bestseller" | "new" | null
- *   origin      — pays / région d'origine
- *   light       — { label: string, level: "low" | "medium" | "high" }
- *   watering    — { label: string, level: "low" | "medium" | "high" }
- *   care        — { label: string, level: "easy" | "moderate" | "expert" }
- */
-
-/* ─── Filter config (used by FilterPanel) ─────────────────── */
+/* ─── Filter config ─────────────────── */
 
 export const categoryOptions = [
-  { value: "all", label: "All" },
-  { value: "indoor", label: "Indoor" },
-  { value: "outdoor", label: "Outdoor" },
+  { value: "all" },
+  { value: "indoor" },
+  { value: "outdoor" },
 ];
 
 export const levelOptions = {
-  light: [
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
-  ],
-  watering: [
-    { value: "low", label: "Low" },
-    { value: "medium", label: "Medium" },
-    { value: "high", label: "High" },
-  ],
-  care: [
-    { value: "easy", label: "Easy" },
-    { value: "moderate", label: "Moderate" },
-    { value: "expert", label: "Expert" },
-  ],
+  light:    [{ value: "low" }, { value: "medium" }, { value: "high" }],
+  watering: [{ value: "low" }, { value: "medium" }, { value: "high" }],
+  care:     [{ value: "easy" }, { value: "moderate" }, { value: "expert" }],
 };
 
 export const filterGroups = [
-  { key: "light", label: "Light" },
-  { key: "watering", label: "Watering" },
-  { key: "care", label: "Care" },
+  { key: "light" },
+  { key: "watering" },
+  { key: "care" },
 ];
 
 /* ─── Plants ──────────────────────────────────────────────── */
 
-// `plants` est le nom canonique ; `products` est un alias pour page.jsx
 export const plants = [
   {
     id: "fiddle-leaf-fig",
     name: "Fiddle Leaf Fig",
-    alt: "Fiddle Leaf Fig plant",
     category: "indoor",
-    image:
-      "Fiddle Leaf Fig",
+    image: "Fiddle Leaf Fig",
     badge: "rare",
-    origin: "West Africa",
-    light: { label: "Bright Indirect", level: "high" },
-    watering: { label: "Weekly", level: "medium" },
-    care: { label: "High Maintenance", level: "expert" },
+    origin: "west-africa",
+    light:    { labelKey: "brightIndirect", level: "high" },
+    watering: { labelKey: "weekly",         level: "medium" },
+    care:     { level: "expert" },
   },
+  {
+  id: "kalanchoe",
+  name: "Kalanchoe",
+  category: "indoor",
+  image: "Kalanchoe",
+  badge: "new",
+  origin: "madagascar",
+  light:    { labelKey: "fullSun", level: "high" },
+  watering: { labelKey: "rarely",  level: "low" },
+  care:     { level: "easy" },
+},
   {
     id: "monstera-deliciosa",
     name: "Monstera Deliciosa",
-      alt: "Monstera Deliciosa plant",
     category: "indoor",
-    image:
-      "Monstera Deliciosa",
+    image: "Monstera Deliciosa",
     badge: null,
-    origin: "Central America",
-    light: { label: "Moderate", level: "medium" },
-    watering: { label: "Bi-Weekly", level: "low" },
-    care: { label: "Beginner Friendly", level: "easy" },
+    origin: "central-america",
+    light:    { labelKey: "moderate", level: "medium" },
+    watering: { labelKey: "biWeekly", level: "low" },
+    care:     { level: "easy" },
   },
+  {
+  id: "pothos",
+  name: "Pothos",
+  category: "indoor",
+  image: "Pothos",
+  badge: "new",
+  origin: "southeast-asia",
+  light:    { labelKey: "lowToBright", level: "low" },
+  watering: { labelKey: "biWeekly",    level: "low" },
+  care:     { level: "easy" },
+},
   {
     id: "birds-of-paradise",
     name: "Birds of Paradise",
-    alt: "Birds of Paradise plant",
     category: "indoor",
-    image:
-      "Birds of Paradise",
+    image: "Birds of Paradise",
     badge: "bestseller",
-    origin: "South Africa",
-    light: { label: "Full Sun", level: "high" },
-    watering: { label: "Weekly", level: "medium" },
-    care: { label: "Moderate", level: "moderate" },
+    origin: "south-africa",
+    light:    { labelKey: "fullSun", level: "high" },
+    watering: { labelKey: "weekly",  level: "medium" },
+    care:     { level: "moderate" },
   },
-  
-    {
+  {
+  id: "euphorbia-milii",
+  name: "Euphorbia Milii",
+  category: "outdoor",
+  image: "Euphorbia Milii",
+  badge: "new",
+  origin: "madagascar",
+  light:    { labelKey: "fullSun", level: "high" },
+  watering: { labelKey: "rarely",  level: "low" },
+  care:     { level: "easy" },
+},
+  {
+  id: "coleus",
+  name: "Coleus",
+  category: "indoor",
+  image: "Coleus",
+  badge: "new",
+  origin: "southeast-asia",
+  light:    { labelKey: "brightIndirect", level: "medium" },
+  watering: { labelKey: "weekly",         level: "medium" },
+  care:     { level: "easy" },
+},
+  {
+  id: "snake-plant",
+  name: "Sansevieria",
+  category: "indoor",
+  image: "Sansevieria",
+  badge: "bestseller",
+  origin: "west-africa",
+  light:    { labelKey: "lowToBright", level: "low" },
+  watering: { labelKey: "rarely",      level: "low" },
+  care:     { level: "easy" },
+},
+  {
     id: "ghost-orchid",
     name: "Ghost Orchid",
-    alt: "Ghost Orchid plant",
-    category: "indoor",
+    category: "outdoor",
     image: "Ghost Orchid",
     badge: "rare",
-    origin: "Cuba & Florida",
-    light: { label: "Dappled Shade", level: "low" },
-    watering: { label: "Misting Only", level: "medium" },
-    care: { label: "Expert Required", level: "expert" },
+    origin: "cuba-florida",
+    light:    { labelKey: "dappledShade", level: "low" },
+    watering: { labelKey: "mistingOnly",  level: "medium" },
+    care:     { level: "expert" },
   },
-  
+  {
+  id: "geranium",
+  name: "Geranium",
+  category: "outdoor",
+  image: "Geranium",
+  badge: "bestseller",
+  origin: "south-africa",
+  light:    { labelKey: "fullSun", level: "high" },
+  watering: { labelKey: "weekly",  level: "medium" },
+  care:     { level: "easy" },
+},
+{
+  id: "aloe-vera",
+  name: "Aloe Vera",
+  category: "indoor",
+  image: "Aloe Vera",
+  badge: "bestseller",
+  origin: "arabian-peninsula",
+  light:    { labelKey: "fullSun", level: "high" },
+  watering: { labelKey: "rarely",  level: "low" },
+  care:     { level: "easy" },
+},
 ];
 
-// Alias — page.jsx importe `products`, collection/page.jsx importe `plants`
 export const products = plants;

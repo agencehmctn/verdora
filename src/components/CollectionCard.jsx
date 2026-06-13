@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Heart, Sun, CloudRain, Sprout, MapPin, Flame, CloudSun, Droplets, Leaf, Shield, Zap } from "lucide-react";
 
-/* ─── Badge config ─────────────────────────────────────────── */
+/* ─── Badge config (clé de traduction + style) ─────────────── */
 const BADGE = {
-  rare:       { label: "Rare Find",  className: "bg-on-tertiary-container text-white" },
-  bestseller: { label: "Bestseller", className: "bg-primary text-white" },
-  new:        { label: "New In",     className: "bg-secondary text-white" },
+  rare:       { className: "bg-on-tertiary-container text-white" },
+  bestseller: { className: "bg-primary text-white" },
+  new:        { className: "bg-secondary text-white" },
 };
 
 /* ─── Light icon by level ──────────────────────────────────── */
@@ -51,6 +52,10 @@ function MetaPill({ label, value, iconEl }) {
 
 /* ─── CollectionCard ───────────────────────────────────────── */
 export default function CollectionCard({ plant, isFavorite = false, onToggleFavorite }) {
+  const t = useTranslations("Card");
+  const tFilter = useTranslations("Filter"); // pour les niveaux partagés (care)
+
+
   const badge = plant.badge ? BADGE[plant.badge] : null;
 
   const light = LIGHT_ICON[plant.light.level];
@@ -64,7 +69,7 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       <Link href={`/plant/${plant.id}`} className="block">
         <div className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
           <Image
-           src={`/images/${plant.image}.jpg`}
+           src={`/images/${plant.image}.webp`}
             alt={plant.name}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
@@ -73,12 +78,12 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
 
           {badge && (
             <span className={`absolute top-4 left-4 ${badge.className} font-label-sm text-[9px] uppercase tracking-[0.18em] px-3 py-1`}>
-              {badge.label}
+              {t(`badge.${plant.badge}`)}
             </span>
           )}
 
           <button
-            aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+            aria-label={isFavorite ? t("removeFromFavorites") : t("addToFavorites")}
             onClick={(e) => { e.preventDefault(); onToggleFavorite(); }}
             className={[
               "absolute top-4 right-4 w-8 h-8 flex items-center justify-center",
@@ -100,25 +105,25 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       </div>
 
       {/* ── Metadata grid 2×2 ── */}
-      <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
         <MetaPill
-          label="Origin"
-          value={plant.origin}
+          label={t("origin")}
+          value={t(`origins.${plant.origin}`)}
           iconEl={<MapPin size={11} className="text-primary/40 shrink-0" />}
         />
         <MetaPill
-          label="Light"
-          value={plant.light.label}
+          label={t("light")}
+          value={t(`lightValue.${plant.light.labelKey}`)}
           iconEl={<light.icon size={11} className={`${light.className} shrink-0`} />}
         />
         <MetaPill
-          label="Watering"
-          value={plant.watering.label}
+          label={t("watering")}
+          value={t(`wateringValue.${plant.watering.labelKey}`)}
           iconEl={<water.icon size={11} className={`${water.className} shrink-0`} />}
         />
         <MetaPill
-          label="Care"
-          value={plant.care.label}
+          label={t("care")}
+          value={tFilter(`level.${plant.care.level}`)}
           iconEl={<care.icon size={11} className={`${care.className} shrink-0`} />}
         />
       </div>

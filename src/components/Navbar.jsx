@@ -87,7 +87,7 @@ export default function Navbar({ favoriteCount = 0 }) {
       className={[
         "fixed top-0 inset-x-0 z-50 transition-all duration-500",
        scrolled
-? "bg-white/80 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,.06)] border-b border-black/5"
+? "bg-white/80 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,.09)] border-b border-black/5"
 : "bg-gradient-to-b from-black/35 via-black/10 to-transparent",
       ].join(" ")}
     >

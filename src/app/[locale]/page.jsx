@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ArrowRight } from "lucide-react";
@@ -13,12 +13,34 @@ import ProductCard from "@/components/ProductCard";
 import { products } from "@/lib/collection";
 import { useFavorites } from "@/context/FavoritesContext";
 import { Link } from "@/i18n/navigation";
+
 const heroProduct = { id: "monstera-deliciosa", name: "Monstera Deliciosa" };
+
+// Cartes affichées par "page" selon l'écran
+const PAGE_DESKTOP = 8;
+const PAGE_MOBILE = 4;
 
 export default function Home() {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const heroRef = useRef(null);
   const t = useTranslations("Home");
+
+  // Pagination
+  const [pageSize, setPageSize] = useState(PAGE_DESKTOP);
+  const [visibleCount, setVisibleCount] = useState(PAGE_DESKTOP);
+
+  // Détecte mobile vs desktop pour fixer la taille de page
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const apply = () => {
+      const size = mq.matches ? PAGE_MOBILE : PAGE_DESKTOP;
+      setPageSize(size);
+      setVisibleCount(size);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   const toggleFavorite = (id) => {
     toggle(id);
@@ -47,6 +69,11 @@ export default function Home() {
 
     return () => tl.kill();
   }, []);
+
+  // Tranche affichée
+  const shownProducts = products.slice(0, visibleCount);
+  const hasMore = visibleCount < products.length;
+  const canShowLess = visibleCount > pageSize;
 
   return (
     <>
@@ -130,7 +157,7 @@ mb-10
             <Reveal className="md:col-span-7 group cursor-pointer">
               <div className="relative h-[560px] overflow-hidden">
                 <Image
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuCi6HvhzAqMPujzMFCybJBvxc0qz1ITHKWSMQXtPUL5uiFSrCcn28vnyfk6ryBF5tMfRmJPUeXcx_lF7L0OgO8iVPSqDwb_mn0M7UwU_xQA7cG7Hksh4y0wizC81dY7JywaRmvYAYXJWofAm3O_gPmPMQiTV9i_7Lgm8UH1GwDGgUdQQdHTMW66Lobj7f3yd2Nw7xBMxLgPBuAZGzhhIcfq52_HfjwKbIV-mso41gNKt87dsuLqKBYdFJwVhyDD5m_97cgMJUHpzQ4"
+                  src="/images/plante_indoor.webp"
                   alt={t("indoorImageAlt")}
                   fill
                   sizes="(min-width: 768px) 60vw, 100vw"
@@ -161,7 +188,7 @@ mb-10
               <Reveal delay={0.1}>
                 <div className="relative h-[272px] overflow-hidden group cursor-pointer">
                   <Image
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCIEPE6rsN5IaeJ4wzeF_lh_C09KxpFX1CjyRY2O9Og8mS8GCNkxVduqkBlnkpNx-oQ_U18qdY6WV-Oq8sIy7ADn-qe8mv5NU25ULZMsQhxTpyQ0yaDOxG5q6IvtwWYsPCtEuJe8Yo3hIjpTBc44oOZRKFSr8RLjMmLv54UKItfRgYmFE1lliGBxvbF0Xc3i-254SidL9eMQAQ245ULv3miLZ5WkvK4bHuer2DdLi_6U1DsKeM7kJivnb5jqWSSktfE_b1Z4FAOG8E"
+                    src="/images/plante_outdoor.webp"
                     alt={t("outdoorImageAlt")}
                     fill
                     sizes="(min-width: 768px) 40vw, 100vw"
@@ -214,12 +241,15 @@ mb-10
                   {t("summerArchive")}
                 </h2>
               </div>
-              <button className="font-label-sm text-[11px] uppercase tracking-[0.18em] border-b border-primary pb-2 hover:text-on-tertiary-container hover:border-on-tertiary-container transition-all">
-                {t("viewAllProducts")}
-              </button>
+           <Link
+  href="/collection"
+  className="font-label-sm text-[11px] uppercase tracking-[0.18em] border-b border-primary pb-2 hover:text-on-tertiary-container hover:border-on-tertiary-container transition-all"
+>
+  {t("viewAllProducts")}
+</Link>
             </Reveal>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-gutter gap-y-14">
-              {products.map((product, index) => (
+              {shownProducts.map((product, index) => (
                 <Reveal key={product.id} delay={index * 0.08}>
                   <Link href={`/plant/${product.id}`} className="block">
                     <ProductCard
@@ -232,6 +262,32 @@ mb-10
                 </Reveal>
               ))}
             </div>
+
+            {/* Pagination buttons */}
+            {(hasMore || canShowLess) && (
+              <div className="flex justify-center gap-4 mt-16">
+                {hasMore && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleCount((c) => Math.min(c + pageSize, products.length))
+                    }
+                    className="px-9 py-3.5 bg-on-tertiary-container text-white font-label-sm text-[11px] uppercase tracking-[0.18em] hover:brightness-110 transition-all shadow-md"
+                  >
+                    {t("loadMore")}
+                  </button>
+                )}
+                {canShowLess && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount(pageSize)}
+                    className="px-9 py-3.5 border border-outline-variant text-on-surface-variant font-label-sm text-[11px] uppercase tracking-[0.18em] hover:bg-surface-container-low transition-all"
+                  >
+                    {t("showLess")}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </section>
 
