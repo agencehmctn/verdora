@@ -1,5 +1,5 @@
 "use client";
- import Image from "next/image";
+import Image from "next/image";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -47,7 +47,9 @@ export default function Navbar({ favoriteCount = 0 }) {
   const mobileMenuRef = useRef(null);
   const searchPanelRef = useRef(null);
   const searchInputRef = useRef(null);
+  const mobileSearchInputRef = useRef(null);
   const searchWrapRef = useRef(null);
+  const mobileSearchRef = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -73,16 +75,13 @@ export default function Navbar({ favoriteCount = 0 }) {
   }, [mobileOpen]);
 
   // Filtrage des plantes
-const results = useMemo(() => {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return plants.filter((p) => p.name.toLowerCase().includes(q));
+  }, [query]);
 
-  return plants.filter((p) =>
-    p.name.toLowerCase().includes(q)
-  );
-}, [query]);
-
-  // Ouvre la recherche + focus input + anime le panneau
+  // Ouvre la recherche
   const openSearch = () => {
     setSearchOpen(true);
     setActiveIndex(-1);
@@ -96,8 +95,15 @@ const results = useMemo(() => {
 
   useEffect(() => {
     if (searchOpen) {
-      // focus après le rendu
-      requestAnimationFrame(() => searchInputRef.current?.focus());
+      // focus après le rendu (desktop ou mobile selon le viewport)
+      requestAnimationFrame(() => {
+        const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+        if (isDesktop) {
+          searchInputRef.current?.focus();
+        } else {
+          mobileSearchInputRef.current?.focus();
+        }
+      });
       if (searchPanelRef.current) {
         gsap.fromTo(
           searchPanelRef.current,
@@ -108,11 +114,13 @@ const results = useMemo(() => {
     }
   }, [searchOpen]);
 
-  // Fermer au clic extérieur
+  // Fermer au clic extérieur (prend en compte desktop ET mobile)
   useEffect(() => {
     if (!searchOpen) return;
     const onClickOutside = (e) => {
-      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+      const inDesktop = searchWrapRef.current?.contains(e.target);
+      const inMobile = mobileSearchRef.current?.contains(e.target);
+      if (!inDesktop && !inMobile) {
         closeSearch();
       }
     };
@@ -157,37 +165,35 @@ const results = useMemo(() => {
     { href: "/care", label: t("care") },
   ];
 
-  // Petite vignette de résultat réutilisable (desktop + mobile)
-
-
-const ResultItem = ({ plant, index, mobile = false }) => (
-  <button
-    type="button"
-    onMouseEnter={() => setActiveIndex(index)}
-    onClick={() => goToPlant(plant.id)}
-    className={[
-      "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors",
-      activeIndex === index ? "bg-surface-container-low" : "hover:bg-surface-container-low",
-    ].join(" ")}
-  >
-    <span className="w-10 h-10 rounded-md overflow-hidden bg-surface-container-low shrink-0 relative">
-      <Image
-        src={`/images/${plant.image}.webp`}
-        alt={plant.name}
-        fill
-        sizes="40px"
-        className="object-cover"
-      />
-    </span>
-    <span className="flex flex-col min-w-0">
-      <span className="font-label-sm text-sm text-primary truncate">{plant.name}</span>
-      <span className="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant">
-        {plant.category}
-        {plant.badge ? ` · ${plant.badge}` : ""}
+  // Vignette de résultat réutilisable (desktop + mobile)
+  const ResultItem = ({ plant, index }) => (
+    <button
+      type="button"
+      onMouseEnter={() => setActiveIndex(index)}
+      onClick={() => goToPlant(plant.id)}
+      className={[
+        "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors",
+        activeIndex === index ? "bg-surface-container-low" : "hover:bg-surface-container-low",
+      ].join(" ")}
+    >
+      <span className="w-10 h-10 rounded-md overflow-hidden bg-surface-container-low shrink-0 relative">
+        <Image
+          src={`/images/${plant.image}.webp`}
+          alt={plant.name}
+          fill
+          sizes="40px"
+          className="object-cover"
+        />
       </span>
-    </span>
-  </button>
-);
+      <span className="flex flex-col min-w-0">
+        <span className="font-label-sm text-sm text-primary truncate">{plant.name}</span>
+        <span className="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant">
+          {plant.category}
+          {plant.badge ? ` · ${plant.badge}` : ""}
+        </span>
+      </span>
+    </button>
+  );
 
   return (
     <nav
@@ -372,14 +378,20 @@ const ResultItem = ({ plant, index, mobile = false }) => (
 
       {/* Panneau de recherche mobile */}
       {searchOpen && (
-        <div className="md:hidden bg-white border-t border-black/5 px-6 py-4">
+        <div
+          ref={mobileSearchRef}
+          className="md:hidden bg-white border-t border-black/5 px-6 py-4"
+        >
           <div className="flex items-center gap-2 px-3 py-2.5 bg-surface-container-low rounded-lg">
             <Search size={16} className="text-on-surface-variant shrink-0" />
             <input
-              ref={searchInputRef}
+              ref={mobileSearchInputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveIndex(-1);
+              }}
               onKeyDown={onSearchKeyDown}
               placeholder={t("searchPlaceholder")}
               className="flex-grow bg-transparent border-none outline-none text-sm text-primary placeholder:text-on-surface-variant"
@@ -394,7 +406,7 @@ const ResultItem = ({ plant, index, mobile = false }) => (
           <div className="mt-2 max-h-[50vh] overflow-y-auto">
             {query.trim() === "" ? null : results.length > 0 ? (
               results.map((plant, index) => (
-                <ResultItem key={plant.id} plant={plant} index={index} mobile />
+                <ResultItem key={plant.id} plant={plant} index={index} />
               ))
             ) : (
               <p className="px-2 py-4 text-center font-body-md text-sm text-on-surface-variant">
