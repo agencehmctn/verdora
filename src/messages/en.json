@@ -34,7 +34,8 @@
   "Navbar": {
     "home": "Home",
     "collection": "Collection",
-    "rareSpecies": "Rare species"
+    "rareSpecies": "Rare species",
+    "care": "Care"
   },
   "Collection": {
     "season": "Spring 2026",
@@ -374,6 +375,84 @@
   "collection": "Our Collection",
   "rare": "Rare Species",
   "description": "Curating Greenery for the Modern Sanctuary"
-}
+},
+
+ 
+  "Care": {
+    "eyebrow": "Care & Advice",
+    "title": "Caring for your plants, day after day",
+    "description": "Simple habits to keep your plants healthy. Light, watering, soil — the essentials to help them thrive.",
+
+    "first48Title": "The first 48 hours are decisive",
+    "first48Description": "After purchase, let your plant acclimate. Avoid repotting or fertilizing right away: give it time to adjust to its new environment.",
+
+    "essentialsEyebrow": "The fundamentals",
+    "essentialsTitle": "Six essential habits",
+
+    "fertilizerEyebrow": "Nutrition",
+    "fertilizerTitle": "Choosing the right fertilizer",
+    "fertilizerDescription": "The right fertilizer depends on the type of plant and its growth stage.",
+
+    "fertilizers": {
+      "vegetative": {
+        "number": "1",
+        "title": "Vegetative growth",
+        "subtitle": "High in nitrogen (N) — leaves and stems",
+        "note": "Ideal for foliage plants and herbs"
+      },
+      "flowering": {
+        "number": "2",
+        "title": "Flowering & blooms",
+        "subtitle": "High in phosphorus and potassium",
+        "note": "For roses, bougainvillea and others"
+      },
+      "balanced": {
+        "number": "3",
+        "title": "General strengthening",
+        "subtitle": "Balanced NPK, all-purpose",
+        "note": "Provides complete, balanced nutrition"
+      },
+      "summer": {
+        "number": "4",
+        "title": "In summer / high heat",
+        "subtitle": "Reduce frequency (every 2 to 4 weeks), preferably after watering or in the evening",
+        "note": "Avoid excess nitrogen so it doesn't burn the plant"
+      }
+    },
+
+    "tips": {
+      "light": {
+        "title": "Light",
+        "body": "Place the plant in a bright spot with indirect light. Avoid direct sun, which can scorch the leaves."
+      },
+      "watering": {
+        "title": "Watering",
+        "body": "Water only when the topsoil is dry. Overwatering is the most common cause of decline."
+      },
+      "fertilizing": {
+        "title": "Fertilizing",
+        "body": "Don't fertilize before the acclimation period. Once settled, feed sparingly in spring."
+      },
+      "soil": {
+        "title": "Soil & pot",
+        "body": "Ensure good drainage and airy soil. Choose a pot suited to the size of the roots."
+      },
+      "temperature": {
+        "title": "Temperature",
+        "body": "Keep a stable temperature and keep the plant away from drafts and direct heat sources."
+      },
+      "pruning": {
+        "title": "Pruning",
+        "body": "Remove yellowed or damaged leaves to encourage healthy growth and preserve the plant's appearance."
+      }
+    },
+
+    "quote": "A plant doesn't ask for much — just attention at the right moment.",
+    "quoteLabel": "The Verdora philosophy",
+
+    "ctaTitle": "Ready to grow your collection?",
+    "ctaDescription": "Discover our carefully selected plants, each with its own care guidance.",
+    "ctaButton": "View the collection"
+  }
 
 }

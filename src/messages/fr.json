@@ -34,7 +34,8 @@
   "Navbar": {
     "home": "Accueil",
     "collection": "Collection",
-    "rareSpecies": "Espèces rares"
+    "rareSpecies": "Espèces rares",
+    "care": "Entretien"
   },
   "Collection": {
     "season": "Printemps 2026",
@@ -349,6 +350,7 @@
   "tip3Body": "Maintenez un léger niveau d'humidité et évitez l'eau riche en fluor, qui peut brûler le bout des feuilles."
 }
   },
+  
 
   "Footer": {
     "tagline": "Nous cultivons la verdure pour le sanctuaire moderne depuis 2024.",
@@ -375,8 +377,86 @@
   "collection": "Notre Collection",
   "rare": "Espèces rares",
   "description": "Nous cultivons la verdure pour le sanctuaire moderne"
-}
+},
 
+
+
+  "Care": {
+    "eyebrow": "Entretien & Conseils",
+    "title": "Prendre soin de vos plantes, jour après jour",
+    "description": "Des gestes simples pour garder vos plantes en pleine santé. Lumière, arrosage, sol — l'essentiel pour les voir s'épanouir.",
+
+    "first48Title": "Les 48 premières heures sont décisives",
+    "first48Description": "Après l'achat, laissez votre plante s'acclimater. Évitez de la rempoter ou de la fertiliser tout de suite : donnez-lui le temps de s'adapter à son nouvel environnement.",
+
+    "essentialsEyebrow": "Les fondamentaux",
+    "essentialsTitle": "Six gestes essentiels",
+
+    "fertilizerEyebrow": "Nutrition",
+    "fertilizerTitle": "Choisir le bon engrais",
+    "fertilizerDescription": "Le choix de l'engrais dépend du type de plante et de son stade de croissance.",
+
+    "fertilizers": {
+      "vegetative": {
+        "number": "1",
+        "title": "Croissance végétative",
+        "subtitle": "Riche en azote (N) — feuilles et tiges",
+        "note": "Idéal pour les plantes à feuillage et les herbes"
+      },
+      "flowering": {
+        "number": "2",
+        "title": "Floraison & fleurs",
+        "subtitle": "Riche en phosphore et potassium",
+        "note": "Pour les roses, bougainvilliers et autres"
+      },
+      "balanced": {
+        "number": "3",
+        "title": "Fortifiant général",
+        "subtitle": "NPK équilibré, tout usage",
+        "note": "Apporte une nutrition complète et équilibrée"
+      },
+      "summer": {
+        "number": "4",
+        "title": "En été / forte chaleur",
+        "subtitle": "Réduire la fréquence (toutes les 2 à 4 semaines), de préférence après l'arrosage ou le soir",
+        "note": "Évitez l'excès d'azote pour ne pas brûler la plante"
+      }
+    },
+
+    "tips": {
+      "light": {
+        "title": "Lumière",
+        "body": "Placez la plante dans un endroit lumineux, à la lumière indirecte. Évitez le soleil direct qui peut brûler les feuilles."
+      },
+      "watering": {
+        "title": "Arrosage",
+        "body": "Arrosez uniquement lorsque la terre est sèche en surface. L'excès d'eau est la cause la plus fréquente de dépérissement."
+      },
+      "fertilizing": {
+        "title": "Engrais",
+        "body": "N'ajoutez pas d'engrais avant la période d'acclimatation. Une fois installée, fertilisez avec modération au printemps."
+      },
+      "soil": {
+        "title": "Terre & pot",
+        "body": "Assurez un bon drainage et une terre aérée. Choisissez un pot adapté à la taille des racines."
+      },
+      "temperature": {
+        "title": "Température",
+        "body": "Maintenez une température stable et éloignez la plante des courants d'air et des sources de chaleur directes."
+      },
+      "pruning": {
+        "title": "Taille",
+        "body": "Retirez les feuilles jaunies ou abîmées pour stimuler une croissance saine et préserver l'esthétique de la plante."
+      }
+    },
+
+    "quote": "Une plante ne demande pas beaucoup : juste de l'attention au bon moment.",
+    "quoteLabel": "La philosophie Verdora",
+
+    "ctaTitle": "Prêt à agrandir votre collection ?",
+    "ctaDescription": "Découvrez nos plantes sélectionnées avec soin, chacune accompagnée de ses conseils d'entretien.",
+    "ctaButton": "Voir la collection"
+  }
 
 
 

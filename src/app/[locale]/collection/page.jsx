@@ -118,6 +118,7 @@ export default function CollectionPage() {
 
   // Quand les filtres/tri changent, on revient à la première page
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisibleCount(pageSize);
   }, [category, filters, sortAsc, pageSize]);
 

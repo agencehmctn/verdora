@@ -79,6 +79,7 @@ export default function Navbar({ favoriteCount = 0 }) {
     { href: "/", label: t("home") },
     { href: "/collection", label: t("collection") },
     { href: "/collection/rare", label: t("rareSpecies") },
+    { href: "/care", label: t("care") },
   ];
 
   return (
