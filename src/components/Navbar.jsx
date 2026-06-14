@@ -73,20 +73,14 @@ export default function Navbar({ favoriteCount = 0 }) {
   }, [mobileOpen]);
 
   // Filtrage des plantes
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return plants
-      .filter((p) => {
-        return (
-          p.name.toLowerCase().includes(q) ||
-          (p.category && p.category.toLowerCase().includes(q)) ||
-          (p.badge && p.badge.toLowerCase().includes(q)) ||
-          (p.origin && p.origin.toLowerCase().includes(q))
-        );
-      })
-      .slice(0, 6);
-  }, [query]);
+const results = useMemo(() => {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  return plants.filter((p) =>
+    p.name.toLowerCase().includes(q)
+  );
+}, [query]);
 
   // Ouvre la recherche + focus input + anime le panneau
   const openSearch = () => {
