@@ -36,7 +36,10 @@
     "home": "الرئيسية",
     "collection": "المجموعة",
     "rareSpecies": "الأصناف النادرة",
-    "care": "العناية"
+    "care": "العناية",
+    "searchPlaceholder": "ابحث عن نبتة...",
+"searchHint": "اكتب اسم النبتة",
+"searchNoResults": "لا توجد نباتات"
   },
   "Collection": {
     "season": "ربيع 2026",

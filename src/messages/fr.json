@@ -35,7 +35,10 @@
     "home": "Accueil",
     "collection": "Collection",
     "rareSpecies": "Espèces rares",
-    "care": "Entretien"
+    "care": "Entretien",
+    "searchPlaceholder": "Rechercher une plante...",
+"searchHint": "Tapez le nom d'une plante",
+"searchNoResults": "Aucune plante trouvée"
   },
   "Collection": {
     "season": "Printemps 2026",

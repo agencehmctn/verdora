@@ -35,7 +35,10 @@
     "home": "Home",
     "collection": "Collection",
     "rareSpecies": "Rare species",
-    "care": "Care"
+    "care": "Care",
+    "searchPlaceholder": "Search for a plant...",
+"searchHint": "Type a plant name",
+"searchNoResults": "No plants found"
   },
   "Collection": {
     "season": "Spring 2026",
