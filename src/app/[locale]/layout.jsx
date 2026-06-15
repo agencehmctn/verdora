@@ -5,7 +5,7 @@ import { routing } from "@/i18n/routing";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import "../globals.css";
 import { Fraunces, Inter, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
-
+import { GoogleAnalytics } from "@next/third-parties/google";
 const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -68,7 +68,9 @@ export default async function RootLayout({ children, params }) {
             {children}
           </FavoritesProvider>
         </NextIntlClientProvider>
+          <GoogleAnalytics gaId="G-DKEJT4E310" />
       </body>
+     
     </html>
   );
 }
