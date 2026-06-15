@@ -21,21 +21,22 @@ function FacebookIcon() {
   );
 }
 
+// soon: true => lien désactivé avec badge "bientôt"
 const footerSections = [
   {
     titleKey: "discover",
     links: [
       { labelKey: "collection", href: "/collection" },
       { labelKey: "rareSpecies", href: "/collection/rare" },
-      { labelKey: "journal", href: "#" },
+      { labelKey: "care", href: "/care" },
+      { labelKey: "journal", href: "#", soon: true },
     ],
   },
   {
     titleKey: "service",
     links: [
-      { labelKey: "shipping", href: "#" },
-      { labelKey: "returns", href: "#" },
-      { labelKey: "consult", href: "#" },
+      { labelKey: "shipping", href: "#", soon: true },
+      { labelKey: "returns", href: "#", soon: true },
       { labelKey: "contact", href: "#" },
     ],
   },
@@ -47,6 +48,15 @@ const socials = [
 ];
 
 const legalKeys = ["privacy", "terms", "cookies"];
+
+/* ─── Badge "bientôt" ──────────────────────────────────────── */
+function SoonBadge({ label }) {
+  return (
+    <span className="ml-2 inline-flex items-center align-middle bg-secondary/10 text-secondary px-2 py-0.5 rounded-full font-label-sm text-[9px] uppercase tracking-wider leading-none">
+      {label}
+    </span>
+  );
+}
 
 export default function Footer() {
   const t = useTranslations("Footer");
@@ -101,16 +111,25 @@ export default function Footer() {
                 {t(section.titleKey)}
               </h4>
               <ul className="space-y-4">
-                {section.links.map(({ labelKey, href }) => (
-                  <li key={labelKey}>
-                    <Link
-                      href={href}
-                      className="font-body-md text-on-surface-variant hover:text-on-tertiary-container transition-colors duration-200"
-                    >
-                      {t(`links.${labelKey}`)}
-                    </Link>
-                  </li>
-                ))}
+                {section.links.map(({ labelKey, href, soon }) =>
+                  soon ? (
+                    <li key={labelKey}>
+                      <span className="font-body-md text-on-surface-variant/60 cursor-default inline-flex items-center">
+                        {t(`links.${labelKey}`)}
+                        <SoonBadge label={t("soon")} />
+                      </span>
+                    </li>
+                  ) : (
+                    <li key={labelKey}>
+                      <Link
+                        href={href}
+                        className="font-body-md text-on-surface-variant hover:text-on-tertiary-container transition-colors duration-200"
+                      >
+                        {t(`links.${labelKey}`)}
+                      </Link>
+                    </li>
+                  )
+                )}
               </ul>
             </div>
           ))}

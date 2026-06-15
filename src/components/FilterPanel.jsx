@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useTranslations } from "next-intl";
-import { SlidersHorizontal, X, Sun, CloudSun, Flame, Droplets, CloudRain, Shield, Leaf, Zap, LayoutGrid } from "lucide-react";
-import { categoryOptions, levelOptions, filterGroups } from "@/lib/collection";
+import { SlidersHorizontal, X, Sun, CloudSun, Flame, Droplets, CloudRain, Shield, Leaf, Zap, LayoutGrid, Flower2 } from "lucide-react";
+import { categoryOptions, floweringOptions, levelOptions, filterGroups } from "@/lib/collection";
 
 /* ─── Icon + color per filter value ───────────────────────── */
 const PILL_CONFIG = {
@@ -12,6 +12,9 @@ const PILL_CONFIG = {
   all:      { icon: LayoutGrid, active: "bg-primary text-white border-primary", idle: "text-on-surface-variant border-outline-variant hover:border-primary hover:text-primary" },
   indoor:   { icon: Leaf,       active: "bg-secondary text-white border-secondary", idle: "text-on-surface-variant border-outline-variant hover:border-secondary hover:text-secondary" },
   outdoor:  { icon: Sun,        active: "bg-amber-500 text-white border-amber-500", idle: "text-on-surface-variant border-outline-variant hover:border-amber-400 hover:text-amber-500" },
+  // flowering
+  flowering: { icon: Flower2, active: "bg-pink-500 text-white border-pink-500", idle: "text-pink-500 border-pink-200 hover:border-pink-400 hover:bg-pink-50" },
+  foliage:   { icon: Leaf,    active: "bg-green-500 text-white border-green-500", idle: "text-green-600 border-green-200 hover:border-green-400 hover:bg-green-50" },
   // light
   low:      { icon: CloudSun,   active: "bg-blue-400 text-white border-blue-400",   idle: "text-blue-400 border-blue-200 hover:border-blue-400 hover:bg-blue-50" },
   medium:   { icon: Sun,        active: "bg-amber-400 text-white border-amber-400", idle: "text-amber-500 border-amber-200 hover:border-amber-400 hover:bg-amber-50" },
@@ -69,6 +72,7 @@ function Pill({ label, value, active, groupKey, onClick }) {
 /* ─── FilterPanel ──────────────────────────────────────────── */
 export default function FilterPanel({
   open, category, onCategoryChange,
+  flowering, onFloweringChange,
   filters, onToggleLevel, onReset, activeCount,
 }) {
   const panelRef = useRef(null);
@@ -104,6 +108,25 @@ export default function FilterPanel({
                 groupKey="category"
                 active={category === opt.value}
                 onClick={() => onCategoryChange(opt.value)}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Flowering */}
+        <div>
+          <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">
+            {t("floweringLabel")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {floweringOptions.map((opt) => (
+              <Pill
+                key={opt.value}
+                label={t(`flowering.${opt.value}`)}
+                value={opt.value}
+                groupKey="flowering"
+                active={flowering === opt.value}
+                onClick={() => onFloweringChange(opt.value)}
               />
             ))}
           </div>

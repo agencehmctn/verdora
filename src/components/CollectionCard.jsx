@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Heart, Sun, CloudRain, Sprout, MapPin, Flame, CloudSun, Droplets, Leaf, Shield, Zap } from "lucide-react";
+import { Heart, Sun, CloudRain, Sprout, MapPin, Flame, CloudSun, Droplets, Leaf, Shield, Zap, Flower2 } from "lucide-react";
 
 /* ─── Badge config (clé de traduction + style) ─────────────── */
 const BADGE = {
@@ -33,6 +33,12 @@ const CARE_ICON = {
   expert:   { icon: Zap,    className: "text-red-400" },
 };
 
+/* ─── Flowering icon ───────────────────────────────────────── */
+const FLOWERING_ICON = {
+  flowering: { icon: Flower2, className: "text-pink-400" },
+  foliage:   { icon: Leaf,    className: "text-green-500" },
+};
+
 /* ─── Meta pill ────────────────────────────────────────────── */
 function MetaPill({ label, value, iconEl }) {
   return (
@@ -53,21 +59,21 @@ function MetaPill({ label, value, iconEl }) {
 /* ─── CollectionCard ───────────────────────────────────────── */
 export default function CollectionCard({ plant, isFavorite = false, onToggleFavorite }) {
   const t = useTranslations("Card");
-  const tFilter = useTranslations("Filter"); // pour les niveaux partagés (care)
-
+  const tFilter = useTranslations("Filter"); // pour les niveaux partagés (care, flowering)
 
   const badge = plant.badge ? BADGE[plant.badge] : null;
 
   const light = LIGHT_ICON[plant.light.level];
   const water = WATER_ICON[plant.watering.level];
   const care  = CARE_ICON[plant.care.level];
+  const flowering = plant.flowering ? FLOWERING_ICON.flowering : FLOWERING_ICON.foliage;
 
   return (
     <article className="group flex flex-col gap-0">
 
       {/* ── Image ── */}
       <Link href={`/plant/${plant.id}`} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden bg-surface-container-low">
+        <div className="relative aspect-[5/6] overflow-hidden bg-surface-container-low">
           <Image
            src={`/images/${plant.image}.webp`}
             alt={plant.name}
@@ -105,7 +111,7 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       </div>
 
       {/* ── Metadata grid 2×2 ── */}
-        <div className="grid grid-cols-2 gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         <MetaPill
           label={t("origin")}
           value={t(`origins.${plant.origin}`)}
@@ -125,6 +131,15 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
           label={t("care")}
           value={tFilter(`level.${plant.care.level}`)}
           iconEl={<care.icon size={11} className={`${care.className} shrink-0`} />}
+        />
+      </div>
+
+      {/* ── Flowering pill (pleine largeur) ── */}
+      <div className="grid grid-cols-1 gap-1.5 mt-1.5">
+        <MetaPill
+          label={t("flowering")}
+          value={tFilter(`flowering.${plant.flowering ? "flowering" : "foliage"}`)}
+          iconEl={<flowering.icon size={11} className={`${flowering.className} shrink-0`} />}
         />
       </div>
     </article>

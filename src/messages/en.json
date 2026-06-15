@@ -15,6 +15,9 @@
     "exoticOutdoorTitle": "Exotic outdoor",
     "exploreVarieties": "Explore varieties",
     "comingSoon": "Coming soon",
+    "rareImageAlt": "A selection of rare and exceptional plants.",
+"rareSpeciesTitle": "Rare Species",
+"exploreRare": "Explore varieties",
     "gardenSculpturesTitle": "Bespoke garden sculptures",
     "gardenSculpturesDescription": "Blending fine craftsmanship with organic life.",
     "notifyMe": "Notify me",
@@ -60,13 +63,21 @@
     "groups": {
       "light": "Light",
       "watering": "Watering",
-      "care": "Care"
+      "care": "Care",
+      "floweringLabel": "Flowering",
+"flowering": { "all": "All", "flowering": "Flowering", "foliage": "Foliage" }
     },
     "category": {
       "all": "All",
       "indoor": "Indoor",
       "outdoor": "Outdoor"
     },
+    "floweringLabel": "Flowering",
+"flowering": {
+  "all": "All",
+  "flowering": "Flowering",
+  "foliage": "Foliage"
+},
     "level": {
       "low": "Low",
       "medium": "Medium",
@@ -91,6 +102,7 @@
       "bestseller": "Bestseller",
       "new": "New In"
     },
+    "flowering": "Flowering" ,
     "lightValue": {
       "brightIndirect": "Bright indirect",
       "moderate": "Moderate",
@@ -107,13 +119,17 @@
     "origins": {
       "west-africa": "West Africa",
       "central-america": "Central America",
+      "south-america": "South America",
       "south-africa": "South Africa",
       "cuba-florida": "Cuba & Florida",
       "southeast-asia": "Southeast Asia",
       "madagascar": "Madagascar",
        "arabian-peninsula": "Arabian Peninsula",
        "brazil": "Brazil",
-       "china": "China"
+       "china": "China",
+       "australia": "Australia",
+       "mediterranean": "Mediterranean",
+       "taiwan": "Taiwan"
     }
   },
   
@@ -169,6 +185,58 @@
   },
 
   "PlantContent": {
+    "petunia": {
+  "heroDescription": "With its trumpet-shaped flowers in nearly every color, the Petunia is one of the most free-flowering and cheerful balcony and planter plants.",
+  "storyTitle": "The flowering star of South American planters",
+  "storyParagraph1": "Native to South America, the Petunia charms with its abundant trumpet-shaped blooms that flow from spring until late autumn in an endless range of hues.",
+  "storyParagraph2": "Fast-growing and highly free-flowering, it dresses hanging baskets and windowsills in a cloud of color with minimal care.",
+  "quote": "The Petunia turns any windowsill into a cascade of color.",
+  "tip1Title": "Abundant Sun",
+  "tip1Body": "Give it a sunny spot: full sun is the key to generous, continuous flowering.",
+  "tip2Title": "Deadheading",
+  "tip2Body": "Regularly remove spent flowers to encourage nonstop blooming all season long.",
+  "tip3Title": "Regular Watering",
+  "tip3Body": "Water when the soil surface dries out, without waterlogging, and avoid wetting the flowers in high heat."
+},
+"croton": {
+  "heroDescription": "With its leathery foliage blazing in red, orange, yellow, and green, the Croton is an explosion of fiery color among foliage plants.",
+  "storyTitle": "The leafy fire of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, the Croton is grown for its spectacular leaves that shift from red to orange and yellow, like everlasting autumn foliage.",
+  "storyParagraph2": "It needs plenty of light to keep its vivid colors, and rewards regular care with a colorful presence no other foliage plant can match.",
+  "quote": "The Croton proves that foliage alone can set a room ablaze with color.",
+  "tip1Title": "Strong Light",
+  "tip1Body": "Give it the brightest spot: abundant light is the key to its fiery colors; too little turns them back to green.",
+  "tip2Title": "Good Humidity",
+  "tip2Body": "It likes a humid atmosphere: mist its foliage occasionally and keep it away from drafts.",
+  "tip3Title": "Handle with Care",
+  "tip3Body": "Its sap is irritating and toxic if ingested: wash your hands after touching it and keep it away from children and pets."
+},
+"ficus-elastica-ruby": {
+  "heroDescription": "With its broad glossy leaves marbled in pink, red, and cream, the Ficus elastica 'Ruby' is one of the most elegant and rare rubber plant varieties.",
+  "storyTitle": "The pink rubber plant of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, the 'Ruby' stands apart from the classic rubber plant with its foliage marbled in pink and red that blazes under bright light.",
+  "storyParagraph2": "A spectacular architectural plant that grows into a handsome indoor tree, it rewards good light with more intense colors, making it a treasure for plant lovers.",
+  "quote": "The 'Ruby' proves a rubber plant can be a living painting of color.",
+  "tip1Title": "Bright Light",
+  "tip1Body": "Give it bright indirect light: it's the key to its pink tones; too little light reverts them to dull green.",
+  "tip2Title": "Clean Leaves",
+  "tip2Body": "Wipe its broad leaves with a damp cloth to preserve their shine and aid photosynthesis.",
+  "tip3Title": "Handle with Care",
+  "tip3Body": "Its milky sap is a skin irritant: wear gloves when pruning and keep it away from children and pets."
+},
+"schefflera": {
+  "heroDescription": "With its glossy foliage arranged like a small umbrella, the Schefflera is one of the loveliest and easiest foliage houseplants around.",
+  "storyTitle": "The umbrella tree from Taiwan",
+  "storyParagraph1": "Native to Taiwan, the Schefflera is known for its compound leaves that spread out like the ribs of an umbrella, bringing a dense green presence to any corner.",
+  "storyParagraph2": "Fast-growing and robust, it tolerates a range of conditions and becomes a handsome indoor shrub over time, making it ideal for beginners.",
+  "quote": "The Schefflera brings the density of a forest in the size of a pot.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light to keep a dense habit; too little light stretches its stems.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Let the soil surface dry between waterings; it dislikes excess water, which rots its roots.",
+  "tip3Title": "Prune to Bush Out",
+  "tip3Body": "Trim the tips to encourage dense, branching growth and keep a balanced shape."
+},
     "fiddle-leaf-fig": {
       "heroDescription": "Recognizable by its large, veined violin-shaped leaves, the Fiddle Leaf Fig is the embodiment of botanical drama for refined interiors.",
       "storyTitle": "Vertical elegance from West Africa",
@@ -221,6 +289,58 @@
   "tip3Title": "Regular Pruning",
   "tip3Body": "Pinch back overly long stems to encourage dense, bushy growth."
 },
+"passiflora-caerulea": {
+  "heroDescription": "With its intricate, spectacular flowers crowned by blue filaments, the Blue Passion Flower is one of the most striking and free-flowering climbers.",
+  "storyTitle": "The captivating climber from South America",
+  "storyParagraph1": "Native to South America, the Blue Passion Flower climbs vigorously by its tendrils, dressing fences and trellises with unique, otherworldly blooms.",
+  "storyParagraph2": "Hardy and fast-growing, it rewards with continuous summer flowering and small orange fruits, making it one of the loveliest climbers for gardens and balconies.",
+  "quote": "The Blue Passion Flower turns a plain fence into a living, climbing canvas.",
+  "tip1Title": "Abundant Sun",
+  "tip1Body": "Give it a warm, sunny spot: full sun is the key to generous flowering all summer long.",
+  "tip2Title": "Climbing Support",
+  "tip2Body": "Provide a trellis or fence for its tendrils to grip and climb freely.",
+  "tip3Title": "Regular Pruning",
+  "tip3Body": "Prune in late winter to control its fast growth and encourage denser flowering."
+},
+"bougainvillea": {
+  "heroDescription": "With its vivid bracts in shades of fuchsia, purple, and orange, the Bougainvillea is a burst of color that drapes walls and fences all season long.",
+  "storyTitle": "The queen of color from South America",
+  "storyParagraph1": "Native to South America, the Bougainvillea climbs with its thorns and vigorous canes, covering walls and trellises in a dense cloud of colorful bracts.",
+  "storyParagraph2": "Drought-resistant and heat-loving, it thrives under the blazing sun and rewards neglect with generous flowering, making it ideal for warm climates.",
+  "quote": "A wall draped in bougainvillea needs no other ornament.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the brightest spot: the more sun it gets, the more it flowers and the more vivid its colors.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let it dry between waterings; a little water stress triggers flowering better than excess water.",
+  "tip3Title": "Prune After Flowering",
+  "tip3Body": "Prune after each flush of blooms to control growth and encourage a fresh wave of bracts."
+},
+"tradescantia": {
+  "heroDescription": "With its trailing foliage striped in purple, silver, and green, the Tradescantia is one of the loveliest and fastest-growing trailing plants.",
+  "storyTitle": "The purple cascade of Central America",
+  "storyParagraph1": "Native to Central America, the Tradescantia grows quickly, trailing its colorful stems from shelves and hangers like a living cascade of glossy leaves.",
+  "storyParagraph2": "Fast-growing and extremely easy to propagate, every fragment roots within days, making it one of the most generous and cheerful houseplants around.",
+  "quote": "The Tradescantia gives you a new plant from every cutting you take.",
+  "tip1Title": "Bright Light",
+  "tip1Body": "Give it bright indirect light to keep its variegation vivid; shade dulls its colors.",
+  "tip2Title": "Instant Propagation",
+  "tip2Body": "Cut a stem and place it in water or soil; it roots quickly into a new plant.",
+  "tip3Title": "Pinch to Bush Out",
+  "tip3Body": "Pinch the tips regularly to avoid long, bare stems and encourage dense growth."
+},
+"lavender": {
+  "heroDescription": "With its fragrant purple spikes and silvery foliage, Lavender pairs serene beauty with a soothing fragrance, an emblem of Mediterranean gardens.",
+  "storyTitle": "The purple fragrance of the Mediterranean",
+  "storyParagraph1": "Native to the Mediterranean basin, Lavender thrives under the blazing sun and in poor soils, filling the garden with its fragrant spikes and the hum of bees.",
+  "storyParagraph2": "Drought-resistant and heat-loving, it rewards neglect with generous, fragrant flowering, and its dried flowers are prized for perfumery and relaxation alike.",
+  "quote": "Lavender doesn't just decorate the garden — it perfumes the whole air.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the brightest spot: full sun is the key to its intense fragrance and generous flowering.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let it dry out completely between waterings; it hates excess moisture and its roots rot easily.",
+  "tip3Title": "Prune After Flowering",
+  "tip3Body": "Prune after flowering to keep a dense shape and prevent it from becoming woody."
+},
     "birds-of-paradise": {
       "heroDescription": "With its tropical palm-like appearance, the Bird of Paradise offers spectacular foliage and, with patience, flowers shaped like a bird in flight.",
       "storyTitle": "The tropical exuberance of South Africa",
@@ -259,6 +379,19 @@
   "tip2Body": "Keep the soil lightly moist at all times; it dislikes drying out completely.",
   "tip3Title": "Pinch to Bush Out",
   "tip3Body": "Pinch the tips and remove flower buds to encourage dense, bushy foliage."
+},
+"caleana-major": {
+  "heroDescription": "With its astonishing flowers shaped like a duck in flight, the Flying Duck Orchid is one of the most unusual and fascinating plants in the world.",
+  "storyTitle": "The flying duck orchid of Australia",
+  "storyParagraph1": "Native to Australia, the Flying Duck Orchid stands out for its unique flower mimicking a small duck in flight, an ingenious mechanism evolved to attract pollinating insects.",
+  "storyParagraph2": "Rare and extremely delicate, it depends on specific soil fungi and is very difficult to propagate outside its habitat, making it a coveted treasure among collectors.",
+  "quote": "The Flying Duck Orchid proves that nature is the most ingenious engineer of all.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it plenty of indirect light mimicking the forest edge, away from harsh direct sun.",
+  "tip2Title": "Specific Soil",
+  "tip2Body": "It depends on symbiotic soil fungi and dislikes being moved or repotted.",
+  "tip3Title": "Expert Patience",
+  "tip3Body": "Very sensitive and hard to cultivate, it is reserved for expert hands alone."
 },
    "snake-plant": {
   "heroDescription": "With its upright, blade-like leaves, the Snake Plant is one of the toughest and most forgiving houseplants of all.",
@@ -357,6 +490,7 @@
     "tagline": "Curating greenery for the modern sanctuary since 2024.",
     "discover": "Discover",
     "service": "Service",
+    "soon": "Soon",
     "links": {
       "collection": "Collection",
       "rareSpecies": "Rare Species",
@@ -364,7 +498,10 @@
       "shipping": "Shipping",
       "returns": "Returns",
       "consult": "Plant Care Consult",
-      "contact": "Contact"
+      "contact": "Contact",
+    
+"care": "Care" 
+
     },
     "rights": "© 2024 Verdora. All rights reserved.",
     "legal": {

@@ -154,77 +154,88 @@ mb-10
         <section className="py-28 md:py-36 px-6 md:px-margin-desktop max-w-container-max mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter">
             {/* Indoor Featured */}
-            <Reveal className="md:col-span-7 group cursor-pointer">
-              <div className="relative h-[560px] overflow-hidden">
-                <Image
-                  src="/images/plante_indoor.webp"
-                  alt={t("indoorImageAlt")}
-                  fill
-                  sizes="(min-width: 768px) 60vw, 100vw"
-                  className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-700" />
-                <div className="absolute bottom-10 left-6 right-6 md:left-10 md:right-10 flex justify-between items-end">
-                  <div>
-                    <h2 className="font-headline-lg text-[1.75rem] font-light tracking-[-0.01em] text-white mb-1.5">
-                      {t("luxuryIndoorTitle")}
-                    </h2>
-                    <p className="text-white/70 font-body-md text-body-sm">
-                      {t("luxuryIndoorDescription")}
-                    </p>
-                  </div>
-                  <button
-                    aria-label={t("discoverSelection")}
-                    className="bg-white/95 text-primary w-12 h-12 rounded-full flex items-center justify-center hover:bg-on-tertiary-container hover:text-white transition-colors duration-500 shrink-0"
-                  >
-                    <ArrowRight size={18} />
-                  </button>
-                </div>
-              </div>
-            </Reveal>
+        <Reveal className="md:col-span-7">
+  <Link href="/collection?category=indoor" className="group cursor-pointer block">
+    <div className="relative h-[560px] overflow-hidden">
+      <Image
+        src="/images/plante_indoor.webp"
+        alt={t("indoorImageAlt")}
+        fill
+        sizes="(min-width: 768px) 60vw, 100vw"
+        className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+      />
+      <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-700" />
+      <div className="absolute bottom-10 left-6 right-6 md:left-10 md:right-10 flex justify-between items-end">
+        <div>
+          <h2 className="font-headline-lg text-[1.75rem] font-light tracking-[-0.01em] text-white mb-1.5">
+            {t("luxuryIndoorTitle")}
+          </h2>
+          <p className="text-white/70 font-body-md text-body-sm">
+            {t("luxuryIndoorDescription")}
+          </p>
+        </div>
+        <span
+          aria-hidden="true"
+          className="bg-white/95 text-primary w-12 h-12 rounded-full flex items-center justify-center group-hover:bg-on-tertiary-container group-hover:text-white transition-colors duration-500 shrink-0"
+        >
+          <ArrowRight size={18} />
+        </span>
+      </div>
+    </div>
+  </Link>
+</Reveal>
 
             {/* Outdoor Featured */}
             <div className="md:col-span-5 space-y-gutter">
-              <Reveal delay={0.1}>
-                <div className="relative h-[272px] overflow-hidden group cursor-pointer">
-                  <Image
-                    src="/images/plante_outdoor.webp"
-                    alt={t("outdoorImageAlt")}
-                    fill
-                    sizes="(min-width: 768px) 40vw, 100vw"
-                    className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-0 bg-primary/25 flex items-center justify-center">
-                    <div className="text-center">
-                      <h3 className="font-headline-md text-[1.375rem] font-light text-white mb-1.5">
-                        {t("exoticOutdoorTitle")}
-                      </h3>
-                      <p className="text-white/70 font-label-sm text-[11px] uppercase tracking-[0.22em]">
-                        {t("exploreVarieties")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
+           <Reveal delay={0.1}>
+  <Link href="/collection?category=outdoor" className="block group cursor-pointer">
+    <div className="relative h-[272px] overflow-hidden">
+      <Image
+        src="/images/plante_outdoor.webp"
+        alt={t("outdoorImageAlt")}
+        fill
+        sizes="(min-width: 768px) 40vw, 100vw"
+        className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+      />
+      <div className="absolute inset-0 bg-primary/25 flex items-center justify-center">
+        <div className="text-center">
+          <h3 className="font-headline-md text-[1.375rem] font-light text-white mb-1.5">
+            {t("exoticOutdoorTitle")}
+          </h3>
+          <p className="text-white/70 font-label-sm text-[11px] uppercase tracking-[0.22em]">
+            {t("exploreVarieties")}
+          </p>
+        </div>
+      
+      </div>
+      
+    </div>
+    
+  </Link>
+</Reveal>
               <Reveal delay={0.2}>
-                <div className="bg-surface-container-low h-[272px] p-10 flex flex-col justify-center items-start">
-                  <span className="bg-secondary/10 text-secondary px-3.5 py-1 rounded-full font-label-sm text-[11px] tracking-wide mb-5">
-                    {t("comingSoon")}
-                  </span>
-                  <h3 className="font-headline-md text-[1.375rem] font-light text-primary mb-3">
-                    {t("gardenSculpturesTitle")}
-                  </h3>
-                  <p className="text-on-surface-variant font-body-md text-body-sm mb-5 leading-relaxed">
-                    {t("gardenSculpturesDescription")}
-                  </p>
-                  <a
-                    className="font-label-sm text-[11px] uppercase tracking-[0.18em] text-primary border-b border-primary/20 pb-1 hover:border-on-tertiary-container transition-all"
-                    href="#"
-                  >
-                    {t("notifyMe")}
-                  </a>
-                </div>
-              </Reveal>
+  <Link href="/rare" className="block group cursor-pointer">
+    <div className="relative h-[272px] overflow-hidden">
+      <Image
+        src="/images/Black Orchid.webp"
+        alt={t("rareImageAlt")}
+        fill
+        sizes="(min-width: 768px) 40vw, 100vw"
+        className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+      />
+      <div className="absolute inset-0 bg-primary/25 flex items-center justify-center">
+        <div className="text-center">
+          <h3 className="font-headline-md text-[1.375rem] font-light text-white mb-1.5">
+            {t("rareSpeciesTitle")}
+          </h3>
+          <p className="text-white/70 font-label-sm text-[11px] uppercase tracking-[0.22em]">
+            {t("exploreRare")}
+          </p>
+        </div>
+      </div>
+    </div>
+  </Link>
+</Reveal>
             </div>
           </div>
         </section>

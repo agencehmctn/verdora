@@ -15,6 +15,9 @@
     "exoticOutdoorTitle": "Extérieur exotique",
     "exploreVarieties": "Explorer les variétés",
     "comingSoon": "Bientôt disponible",
+"rareImageAlt": "Sélection de plantes rares et exceptionnelles.",
+"rareSpeciesTitle": "Espèces rares",
+"exploreRare": "Découvrir les variétés",
     "gardenSculpturesTitle": "Sculptures de jardin sur mesure",
     "gardenSculpturesDescription": "Allier l'artisanat d'art à la vie organique.",
     "notifyMe": "Me prévenir",
@@ -60,13 +63,21 @@
     "groups": {
       "light": "Lumière",
       "watering": "Arrosage",
-      "care": "Entretien"
+      "care": "Entretien",
+      "floweringLabel": "Floraison",
+"flowering": { "all": "Toutes", "flowering": "Plantes à fleurs", "foliage": "Plantes à feuillage" }
     },
     "category": {
       "all": "Tout",
       "indoor": "Intérieur",
       "outdoor": "Extérieur"
     },
+    "floweringLabel": "Floraison",
+"flowering": {
+  "all": "Toutes",
+  "flowering": "Plantes à fleurs",
+  "foliage": "Plantes à feuillage"
+},
     "level": {
       "low": "Faible",
       "medium": "Moyen",
@@ -76,7 +87,32 @@
       "expert": "Expert"
     }
   },
-
+"Indoor": {
+  "season": "Printemps 2026",
+  "title": "Plantes d'intérieur",
+  "description": "Notre sélection de plantes d'intérieur, choisies pour sublimer les espaces de vie élégants.",
+  "speciesCount": "{count} espèces",
+  "sortAsc": "Trier A → Z",
+  "sortDesc": "Trier Z → A",
+  "noResults": "Aucune plante ne correspond à ces filtres.",
+  "resetFilters": "Réinitialiser les filtres",
+  "joinSociety": "Rejoindre la société botanique",
+  "loadMore": "Voir plus",
+  "showLess": "Voir moins"
+},
+"Outdoor": {
+  "season": "Printemps 2026",
+  "title": "Plantes d'extérieur",
+  "description": "Notre sélection de plantes d'extérieur, du plein soleil aux variétés résistantes pour balcons et jardins.",
+  "speciesCount": "{count} espèces",
+  "sortAsc": "Trier A → Z",
+  "sortDesc": "Trier Z → A",
+  "noResults": "Aucune plante ne correspond à ces filtres.",
+  "resetFilters": "Réinitialiser les filtres",
+  "joinSociety": "Rejoindre la société botanique",
+  "loadMore": "Voir plus",
+  "showLess": "Voir moins"
+},
 
   "Card": {
     "origin": "Origine",
@@ -91,6 +127,7 @@
       "bestseller": "Meilleure vente",
       "new": "Nouveauté"
     },
+    "flowering": "Floraison",
     "lightValue": {
       "brightIndirect": "Lumière vive indirecte",
       "moderate": "Modérée",
@@ -107,13 +144,17 @@
     "origins": {
       "west-africa": "Afrique de l'Ouest",
       "central-america": "Amérique centrale",
+      "south-america": "Amérique du Sud",
       "south-africa": "Afrique du Sud",
       "cuba-florida": "Cuba et Floride",
        "southeast-asia": "Asie du Sud-Est",
        "madagascar": "Madagascar",
        "arabian-peninsula": "Péninsule arabique",
        "brazil": "Brésil",
-       "china": "Chine"
+       "china": "Chine",
+       "australia": "Australie",
+       "mediterranean": "Méditerranée",
+       "taiwan": "Taïwan"
     }
   },
   
@@ -169,6 +210,58 @@
   },
 
   "PlantContent": {
+    "petunia": {
+  "heroDescription": "Avec ses fleurs en trompette dans presque toutes les couleurs, le Pétunia est l'une des plantes de balcon et de jardinière les plus florifères et joyeuses.",
+  "storyTitle": "La star fleurie des jardinières d'Amérique du Sud",
+  "storyParagraph1": "Originaire d'Amérique du Sud, le Pétunia séduit par ses fleurs en trompette généreuses qui se succèdent du printemps jusqu'à la fin de l'automne dans une infinité de teintes.",
+  "storyParagraph2": "Rapide et très florifère, il habille suspensions et rebords de fenêtre d'un nuage de couleurs pour un entretien minimal.",
+  "quote": "Le Pétunia transforme n'importe quel rebord de fenêtre en cascade de couleurs.",
+  "tip1Title": "Soleil abondant",
+  "tip1Body": "Offrez-lui un emplacement ensoleillé : le plein soleil est la clé d'une floraison généreuse et continue.",
+  "tip2Title": "Fleurs fanées",
+  "tip2Body": "Retirez régulièrement les fleurs fanées pour stimuler une floraison ininterrompue toute la saison.",
+  "tip3Title": "Arrosage régulier",
+  "tip3Body": "Arrosez quand la surface du sol sèche, sans détremper, et évitez de mouiller les fleurs en pleine chaleur."
+},
+"schefflera": {
+  "heroDescription": "Avec son feuillage brillant disposé en petite ombelle, le Schefflera est l'une des plus belles plantes d'intérieur à feuillage et des plus faciles à vivre.",
+  "storyTitle": "L'arbre ombelle de Taïwan",
+  "storyParagraph1": "Originaire de Taïwan, le Schefflera est réputé pour ses feuilles composées qui s'étalent comme les baleines d'un parapluie, apportant une présence verte dense à n'importe quel coin.",
+  "storyParagraph2": "Rapide et robuste, il tolère des conditions variées et devient avec le temps un bel arbuste d'intérieur, ce qui en fait l'idéal des débutants.",
+  "quote": "Le Schefflera offre la densité d'une forêt dans la taille d'un pot.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte pour garder un port dense ; le manque de lumière étire ses tiges.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Laissez sécher la surface du sol entre deux arrosages ; il déteste l'excès d'eau qui fait pourrir ses racines.",
+  "tip3Title": "Tailler pour étoffer",
+  "tip3Body": "Taillez les extrémités pour encourager une croissance dense et ramifiée et préserver une forme équilibrée."
+},
+"croton": {
+  "heroDescription": "Avec son feuillage coriace flamboyant de rouge, d'orange, de jaune et de vert, le Croton est une explosion de couleurs ardentes parmi les plantes à feuillage.",
+  "storyTitle": "Le feu végétal d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, le Croton est cultivé pour ses feuilles spectaculaires qui passent du rouge à l'orange et au jaune, comme des feuilles d'automne éternelles.",
+  "storyParagraph2": "Il lui faut une lumière abondante pour garder ses couleurs vives, et il récompense des soins réguliers par une présence colorée qu'aucune autre plante à feuillage n'égale.",
+  "quote": "Le Croton prouve que le feuillage seul suffit à embraser une pièce de couleurs.",
+  "tip1Title": "Lumière forte",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : la lumière abondante est la clé de ses couleurs ardentes ; le manque les ramène au vert.",
+  "tip2Title": "Bonne humidité",
+  "tip2Body": "Il aime une atmosphère humide : brumisez son feuillage de temps en temps et éloignez-le des courants d'air.",
+  "tip3Title": "Manipuler avec soin",
+  "tip3Body": "Sa sève est irritante et toxique en cas d'ingestion : lavez-vous les mains après l'avoir touché et tenez-le hors de portée des enfants et animaux."
+},
+"ficus-elastica-ruby": {
+  "heroDescription": "Avec ses larges feuilles brillantes marbrées de rose, de rouge et de crème, le Ficus elastica 'Ruby' est l'une des variétés de caoutchouc les plus élégantes et rares.",
+  "storyTitle": "Le caoutchouc rose d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, le 'Ruby' se distingue du caoutchouc classique par son feuillage marbré de rose et de rouge qui s'embrase sous une lumière vive.",
+  "storyParagraph2": "Plante architecturale spectaculaire qui devient un bel arbre d'intérieur, elle récompense une bonne lumière par des couleurs plus intenses, ce qui en fait un trésor pour les amateurs.",
+  "quote": "Le 'Ruby' prouve qu'un caoutchouc peut être un tableau vivant de couleurs.",
+  "tip1Title": "Lumière vive",
+  "tip1Body": "Offrez-lui une lumière vive indirecte : c'est la clé de ses teintes rosées ; le manque de lumière les ramène à un vert terne.",
+  "tip2Title": "Feuilles propres",
+  "tip2Body": "Essuyez ses larges feuilles avec un chiffon humide pour préserver leur éclat et faciliter la photosynthèse.",
+  "tip3Title": "Manipuler avec soin",
+  "tip3Body": "Sa sève laiteuse est irritante pour la peau : portez des gants à la taille et tenez-la hors de portée des enfants et animaux."
+},
     "fiddle-leaf-fig": {
       "heroDescription": "Reconnaissable à ses grandes feuilles nervurées en forme de violon, le Figuier Lyre est l'incarnation du drame botanique pour intérieurs raffinés.",
       "storyTitle": "L'élégance verticale venue d'Afrique de l'Ouest",
@@ -221,6 +314,19 @@
   "tip3Title": "Taille régulière",
   "tip3Body": "Pincez les tiges trop longues pour encourager une croissance dense et touffue."
 },
+"passiflora-caerulea": {
+  "heroDescription": "Avec ses fleurs complexes et spectaculaires à la couronne filamenteuse bleue, la Passiflore bleue est l'une des grimpantes les plus saisissantes et florifères.",
+  "storyTitle": "La grimpante envoûtante d'Amérique du Sud",
+  "storyParagraph1": "Originaire d'Amérique du Sud, la Passiflore bleue grimpe vigoureusement grâce à ses vrilles, habillant clôtures et treillages de fleurs uniques aux allures d'un autre monde.",
+  "storyParagraph2": "Robuste et rapide, elle récompense par une floraison estivale continue et de petits fruits orangés, ce qui en fait l'une des plus belles grimpantes pour jardins et balcons.",
+  "quote": "La Passiflore bleue transforme une simple clôture en tableau vivant grimpant.",
+  "tip1Title": "Soleil abondant",
+  "tip1Body": "Offrez-lui un emplacement chaud et ensoleillé : le plein soleil est la clé d'une floraison généreuse tout l'été.",
+  "tip2Title": "Support de grimpe",
+  "tip2Body": "Fournissez-lui un treillage ou une clôture auxquels ses vrilles s'accrochent pour grimper librement.",
+  "tip3Title": "Taille régulière",
+  "tip3Body": "Taillez en fin d'hiver pour maîtriser sa croissance rapide et stimuler une floraison plus dense."
+},
     "birds-of-paradise": {
       "heroDescription": "Aux allures de palmier tropical, l'Oiseau de Paradis offre un feuillage spectaculaire et, avec patience, des fleurs en forme d'oiseau en plein vol.",
       "storyTitle": "L'exubérance tropicale d'Afrique du Sud",
@@ -259,6 +365,19 @@
   "tip2Body": "Gardez la terre légèrement humide en permanence ; il déteste se dessécher complètement.",
   "tip3Title": "Pincer pour étoffer",
   "tip3Body": "Pincez les extrémités et retirez les boutons floraux pour favoriser un feuillage dense et touffu."
+},
+"caleana-major": {
+  "heroDescription": "Avec ses fleurs étonnantes en forme de canard en plein vol, l'Orchidée Canard est l'une des plantes les plus insolites et fascinantes au monde.",
+  "storyTitle": "L'orchidée canard volante d'Australie",
+  "storyParagraph1": "Originaire d'Australie, l'Orchidée Canard se distingue par une fleur unique imitant un petit canard en vol, un mécanisme ingénieux développé pour attirer les insectes pollinisateurs.",
+  "storyParagraph2": "Rare et extrêmement délicate, elle dépend de champignons du sol spécifiques et se multiplie très difficilement hors de son habitat, ce qui en fait un trésor convoité des collectionneurs.",
+  "quote": "L'Orchidée Canard prouve que la nature est le plus habile des ingénieurs.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière indirecte abondante imitant la lisière de forêt, à l'écart du soleil direct brûlant.",
+  "tip2Title": "Sol spécifique",
+  "tip2Body": "Elle dépend de champignons symbiotiques du sol et déteste être déplacée ou rempotée.",
+  "tip3Title": "Patience d'expert",
+  "tip3Body": "Très sensible et difficile à cultiver, elle est réservée aux mains expertes."
 },
     "snake-plant": {
   "heroDescription": "Avec ses feuilles dressées comme des lames, la Sansevière est l'une des plantes d'intérieur les plus robustes et les plus faciles à vivre.",
@@ -313,6 +432,45 @@
   "tip3Title": "Stabilité et patience",
   "tip3Body": "Il réclame des conditions stables et des soins méticuleux — réservé aux mains expertes."
 },
+"bougainvillea": {
+  "heroDescription": "Avec ses bractées éclatantes aux teintes fuchsia, pourpre et orange, le Bougainvillier est une explosion de couleur qui habille murs et clôtures toute la saison.",
+  "storyTitle": "La reine des couleurs d'Amérique du Sud",
+  "storyParagraph1": "Originaire d'Amérique du Sud, le Bougainvillier grimpe grâce à ses épines et ses rameaux vigoureux, recouvrant murs et treillages d'un nuage dense de bractées colorées.",
+  "storyParagraph2": "Résistant à la sécheresse et amoureux de la chaleur, il s'épanouit sous le soleil ardent et récompense la négligence par une floraison généreuse, idéal pour les climats chauds.",
+  "quote": "Un mur habillé de bougainvillier n'a besoin d'aucun autre ornement.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : plus il reçoit de soleil, plus il fleurit et plus ses couleurs vibrent.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez-le sécher entre deux arrosages ; un léger stress hydrique stimule la floraison mieux que l'excès d'eau.",
+  "tip3Title": "Taille après floraison",
+  "tip3Body": "Taillez après chaque vague de fleurs pour maîtriser sa croissance et encourager une nouvelle floraison."
+},
+"tradescantia": {
+  "heroDescription": "Avec son feuillage retombant strié de pourpre, d'argent et de vert, la Tradescantia est l'une des plus belles plantes tombantes et des plus rapides à pousser.",
+  "storyTitle": "La cascade pourpre d'Amérique centrale",
+  "storyParagraph1": "Originaire d'Amérique centrale, la Tradescantia pousse vite et laisse retomber ses tiges colorées des étagères et suspensions comme une cascade vivante de feuilles luisantes.",
+  "storyParagraph2": "Rapide et extrêmement facile à bouturer, chaque fragment s'enracine en quelques jours, ce qui en fait l'une des plantes d'intérieur les plus généreuses et joyeuses.",
+  "quote": "La Tradescantia vous offre une nouvelle plante à chaque bouture prélevée.",
+  "tip1Title": "Lumière vive",
+  "tip1Body": "Offrez-lui une lumière vive indirecte pour garder ses panachures éclatantes ; l'ombre ternit ses couleurs.",
+  "tip2Title": "Bouturage immédiat",
+  "tip2Body": "Coupez une tige et placez-la dans l'eau ou la terre : elle s'enracine vite en une nouvelle plante.",
+  "tip3Title": "Pincer pour étoffer",
+  "tip3Body": "Pincez régulièrement les extrémités pour éviter les tiges longues et dénudées et favoriser une croissance dense."
+},
+"lavender": {
+  "heroDescription": "Avec ses épis parfumés violets et son feuillage argenté, la Lavande allie beauté paisible et fragrance apaisante, emblème des jardins méditerranéens.",
+  "storyTitle": "Le parfum violet de la Méditerranée",
+  "storyParagraph1": "Originaire du bassin méditerranéen, la Lavande prospère sous le soleil ardent et dans les sols pauvres, emplissant le jardin de ses épis parfumés et du bourdonnement des abeilles.",
+  "storyParagraph2": "Résistante à la sécheresse et amoureuse de la chaleur, elle récompense la négligence par une floraison parfumée généreuse, et ses fleurs séchées servent en parfumerie comme en relaxation.",
+  "quote": "La Lavande ne décore pas seulement le jardin, elle en parfume tout l'air.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : le plein soleil est la clé de son parfum intense et de sa floraison généreuse.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez-la sécher complètement entre deux arrosages ; elle déteste l'humidité excessive et ses racines pourrissent vite.",
+  "tip3Title": "Taille après floraison",
+  "tip3Body": "Taillez après la floraison pour conserver une forme dense et l'empêcher de se lignifier."
+},
 "black-orchid": {
   "heroDescription": "Avec ses fleurs profondément pigmentées, presque noires, l'Orchidée Noire est l'une des plantes les plus mystérieuses et convoitées — un symbole d'élégance rare.",
   "storyTitle": "Le joyau sombre du Brésil",
@@ -359,6 +517,7 @@
     "tagline": "Nous cultivons la verdure pour le sanctuaire moderne depuis 2024.",
     "discover": "Découvrir",
     "service": "Service",
+    "soon": "Bientôt"  ,
     "links": {
       "collection": "Collection",
       "rareSpecies": "Espèces rares",
@@ -366,7 +525,9 @@
       "shipping": "Livraison",
       "returns": "Retours",
       "consult": "Conseil en entretien",
-      "contact": "Contact"
+      "contact": "Contact",
+"care": "Conseil en entretien" 
+  
     },
     "rights": "© 2024 Verdora. Tous droits réservés.",
     "legal": {

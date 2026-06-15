@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ArrowUpDown } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import CollectionCard from "@/components/CollectionCard";
 import FilterPanel, { FilterToggleButton } from "@/components/FilterPanel";
+import Pagination from "@/components/Pagination";
 import { plants } from "@/lib/collection";
 import { useFavorites } from "@/context/FavoritesContext";
 
@@ -36,33 +38,71 @@ const emptyFilters = () => ({
   care: new Set(),
 });
 
-// Combien de cartes afficher par "page" selon l'écran
-const PAGE_DESKTOP = 9;
-const PAGE_MOBILE = 5;
+// Nombre de cartes par page selon l'écran
+const PER_PAGE_DESKTOP = 9;
+const PER_PAGE_MOBILE = 6;
 
 export default function CollectionPage() {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const t = useTranslations("Collection");
+  const locale = useLocale();
+  const isRtl = locale === "ar";
 
-  const [category, setCategory] = useState("all");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Valeurs initiales lues depuis l'URL — persistent au refresh / lien direct
+  const initialPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+  const VALID_CATEGORIES = ["all", "indoor", "outdoor"];
+  const urlCategory = searchParams.get("category");
+  const initialCategory = VALID_CATEGORIES.includes(urlCategory) ? urlCategory : "all";
+
+  const [category, setCategory] = useState(initialCategory);
+  const [flowering, setFlowering] = useState("all");
   const [filters, setFilters] = useState(emptyFilters);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortAsc, setSortAsc] = useState(true);
 
-  // Pagination
-  const [pageSize, setPageSize] = useState(PAGE_DESKTOP);
-  const [visibleCount, setVisibleCount] = useState(PAGE_DESKTOP);
+  // Pagination par pages
+  const [perPage, setPerPage] = useState(PER_PAGE_DESKTOP);
+  const [page, setPage] = useState(initialPage);
+  // évite de réinitialiser la page lors du tout premier rendu (refresh)
+  const firstRunRef = useRef(true);
 
   const gridRef = useRef(null);
   const sortIconRef = useRef(null);
+  const sectionRef = useRef(null);
 
-  // Détecte mobile vs desktop pour fixer la taille de page
+  // Écrit page + catégorie dans l'URL (remplace l'historique pour ne pas l'encombrer)
+  const syncUrl = (p, cat = category) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (p <= 1) {
+      params.delete("page");
+    } else {
+      params.set("page", String(p));
+    }
+    if (!cat || cat === "all") {
+      params.delete("category");
+    } else {
+      params.set("category", cat);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  // Changement de catégorie via les filtres (sync URL + retour page 1)
+  const handleCategoryChange = (cat) => {
+    setCategory(cat);
+    setPage(1);
+    syncUrl(1, cat);
+  };
+
+  // Détecte mobile vs desktop pour fixer le nombre par page
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const apply = () => {
-      const size = mq.matches ? PAGE_MOBILE : PAGE_DESKTOP;
-      setPageSize(size);
-      setVisibleCount(size); // réinitialise à une page quand on bascule
+      setPerPage(mq.matches ? PER_PAGE_MOBILE : PER_PAGE_DESKTOP);
     };
     apply();
     mq.addEventListener("change", apply);
@@ -87,24 +127,27 @@ export default function CollectionPage() {
 
   const resetFilters = () => {
     setCategory("all");
+    setFlowering("all");
     setFilters(emptyFilters());
+    setPage(1);
+    syncUrl(1, "all");
   };
 
   const activeCount =
     (category !== "all" ? 1 : 0) +
+    (flowering !== "all" ? 1 : 0) +
     filters.light.size +
     filters.watering.size +
     filters.care.size;
 
-  const visiblePlants = useMemo(() => {
+  const filteredPlants = useMemo(() => {
     const list = plants.filter((plant) => {
       if (category !== "all" && plant.category !== category) return false;
+      if (flowering === "flowering" && !plant.flowering) return false;
+      if (flowering === "foliage" && plant.flowering) return false;
       if (filters.light.size && !filters.light.has(plant.light.level))
         return false;
-      if (
-        filters.watering.size &&
-        !filters.watering.has(plant.watering.level)
-      )
+      if (filters.watering.size && !filters.watering.has(plant.watering.level))
         return false;
       if (filters.care.size && !filters.care.has(plant.care.level))
         return false;
@@ -114,21 +157,36 @@ export default function CollectionPage() {
     return [...list].sort((a, b) =>
       sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     );
-  }, [category, filters, sortAsc]);
+  }, [category, flowering, filters, sortAsc]);
 
-  // Quand les filtres/tri changent, on revient à la première page
+  const pageCount = Math.max(1, Math.ceil(filteredPlants.length / perPage));
+
+  // Revenir page 1 quand les filtres/tri changent — sauf au tout premier rendu
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setVisibleCount(pageSize);
-  }, [category, filters, sortAsc, pageSize]);
+    if (firstRunRef.current) {
+      firstRunRef.current = false;
+      return;
+    }
+    setPage(1);
+    syncUrl(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, flowering, filters, sortAsc, perPage]);
 
-  // La tranche réellement affichée
-  const shownPlants = visiblePlants.slice(0, visibleCount);
-  const hasMore = visibleCount < visiblePlants.length;
-  const canShowLess = visibleCount > pageSize;
+  // Sécurité : si la page courante dépasse le total (ex. après filtrage ou URL trafiquée)
+  useEffect(() => {
+    if (page > pageCount) {
+      setPage(pageCount);
+      syncUrl(pageCount);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageCount]);
 
+  // La tranche affichée
+  const start = (page - 1) * perPage;
+  const shownPlants = filteredPlants.slice(start, start + perPage);
   const visibleIds = shownPlants.map((p) => p.id).join("|");
 
+  // Animation d'apparition des cartes à chaque changement de page/filtre
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
@@ -136,15 +194,20 @@ export default function CollectionPage() {
     gsap.fromTo(
       cards,
       { opacity: 0, y: 18 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.6,
-        ease: "power3.out",
-        stagger: 0.06,
-      }
+      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", stagger: 0.06 }
     );
   }, [visibleIds]);
+
+  // Changement de page : met à jour l'URL + remonte en haut de la grille
+  const handlePageChange = (p) => {
+    setPage(p);
+    syncUrl(p);
+    if (sectionRef.current) {
+      const top =
+        sectionRef.current.getBoundingClientRect().top + window.scrollY - 120;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+  };
 
   const toggleSort = () => {
     setSortAsc((v) => !v);
@@ -208,7 +271,9 @@ export default function CollectionPage() {
           <FilterPanel
             open={filterOpen}
             category={category}
-            onCategoryChange={setCategory}
+            onCategoryChange={handleCategoryChange}
+            flowering={flowering}
+            onFloweringChange={setFlowering}
             filters={filters}
             onToggleLevel={toggleLevel}
             onReset={resetFilters}
@@ -217,16 +282,16 @@ export default function CollectionPage() {
         </div>
 
         {/* Plant Grid */}
-        <section className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
+        <section ref={sectionRef} className="px-6 md:px-margin-desktop max-w-container-max mx-auto scroll-mt-32">
           <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-8">
-            {t("speciesCount", { count: visiblePlants.length })}
+            {t("speciesCount", { count: filteredPlants.length })}
           </p>
 
-          {visiblePlants.length > 0 ? (
+          {filteredPlants.length > 0 ? (
             <>
               <div
                 ref={gridRef}
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-x-12"
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 gap-x-12"
               >
                 {shownPlants.map((plant) => (
                   <div key={plant.id} data-card>
@@ -239,33 +304,12 @@ export default function CollectionPage() {
                 ))}
               </div>
 
-              {/* Pagination buttons */}
-              {(hasMore || canShowLess) && (
-                <div className="flex justify-center gap-4 mt-16">
-                  {hasMore && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVisibleCount((c) =>
-                          Math.min(c + pageSize, visiblePlants.length)
-                        )
-                      }
-                      className="px-9 py-3.5 bg-on-tertiary-container text-white font-label-sm text-label-sm uppercase tracking-widest hover:brightness-110 transition-all shadow-md"
-                    >
-                      {t("loadMore")}
-                    </button>
-                  )}
-                  {canShowLess && (
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount(pageSize)}
-                      className="px-9 py-3.5 border border-outline-variant text-on-surface-variant font-label-sm text-label-sm uppercase tracking-widest hover:bg-surface-container-low transition-all"
-                    >
-                      {t("showLess")}
-                    </button>
-                  )}
-                </div>
-              )}
+              <Pagination
+                page={page}
+                pageCount={pageCount}
+                onChange={handlePageChange}
+                rtl={isRtl}
+              />
             </>
           ) : (
             <div className="text-center py-24">
