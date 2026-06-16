@@ -154,7 +154,10 @@
        "china": "Chine",
        "australia": "Australie",
        "mediterranean": "Méditerranée",
-       "taiwan": "Taïwan"
+       "taiwan": "Taïwan",
+       "mexico": "Mexique",
+"east-africa": "Afrique de l'Est",
+"tropical-worldwide": "Régions tropicales"
     }
   },
   
@@ -275,6 +278,71 @@
   "tip3Title": "Manipuler avec soin",
   "tip3Body": "Toutes ses parties sont toxiques en cas d'ingestion : tenez-le hors de portée des enfants et animaux."
 },
+"callistemon-laevis": {
+  "heroDescription": "Avec ses fleurs rouges éclatantes en goupillon, le Callistemon est un arbuste australien spectaculaire qui attire oiseaux et abeilles.",
+  "storyTitle": "Le rince-bouteille d'Australie",
+  "storyParagraph1": "Originaire d'Australie, le Callistemon se distingue par ses fleurs cylindriques rouges uniques en forme de goupillon, qui fleurissent généreusement au printemps et en été.",
+  "storyParagraph2": "Robuste et résistant à la sécheresse une fois établi, il forme un bel arbuste persistant qui récompense le soleil par une floraison généreuse et saisissante.",
+  "quote": "Le Callistemon transforme tout coin ensoleillé en scène australienne pleine de vie.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : le plein soleil est la clé de sa floraison rouge généreuse.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Arrosez régulièrement en période de croissance ; une fois établi, il tolère bien la sécheresse.",
+  "tip3Title": "Taille après floraison",
+  "tip3Body": "Taillez après la floraison pour conserver une forme dense et stimuler de nouvelles fleurs."
+},
+"hibiscus-rouge": {
+  "heroDescription": "Avec ses grandes fleurs rouges éblouissantes, l'Hibiscus rouge est un symbole de beauté tropicale qui illumine jardins et balcons chauds.",
+  "storyTitle": "La star tropicale rouge",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, l'Hibiscus rouge séduit par ses grandes fleurs en trompette qui ne durent qu'un jour mais se renouvellent sans relâche toute la belle saison.",
+  "storyParagraph2": "Amoureux de la chaleur et du soleil, il forme un arbuste fleuri saisissant qui donne à tout espace une atmosphère tropicale, pour un entretien régulier.",
+  "quote": "L'Hibiscus rouge ouvre chaque matin une fleur nouvelle comme une fête.",
+  "tip1Title": "Soleil abondant",
+  "tip1Body": "Offrez-lui un emplacement chaud et ensoleillé : le plein soleil est la clé d'une floraison généreuse.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Gardez la terre humide en période de croissance ; il aime l'eau sans détrempage.",
+  "tip3Title": "Engrais de floraison",
+  "tip3Body": "Fertilisez régulièrement avec un engrais riche en potassium pour soutenir une floraison continue et généreuse."
+},
+"polygala": {
+  "heroDescription": "Avec ses fleurs violettes vives portées presque toute l'année, le Polygala est un arbuste méditerranéen robuste et perpétuellement fleuri.",
+  "storyTitle": "Le violet perpétuel d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, le Polygala se distingue par ses fleurs violettes à la forme unique évoquant celles du pois, qui s'ouvrent presque toute l'année.",
+  "storyParagraph2": "Résistant à la sécheresse et peu exigeant, il forme un arbuste persistant et dense qui récompense le soleil par une floraison violette quasi ininterrompue.",
+  "quote": "Le Polygala pare le jardin de violet en toute saison.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui une exposition ensoleillée pour une floraison généreuse et continue toute l'année.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez-le sécher entre deux arrosages une fois établi ; il tolère bien la sécheresse.",
+  "tip3Title": "Taille légère",
+  "tip3Body": "Taillez légèrement et régulièrement pour garder une forme dense et stimuler de nouvelles fleurs."
+},
+"dimorphotheca": {
+  "heroDescription": "Avec ses fleurs en marguerite qui s'ouvrent au soleil dans des teintes vives, la Dimorphotheca couvre le sol d'une floraison joyeuse.",
+  "storyTitle": "La marguerite du Cap d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, la Dimorphotheca ouvre ses fleurs rayonnantes avec le soleil, dans des tons d'orange, de blanc et de rose aux cœurs sombres saisissants.",
+  "storyParagraph2": "Résistante à la sécheresse et amoureuse de la chaleur, elle couvre rapidement le sol d'un tapis fleuri, idéale pour les rocailles et les coins ensoleillés.",
+  "quote": "La Dimorphotheca ouvre ses fleurs dès que le soleil les effleure.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus ensoleillé : ses fleurs ne s'ouvrent pleinement qu'en pleine lumière.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez le sol sécher entre deux arrosages ; elle craint l'excès d'eau plus que la sécheresse.",
+  "tip3Title": "Fleurs fanées",
+  "tip3Body": "Retirez régulièrement les fleurs fanées pour prolonger la floraison toute la saison."
+},
+"fougere": {
+  "heroDescription": "Avec ses frondes plumeuses et délicates retombant avec grâce, la Fougère est l'une des plus anciennes plantes de la Terre et des plus douces, à la présence verte apaisante.",
+  "storyTitle": "La douceur verte des origines",
+  "storyParagraph1": "Originaire des régions tropicales humides du monde entier, la Fougère séduit par ses frondes plumeuses et arquées qui évoquent le sol ombragé de la forêt.",
+  "storyParagraph2": "Amoureuse de l'humidité et de l'ombre, elle transforme tout coin terne en oasis verte et douce, et figure parmi les plantes les plus anciennes, antérieure aux fleurs de millions d'années.",
+  "quote": "La Fougère nous rappelle que la beauté verte a précédé les fleurs de très loin.",
+  "tip1Title": "Lumière douce",
+  "tip1Body": "Offrez-lui une lumière indirecte imitant l'ombre de la forêt ; le soleil direct brûle ses frondes délicates.",
+  "tip2Title": "Humidité élevée",
+  "tip2Body": "Elle aime une atmosphère humide : brumisez son feuillage régulièrement et éloignez-la de l'air sec et du chauffage.",
+  "tip3Title": "Sol toujours humide",
+  "tip3Body": "Gardez la terre légèrement humide en permanence ; elle déteste se dessécher complètement."
+},
 "oeillet": {
   "heroDescription": "Avec ses fleurs frangées au parfum épicé, l'Oeillet est une fleur classique des jardins, aussi charmante en massif qu'en bouquet.",
   "storyTitle": "Le parfum classique de la Méditerranée",
@@ -313,6 +381,71 @@
   "tip2Body": "Une fois établi, il tolère bien la sécheresse ; laissez le sol sécher entre deux arrosages.",
   "tip3Title": "Taille de fin d'hiver",
   "tip3Body": "Taillez en fin d'hiver pour stimuler de nouvelles pousses et une floraison plus dense."
+},
+"beaucarnea-recurvata": {
+  "heroDescription": "Avec son tronc renflé en pied d'éléphant et ses longues feuilles retombant en fontaine verte, le Beaucarnea est une pièce sculpturale patiente qui ne demande presque rien.",
+  "storyTitle": "Le pied d'éléphant du Mexique",
+  "storyParagraph1": "Originaire du Mexique, le Beaucarnea stocke l'eau dans son tronc renflé, tolérant des semaines de sécheresse et apportant une touche architecturale unique à tout coin.",
+  "storyParagraph2": "À croissance lente et remarquablement longévif, il vit des décennies avec un minimum de soins, ce qui en fait l'idéal des débutants et des espaces lumineux.",
+  "quote": "Le Beaucarnea prouve que la patience seule façonne les plus belles plantes.",
+  "tip1Title": "Lumière vive",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : la lumière abondante est la clé d'une croissance équilibrée et d'un feuillage sain.",
+  "tip2Title": "Arrosage très rare",
+  "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; son tronc stocke l'eau et il déteste l'excès.",
+  "tip3Title": "Bon drainage",
+  "tip3Body": "Utilisez un terreau léger et bien drainé dans un pot percé ; ses racines pourrissent facilement dans l'eau stagnante."
+},
+"anthurium-rouge": {
+  "heroDescription": "Avec sa spathe rouge brillante comme vernie, l'Anthurium allie l'élégance d'une fleur tropicale à une floraison qui dure des semaines.",
+  "storyTitle": "La flamme rouge d'Amérique centrale",
+  "storyParagraph1": "Originaire d'Amérique centrale, l'Anthurium séduit par sa spathe rouge laquée qui semble faite de cire, centrée d'un spadice floral dressé.",
+  "storyParagraph2": "Florifère et durable, il habille tout intérieur d'un accent tropical raffiné qui se prolonge presque toute l'année.",
+  "quote": "L'Anthurium transforme un coin terne en tableau tropical rouge.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte pour une floraison généreuse ; évitez le soleil direct qui brûle sa spathe.",
+  "tip2Title": "Bonne humidité",
+  "tip2Body": "Il aime une atmosphère humide : brumisez son feuillage de temps en temps pour recréer son climat tropical.",
+  "tip3Title": "Arrosage équilibré",
+  "tip3Body": "Gardez-le légèrement humide sans détremper, en laissant la surface du sol sécher un peu entre deux arrosages."
+},
+"zamioculcas": {
+  "heroDescription": "Avec son feuillage sombre, brillant et dressé, le Zamioculcas est l'une des plantes d'intérieur les plus robustes, prospérant là où d'autres échouent.",
+  "storyTitle": "La plante increvable d'Afrique de l'Est",
+  "storyParagraph1": "Originaire d'Afrique de l'Est, le Zamioculcas est réputé pour son feuillage brillant et sa remarquable capacité à stocker l'eau dans ses rhizomes souterrains.",
+  "storyParagraph2": "Il tolère l'ombre, la sécheresse et la négligence tout en restant brillant et élégant, ce qui en fait le choix idéal pour débutants, bureaux et coins sombres.",
+  "quote": "Le Zamioculcas ne demande presque rien et reste toujours élégant.",
+  "tip1Title": "Tolérant à tout",
+  "tip1Body": "Il s'accommode aussi bien de l'ombre que d'une lumière vive indirecte, ce qui le rend imbattable en intérieur.",
+  "tip2Title": "Arrosage minimal",
+  "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; l'excès d'eau est sa plus grande menace.",
+  "tip3Title": "Feuilles brillantes",
+  "tip3Body": "Essuyez ses feuilles avec un chiffon humide pour préserver leur éclat et faciliter la photosynthèse."
+},
+"dieffenbachia-maroba": {
+  "heroDescription": "Avec ses larges feuilles marbrées de vert et de crème, le Dieffenbachia est l'une des plus belles et spectaculaires plantes d'intérieur à feuillage.",
+  "storyTitle": "Le feuillage marbré d'Amérique du Sud",
+  "storyParagraph1": "Originaire d'Amérique du Sud, le Dieffenbachia séduit par ses grandes feuilles ornées de motifs crème qui apportent une présence tropicale luxuriante.",
+  "storyParagraph2": "Rapide et amoureux de l'humidité, il transforme n'importe quel coin en oasis verte pour un entretien simple et régulier.",
+  "quote": "Le Dieffenbachia peint une scène tropicale de ses feuilles marbrées.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte ; le soleil direct brûle ses feuilles et le manque de lumière ternit ses motifs.",
+  "tip2Title": "Humidité & arrosage régulier",
+  "tip2Body": "Gardez la terre légèrement humide et brumisez ses feuilles ; il aime une atmosphère humide.",
+  "tip3Title": "Manipuler avec soin",
+  "tip3Body": "Sa sève irrite la bouche et la peau et est toxique en cas d'ingestion : lavez-vous les mains après l'avoir manipulé et tenez-le hors de portée des enfants et animaux."
+},
+"orchidee-fougere": {
+  "heroDescription": "Mêlant l'élégance d'une orchidée fleurie à la douceur des frondes de fougère, cet assortiment offre un tableau tropical vivant et harmonieux.",
+  "storyTitle": "L'harmonie de l'orchidée et de la fougère",
+  "storyParagraph1": "Cet assortiment associe les fleurs raffinées de l'orchidée au feuillage plumeux de la fougère, créant une scène tropicale complète qui évoque le sol de la forêt.",
+  "storyParagraph2": "Il s'épanouit dans l'humidité et une lumière douce, apportant à tout espace un accent vert calme et élégant toute l'année.",
+  "quote": "Orchidée et fougère réunies trouvent l'équilibre entre la fleur et le feuillage.",
+  "tip1Title": "Lumière douce",
+  "tip1Body": "Offrez-lui une lumière indirecte imitant l'ombre de la forêt, à l'écart du soleil direct brûlant.",
+  "tip2Title": "Humidité élevée",
+  "tip2Body": "Maintenez une atmosphère humide et brumisez le feuillage régulièrement ; toutes deux aiment l'humidité.",
+  "tip3Title": "Arrosage équilibré",
+  "tip3Body": "Arrosez régulièrement sans détremper, en laissant les racines respirer entre deux arrosages."
 },
 "ficus-australis": {
   "heroDescription": "Avec son feuillage dense et brillant et son port vigoureux, le Ficus Australis est un arbre d'intérieur robuste à la présence verte généreuse.",

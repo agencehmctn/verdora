@@ -129,7 +129,10 @@
        "china": "China",
        "australia": "Australia",
        "mediterranean": "Mediterranean",
-       "taiwan": "Taiwan"
+       "taiwan": "Taiwan",
+       "mexico": "Mexico",
+"east-africa": "East Africa",
+"tropical-worldwide": "Tropical regions"
     }
   },
   
@@ -237,6 +240,71 @@
   "tip3Title": "Handle with Care",
   "tip3Body": "All its parts are toxic if ingested: keep it out of reach of children and pets."
 },
+"callistemon-laevis": {
+  "heroDescription": "With its vivid red bottlebrush flowers, the Callistemon is a striking Australian shrub that attracts birds and bees.",
+  "storyTitle": "The bottlebrush of Australia",
+  "storyParagraph1": "Native to Australia, the Callistemon stands out with its unique cylindrical red blooms shaped like a bottle brush, flowering generously in spring and summer.",
+  "storyParagraph2": "Hardy and drought-resistant once established, it forms a handsome evergreen shrub that rewards the sun with abundant, eye-catching flowering.",
+  "quote": "The Callistemon turns any sunny corner into a vibrant Australian scene.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the brightest spot: full sun is the key to its generous red flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Water regularly during growth; once established, it tolerates drought well.",
+  "tip3Title": "Prune After Flowering",
+  "tip3Body": "Prune after flowering to keep a dense shape and encourage fresh blooms."
+},
+"hibiscus-rouge": {
+  "heroDescription": "With its large, dazzling red flowers, the Red Hibiscus is a symbol of tropical beauty that brightens warm gardens and balconies.",
+  "storyTitle": "The red tropical star",
+  "storyParagraph1": "Native to Southeast Asia, the Red Hibiscus captivates with its large trumpet-shaped blooms that last a single day yet renew tirelessly throughout the warm season.",
+  "storyParagraph2": "Heat- and sun-loving, it forms a striking flowering shrub that lends any space a tropical atmosphere with regular care.",
+  "quote": "The Red Hibiscus opens a fresh flower each morning like a celebration.",
+  "tip1Title": "Abundant Sun",
+  "tip1Body": "Give it a warm, sunny spot: full sun is the key to generous flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Keep the soil moist during growth; it loves water without waterlogging.",
+  "tip3Title": "Bloom Feeding",
+  "tip3Body": "Feed regularly with a potassium-rich fertilizer to sustain continuous, generous flowering."
+},
+"polygala": {
+  "heroDescription": "With its vivid purple flowers borne almost all year round, the Polygala is a hardy, ever-blooming Mediterranean shrub.",
+  "storyTitle": "The everlasting purple of South Africa",
+  "storyParagraph1": "Native to South Africa, the Polygala stands out with its uniquely shaped purple flowers resembling pea blooms, opening nearly all year long.",
+  "storyParagraph2": "Drought-resistant and low-maintenance, it forms a dense evergreen shrub that rewards the sun with almost ceaseless purple flowering.",
+  "quote": "The Polygala dresses the garden in purple through every season.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny spot for generous, continuous flowering all year.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let it dry between waterings once established; it tolerates drought well.",
+  "tip3Title": "Light Pruning",
+  "tip3Body": "Prune lightly and regularly to keep a dense shape and encourage fresh blooms."
+},
+"dimorphotheca": {
+  "heroDescription": "With its daisy-like flowers that open to the sun in vivid colors, the Dimorphotheca carpets the ground in a cheerful bloom.",
+  "storyTitle": "The cape daisy of South Africa",
+  "storyParagraph1": "Native to South Africa, the Dimorphotheca opens its radiant blooms with the sun, in shades of orange, white, and pink with striking dark centers.",
+  "storyParagraph2": "Drought-resistant and heat-loving, it quickly carpets the ground in flowers, ideal for rock gardens and sunny spots.",
+  "quote": "The Dimorphotheca opens its flowers whenever the sun touches them.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the brightest spot: its flowers only open fully in bright light.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let the soil dry between waterings; it fears excess water more than drought.",
+  "tip3Title": "Deadheading",
+  "tip3Body": "Regularly remove spent flowers to extend blooming all season long."
+},
+"fougere": {
+  "heroDescription": "With its delicate feathery fronds arching gracefully, the Fern is one of the oldest plants on Earth and among the softest, with a calm green presence.",
+  "storyTitle": "The ancient green softness",
+  "storyParagraph1": "Native to humid tropical regions worldwide, the Fern captivates with its arching feathery fronds that echo the shaded forest floor.",
+  "storyParagraph2": "Humidity- and shade-loving, it turns any dull corner into a soft green oasis, and is one of the most ancient plants, predating flowers by millions of years.",
+  "quote": "The Fern reminds us that green beauty came long before flowers.",
+  "tip1Title": "Soft Light",
+  "tip1Body": "Give it indirect light mimicking forest shade; direct sun scorches its delicate fronds.",
+  "tip2Title": "High Humidity",
+  "tip2Body": "It loves a humid atmosphere: mist its foliage regularly and keep it away from dry air and heating.",
+  "tip3Title": "Constantly Moist Soil",
+  "tip3Body": "Keep the soil lightly moist at all times; it dislikes drying out completely."
+},
 "oeillet": {
   "heroDescription": "With its fringed flowers and spicy fragrance, the Carnation is a classic garden flower, as charming in beds as in bouquets.",
   "storyTitle": "The classic fragrance of the Mediterranean",
@@ -275,6 +343,71 @@
   "tip2Body": "Once established, it tolerates drought well; let the soil dry between waterings.",
   "tip3Title": "Late-Winter Pruning",
   "tip3Body": "Prune in late winter to stimulate new growth and denser flowering."
+},
+"beaucarnea-recurvata": {
+  "heroDescription": "With its swollen elephant-foot trunk and long leaves cascading like a green fountain, the Ponytail Palm is a patient sculptural piece that asks for almost nothing.",
+  "storyTitle": "The ponytail palm of Mexico",
+  "storyParagraph1": "Native to Mexico, the Ponytail Palm stores water in its swollen trunk, tolerating weeks of drought and bringing a unique architectural touch to any corner.",
+  "storyParagraph2": "Slow-growing and remarkably long-lived, it can thrive for decades with minimal care, making it ideal for beginners and bright spaces alike.",
+  "quote": "The Ponytail Palm proves that patience alone makes the finest plants.",
+  "tip1Title": "Bright Light",
+  "tip1Body": "Give it the brightest spot: abundant light is the key to balanced growth and healthy foliage.",
+  "tip2Title": "Very Infrequent Watering",
+  "tip2Body": "Let the soil dry out completely between waterings; its trunk stores water and it hates excess.",
+  "tip3Title": "Good Drainage",
+  "tip3Body": "Use light, well-draining soil in a pot with drainage holes; its roots rot easily in standing water."
+},
+"anthurium-rouge": {
+  "heroDescription": "With its glossy red spathe that looks polished, the Anthurium pairs tropical flower elegance with blooms that last for weeks on end.",
+  "storyTitle": "The red flame of Central America",
+  "storyParagraph1": "Native to Central America, the Anthurium captivates with its lacquered red spathe that seems made of wax, centered by an upright flowering spadix.",
+  "storyParagraph2": "Free-flowering and long-lasting, it dresses any interior with a refined tropical accent that endures nearly all year round.",
+  "quote": "The Anthurium turns a dull corner into a tropical red canvas.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light for generous flowering; avoid direct sun, which scorches its spathe.",
+  "tip2Title": "Good Humidity",
+  "tip2Body": "It likes a humid atmosphere: mist its foliage occasionally to recreate its tropical climate.",
+  "tip3Title": "Balanced Watering",
+  "tip3Body": "Keep it lightly moist without waterlogging, letting the soil surface dry a little between waterings."
+},
+"zamioculcas": {
+  "heroDescription": "With its glossy, dark upright foliage, the ZZ Plant is one of the toughest houseplants of all, thriving where others fail.",
+  "storyTitle": "The unkillable plant of East Africa",
+  "storyParagraph1": "Native to East Africa, the ZZ Plant is known for its glossy leaves and its remarkable ability to store water in underground rhizomes.",
+  "storyParagraph2": "It tolerates shade, drought, and neglect while staying glossy and elegant, making it the ideal choice for beginners, offices, and dim corners.",
+  "quote": "The ZZ Plant asks for almost nothing and always stays elegant.",
+  "tip1Title": "Tolerates Anything",
+  "tip1Body": "It does well in shade or bright indirect light, making it unbeatable indoors.",
+  "tip2Title": "Minimal Watering",
+  "tip2Body": "Let the soil dry out completely between waterings; overwatering is its greatest threat.",
+  "tip3Title": "Glossy Leaves",
+  "tip3Body": "Wipe its leaves with a damp cloth to keep their shine and aid photosynthesis."
+},
+"dieffenbachia-maroba": {
+  "heroDescription": "With its broad leaves marbled in green and cream, the Dieffenbachia is one of the loveliest and most striking foliage houseplants.",
+  "storyTitle": "The marbled foliage of South America",
+  "storyParagraph1": "Native to South America, the Dieffenbachia captivates with its large leaves adorned with cream patterns that bring a lush tropical presence.",
+  "storyParagraph2": "Fast-growing and humidity-loving, it turns any corner into a green oasis with simple, regular care.",
+  "quote": "The Dieffenbachia paints a tropical scene with its marbled leaves.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light; direct sun scorches its leaves and too little light fades its patterns.",
+  "tip2Title": "Humidity & Regular Watering",
+  "tip2Body": "Keep the soil lightly moist and mist its leaves; it loves a humid atmosphere.",
+  "tip3Title": "Handle with Care",
+  "tip3Body": "Its sap irritates the mouth and skin and is toxic if ingested: wash your hands after handling and keep it away from children and pets."
+},
+"orchidee-fougere": {
+  "heroDescription": "Blending the elegance of a flowering orchid with the softness of fern fronds, this pairing offers a harmonious living tropical canvas.",
+  "storyTitle": "The harmony of orchid and fern",
+  "storyParagraph1": "This pairing combines refined orchid blooms with feathery fern foliage, creating a complete tropical scene that echoes the forest floor.",
+  "storyParagraph2": "It thrives in humidity and soft light, lending any space a calm, elegant green accent all year round.",
+  "quote": "Orchid and fern together strike a balance between flower and foliage.",
+  "tip1Title": "Soft Light",
+  "tip1Body": "Give it indirect light mimicking forest shade, away from scorching direct sun.",
+  "tip2Title": "High Humidity",
+  "tip2Body": "Maintain a humid atmosphere and mist the foliage regularly; both love moisture.",
+  "tip3Title": "Balanced Watering",
+  "tip3Body": "Water regularly without waterlogging, letting the roots breathe between waterings."
 },
 "ficus-australis": {
   "heroDescription": "With its dense glossy foliage and vigorous habit, the Ficus Australis is a robust indoor tree with a generous green presence.",
