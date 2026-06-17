@@ -32,8 +32,26 @@
     "subscribe": "S'abonner",
     "newsletterImageAlt": "Lumière du soleil filtrant à travers de grandes feuilles de palmier."
   ,    "loadMore": "Voir plus",
-"showLess": "Voir moins"
+"showLess": "Voir moins",
+"originsEyebrow": "Voyage botanique",
+"originsTitle": "Par origine"
   },
+  "Quiz": {
+  "eyebrow": "Trouvez votre plante",
+  "title": "Quelle plante est faite pour vous ?",
+  "stepLabel": "Question {current} sur {total}",
+  "questions": {
+    "light": "Quelle luminosité offre votre pièce ?",
+    "watering": "À quelle fréquence aimez-vous arroser ?",
+    "care": "Quel niveau d'entretien recherchez-vous ?"
+  },
+  "resultTitle": "{count} plantes pour vous",
+  "resultText": "Voici les espèces qui correspondent à votre environnement.",
+  "resultEmpty": "Aucune correspondance exacte",
+  "resultEmptyText": "Essayez d'assouplir vos critères, ou explorez toute la collection.",
+  "seeResults": "Voir les résultats",
+  "restart": "Recommencer"
+},
   "Navbar": {
     "home": "Accueil",
     "collection": "Collection",
@@ -157,7 +175,8 @@
        "taiwan": "Taïwan",
        "mexico": "Mexique",
 "east-africa": "Afrique de l'Est",
-"tropical-worldwide": "Régions tropicales"
+"tropical-worldwide": "Régions tropicales",
+"tropical-africa": "Afrique tropicale"
     }
   },
   
@@ -225,6 +244,111 @@
   "tip2Body": "Retirez régulièrement les fleurs fanées pour stimuler une floraison ininterrompue toute la saison.",
   "tip3Title": "Arrosage régulier",
   "tip3Body": "Arrosez quand la surface du sol sèche, sans détremper, et évitez de mouiller les fleurs en pleine chaleur."
+},
+
+"russelia-equisetiformis": {
+  "heroDescription": "Avec ses fines tiges retombantes constellées de fleurs tubulaires rouge corail, la Russelia forme une cascade fleurie spectaculaire qui attire les colibris.",
+  "storyTitle": "La cascade de corail du Mexique",
+  "storyParagraph1": "Originaire du Mexique, la Russelia déploie de longues tiges fines et arquées rappelant la prêle, parsemées de petites fleurs tubulaires d'un rouge corail éclatant.",
+  "storyParagraph2": "Résistante à la sécheresse et amoureuse du soleil, elle retombe magnifiquement des murets, jardinières et suspensions, offrant une floraison généreuse presque toute l'année.",
+  "quote": "La Russelia transforme un simple muret en cascade de feu végétal.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus ensoleillé : la pleine lumière est la clé d'une floraison corail généreuse.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Arrosez quand la surface du sol sèche ; une fois établie, elle tolère bien la sécheresse.",
+  "tip3Title": "Idéale en retombée",
+  "tip3Body": "Plantez-la en hauteur ou en suspension pour laisser ses tiges fleuries retomber en cascade."
+},
+"plumeria": {
+  "heroDescription": "Avec ses fleurs cireuses délicieusement parfumées en jaune, blanc et rose, le Plumeria est l'âme parfumée des tropiques et l'emblème des fleurs de frangipanier.",
+  "storyTitle": "Le parfum des tropiques d'Amérique centrale",
+  "storyParagraph1": "Originaire d'Amérique centrale, le Plumeria séduit par ses fleurs épaisses et cireuses au parfum envoutant, portées au bout de rameaux charnus argentés.",
+  "storyParagraph2": "Amoureux de la chaleur et du soleil, il forme un petit arbre sculptural qui récompense la patience par une floraison estivale parfumée et inoubliable.",
+  "quote": "Le Plumeria embaume tout un jardin d'un seul rameau fleuri.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus chaud et ensoleillé : le plein soleil est la clé de sa floraison parfumée.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez la terre sécher entre deux arrosages ; il stocke l'eau et craint l'excès, surtout en repos hivernal.",
+  "tip3Title": "Protéger du froid",
+  "tip3Body": "Sensible au gel, rentrez-le ou abritez-le en hiver dans les climats frais."
+},
+"romarin": {
+  "heroDescription": "Avec son feuillage aromatique persistant et ses petites fleurs bleues, le Romarin est un arbuste méditerranéen aussi parfumé qu'utile en cuisine.",
+  "storyTitle": "L'arôme intemporel de la Méditerranée",
+  "storyParagraph1": "Originaire du bassin méditerranéen, le Romarin embaume le jardin de son feuillage résineux et se couvre au fil des saisons de délicates fleurs bleu pâle.",
+  "storyParagraph2": "Résistant à la sécheresse et amoureux du soleil, il forme un arbuste robuste et persistant, précieux en cuisine comme en bordure parfumée.",
+  "quote": "Le Romarin parfume à la fois le jardin et la table.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui une exposition bien ensoleillée : le soleil intensifie son parfum et sa vigueur.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez-le sécher entre deux arrosages ; il déteste l'humidité stagnante aux racines.",
+  "tip3Title": "Taille légère",
+  "tip3Body": "Taillez légèrement après la floraison pour conserver une forme dense et compacte."
+},
+"agapanthus": {
+  "heroDescription": "Avec ses grandes ombelles de fleurs bleues ou blanches portées sur de hautes tiges, l'Agapanthe apporte une élégance estivale spectaculaire aux jardins ensoleillés.",
+  "storyTitle": "La fleur du Nil d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, l'Agapanthe déploie en été de majestueuses ombelles sphériques de fleurs bleues ou blanches dressées au-dessus d'un feuillage luxuriant en touffe.",
+  "storyParagraph2": "Robuste et résistante à la sécheresse une fois établie, elle revient fidèlement chaque année, offrant une floraison généreuse en massif comme en grand pot.",
+  "quote": "L'Agapanthe couronne l'été de sphères bleues dressées vers le ciel.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui une exposition ensoleillée : c'est la clé d'une floraison généreuse et de hampes vigoureuses.",
+  "tip2Title": "Arrosage en croissance",
+  "tip2Body": "Arrosez régulièrement pendant la floraison ; une fois établie, elle tolère bien la sécheresse.",
+  "tip3Title": "Diviser les touffes",
+  "tip3Body": "Divisez les touffes trop denses tous les quelques années pour stimuler une floraison renouvelée."
+},
+"portulacaria-afra": {
+  "heroDescription": "Avec ses petites feuilles charnues vert vif sur des tiges rougeâtres, le Portulacaria est une succulente arbustive idéale pour le bonsaï et les intérieurs lumineux.",
+  "storyTitle": "L'arbuste à éléphants d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, le Portulacaria, ou plante à éléphants, stocke l'eau dans ses feuilles charnues et ses tiges, supportant aisément la sécheresse.",
+  "storyParagraph2": "À croissance dense et facile à façonner, il devient une superbe pièce de bonsaï et une succulente d'intérieur tolérante, ce qui en fait l'idéal des débutants.",
+  "quote": "Le Portulacaria offre l'allure d'un arbre miniature dans la simplicité d'une succulente.",
+  "tip1Title": "Lumière vive",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : une bonne lumière garde son feuillage dense et compact.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; comme toute succulente, il craint l'excès d'eau.",
+  "tip3Title": "Tailler pour façonner",
+  "tip3Body": "Taillez régulièrement pour encourager une ramification dense et lui donner une belle forme d'arbuste."
+},
+"ficus-ginseng": {
+  "heroDescription": "Avec son tronc renflé spectaculaire et sa petite couronne de feuilles brillantes, le Ficus Ginseng est un bonsaï d'intérieur élégant et étonnamment facile à vivre.",
+  "storyTitle": "Le bonsaï sculptural d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, le Ficus Ginseng séduit par ses racines aériennes épaissies en un tronc bulbeux unique, surmonté d'un feuillage vert dense et brillant.",
+  "storyParagraph2": "Robuste et tolérant, il apporte la sérénité d'un bonsaï sans en exiger les soins complexes, ce qui en fait une pièce vivante idéale pour les débutants.",
+  "quote": "Le Ficus Ginseng condense la majesté d'un arbre dans la taille d'un pot.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte ; évitez de le déplacer trop souvent, car il perd ses feuilles au stress.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Laissez sécher la surface du sol entre deux arrosages ; il craint l'excès d'eau aux racines.",
+  "tip3Title": "Feuilles propres",
+  "tip3Body": "Essuyez ses feuilles avec un chiffon humide et brumisez de temps en temps pour préserver leur éclat."
+},
+"thunbergia-erecta": {
+  "heroDescription": "Avec ses fleurs trompettes violet profond au cœur doré, la Thunbergia erecta est un arbuste tropical élégant qui fleurit généreusement et longuement.",
+  "storyTitle": "La trompette violette d'Afrique tropicale",
+  "storyParagraph1": "Originaire d'Afrique tropicale, la Thunbergia erecta porte des fleurs en trompette d'un violet intense à la gorge dorée, posées sur un feuillage vert sombre et dense.",
+  "storyParagraph2": "Florifère et amoureuse de la chaleur, elle forme un bel arbuste persistant qui récompense le soleil par une floraison violette presque continue.",
+  "quote": "La Thunbergia erecta pare l'été d'élégantes trompettes violettes.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui un emplacement ensoleillé à mi-ombre lumineuse : c'est la clé d'une floraison généreuse.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Gardez la terre légèrement humide en période de croissance, sans détremper les racines.",
+  "tip3Title": "Taille pour étoffer",
+  "tip3Body": "Taillez après la floraison pour conserver une forme dense et stimuler de nouvelles fleurs."
+},
+"tulbaghia-violacea": {
+  "heroDescription": "Avec ses délicates ombelles de fleurs mauves et son feuillage au parfum d'ail, la Tulbaghia est une vivace robuste qui fleurit longtemps et éloigne les nuisibles.",
+  "storyTitle": "L'ail d'agrément d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, la Tulbaghia déploie de fines tiges couronnées d'ombelles de petites fleurs étoilées mauves, au-dessus d'un feuillage fin au léger parfum d'ail.",
+  "storyParagraph2": "Résistante à la sécheresse et très florifère, elle revient chaque année et offre une floraison estivale durable, idéale pour les bordures et les rocailles ensoleillées.",
+  "quote": "La Tulbaghia mêle la grâce des fleurs mauves à la robustesse d'une vivace increvable.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui une exposition ensoleillée pour une floraison généreuse et prolongée tout l'été.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Une fois établie, elle tolère bien la sécheresse ; laissez le sol sécher entre deux arrosages.",
+  "tip3Title": "Diviser les touffes",
+  "tip3Body": "Divisez les touffes tous les quelques années pour rajeunir la plante et multiplier la floraison."
 },
 "schefflera": {
   "heroDescription": "Avec son feuillage brillant disposé en petite ombelle, le Schefflera est l'une des plus belles plantes d'intérieur à feuillage et des plus faciles à vivre.",

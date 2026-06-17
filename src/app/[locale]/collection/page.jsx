@@ -42,25 +42,57 @@ const emptyFilters = () => ({
 const PER_PAGE_DESKTOP = 9;
 const PER_PAGE_MOBILE = 6;
 
+// Niveaux valides par groupe
+const VALID_LEVELS = {
+  light: ["low", "medium", "high"],
+  watering: ["low", "medium", "high"],
+  care: ["easy", "moderate", "expert"],
+};
+
 export default function CollectionPage() {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const t = useTranslations("Collection");
   const locale = useLocale();
   const isRtl = locale === "ar";
-
+const tc = useTranslations("Card");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   // Valeurs initiales lues depuis l'URL — persistent au refresh / lien direct
   const initialPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+
   const VALID_CATEGORIES = ["all", "indoor", "outdoor"];
   const urlCategory = searchParams.get("category");
   const initialCategory = VALID_CATEGORIES.includes(urlCategory) ? urlCategory : "all";
 
+  const VALID_FLOWERING = ["all", "flowering", "foliage"];
+  const urlFlowering = searchParams.get("flowering");
+  const initialFlowering = VALID_FLOWERING.includes(urlFlowering) ? urlFlowering : "all";
+
+  const urlOrigin = searchParams.get("origin") || null;
+
+  // Construit un Set à partir d'un param multi-valeurs (ex. ?light=low,high)
+  const readLevelParam = (group) => {
+    const raw = searchParams.get(group);
+    if (!raw) return new Set();
+    const valid = raw
+      .split(",")
+      .map((v) => v.trim())
+      .filter((v) => VALID_LEVELS[group].includes(v));
+    return new Set(valid);
+  };
+
+  const initialFilters = {
+    light: readLevelParam("light"),
+    watering: readLevelParam("watering"),
+    care: readLevelParam("care"),
+  };
+
   const [category, setCategory] = useState(initialCategory);
-  const [flowering, setFlowering] = useState("all");
-  const [filters, setFilters] = useState(emptyFilters);
+  const [flowering, setFlowering] = useState(initialFlowering);
+  const [filters, setFilters] = useState(initialFilters);
+  const [origin, setOrigin] = useState(urlOrigin);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortAsc, setSortAsc] = useState(true);
 
@@ -74,19 +106,30 @@ export default function CollectionPage() {
   const sortIconRef = useRef(null);
   const sectionRef = useRef(null);
 
-  // Écrit page + catégorie dans l'URL (remplace l'historique pour ne pas l'encombrer)
-  const syncUrl = (p, cat = category) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (p <= 1) {
-      params.delete("page");
-    } else {
-      params.set("page", String(p));
-    }
-    if (!cat || cat === "all") {
-      params.delete("category");
-    } else {
-      params.set("category", cat);
-    }
+  // Écrit l'état complet des filtres dans l'URL (remplace l'historique)
+  const syncUrl = (p, overrides = {}) => {
+    const state = {
+      category,
+      flowering,
+      filters,
+      origin,
+      ...overrides,
+    };
+
+    const params = new URLSearchParams();
+
+    if (p > 1) params.set("page", String(p));
+    if (state.category && state.category !== "all")
+      params.set("category", state.category);
+    if (state.flowering && state.flowering !== "all")
+      params.set("flowering", state.flowering);
+    if (state.origin) params.set("origin", state.origin);
+
+    ["light", "watering", "care"].forEach((group) => {
+      const set = state.filters[group];
+      if (set && set.size) params.set(group, [...set].join(","));
+    });
+
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
@@ -95,7 +138,7 @@ export default function CollectionPage() {
   const handleCategoryChange = (cat) => {
     setCategory(cat);
     setPage(1);
-    syncUrl(1, cat);
+    syncUrl(1, { category: cat });
   };
 
   // Détecte mobile vs desktop pour fixer le nombre par page
@@ -129,12 +172,26 @@ export default function CollectionPage() {
     setCategory("all");
     setFlowering("all");
     setFilters(emptyFilters());
+    setOrigin(null);
     setPage(1);
-    syncUrl(1, "all");
+    syncUrl(1, {
+      category: "all",
+      flowering: "all",
+      filters: emptyFilters(),
+      origin: null,
+    });
+  };
+
+  // Retire uniquement le filtre d'origine
+  const clearOrigin = () => {
+    setOrigin(null);
+    setPage(1);
+    syncUrl(1, { origin: null });
   };
 
   const activeCount =
     (category !== "all" ? 1 : 0) +
+    (origin ? 1 : 0) +
     (flowering !== "all" ? 1 : 0) +
     filters.light.size +
     filters.watering.size +
@@ -143,6 +200,7 @@ export default function CollectionPage() {
   const filteredPlants = useMemo(() => {
     const list = plants.filter((plant) => {
       if (category !== "all" && plant.category !== category) return false;
+      if (origin && plant.origin !== origin) return false;
       if (flowering === "flowering" && !plant.flowering) return false;
       if (flowering === "foliage" && plant.flowering) return false;
       if (filters.light.size && !filters.light.has(plant.light.level))
@@ -157,7 +215,7 @@ export default function CollectionPage() {
     return [...list].sort((a, b) =>
       sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
     );
-  }, [category, flowering, filters, sortAsc]);
+  }, [category, origin, flowering, filters, sortAsc]);
 
   const pageCount = Math.max(1, Math.ceil(filteredPlants.length / perPage));
 
@@ -170,11 +228,12 @@ export default function CollectionPage() {
     setPage(1);
     syncUrl(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, flowering, filters, sortAsc, perPage]);
+  }, [category, origin, flowering, filters, sortAsc, perPage]);
 
   // Sécurité : si la page courante dépasse le total (ex. après filtrage ou URL trafiquée)
   useEffect(() => {
     if (page > pageCount) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPage(pageCount);
       syncUrl(pageCount);
     }
@@ -283,9 +342,23 @@ export default function CollectionPage() {
 
         {/* Plant Grid */}
         <section ref={sectionRef} className="px-6 md:px-margin-desktop max-w-container-max mx-auto scroll-mt-32">
-          <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-8">
-            {t("speciesCount", { count: filteredPlants.length })}
-          </p>
+          <div className="flex flex-wrap items-center gap-4 mb-8">
+            <p className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">
+              {t("speciesCount", { count: filteredPlants.length })}
+            </p>
+
+            {/* Chip origine amovible */}
+           {origin && (
+  <button
+    type="button"
+    onClick={clearOrigin}
+    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-tertiary-container font-label-sm text-[10px] uppercase tracking-widest hover:opacity-80 transition-opacity"
+  >
+    {tc(`origins.${origin}`)}
+    <span aria-hidden="true">✕</span>
+  </button>
+)}
+          </div>
 
           {filteredPlants.length > 0 ? (
             <>

@@ -32,8 +32,26 @@
     "subscribe": "Subscribe",
     "newsletterImageAlt": "Sunlight filtering through large palm leaves.",
   "loadMore": "Load more",
-"showLess": "Show less"
+"showLess": "Show less",
+"originsEyebrow": "Botanical journey",
+"originsTitle": "By origin"
   },
+  "Quiz": {
+  "eyebrow": "Find your plant",
+  "title": "Which plant is right for you?",
+  "stepLabel": "Question {current} of {total}",
+  "questions": {
+    "light": "How much light does your room get?",
+    "watering": "How often do you like to water?",
+    "care": "What level of care are you after?"
+  },
+  "resultTitle": "{count} plants for you",
+  "resultText": "Here are the species that match your environment.",
+  "resultEmpty": "No exact match",
+  "resultEmptyText": "Try loosening your criteria, or explore the full collection.",
+  "seeResults": "See results",
+  "restart": "Start over"
+},
   "Navbar": {
     "home": "Home",
     "collection": "Collection",
@@ -132,7 +150,8 @@
        "taiwan": "Taiwan",
        "mexico": "Mexico",
 "east-africa": "East Africa",
-"tropical-worldwide": "Tropical regions"
+"tropical-worldwide": "Tropical regions",
+"tropical-africa": "Tropical Africa"
     }
   },
   
@@ -200,6 +219,111 @@
   "tip2Body": "Regularly remove spent flowers to encourage nonstop blooming all season long.",
   "tip3Title": "Regular Watering",
   "tip3Body": "Water when the soil surface dries out, without waterlogging, and avoid wetting the flowers in high heat."
+},
+
+"russelia-equisetiformis": {
+  "heroDescription": "With its fine trailing stems studded with coral-red tubular flowers, the Firecracker Plant forms a spectacular flowering cascade that draws hummingbirds.",
+  "storyTitle": "The coral cascade of Mexico",
+  "storyParagraph1": "Native to Mexico, the Russelia unfurls long, fine arching stems reminiscent of horsetail, dotted with small tubular flowers in vivid coral red.",
+  "storyParagraph2": "Drought-resistant and sun-loving, it trails beautifully from low walls, planters, and hangers, offering generous flowering almost all year round.",
+  "quote": "The Russelia turns a plain wall into a cascade of botanical fire.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the sunniest spot: bright light is the key to generous coral flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Water when the soil surface dries out; once established, it tolerates drought well.",
+  "tip3Title": "Ideal for Trailing",
+  "tip3Body": "Plant it up high or in a hanger to let its flowering stems cascade down."
+},
+"plumeria": {
+  "heroDescription": "With its waxy, deliciously fragrant flowers in yellow, white, and pink, the Plumeria is the perfumed soul of the tropics and the emblem of frangipani blooms.",
+  "storyTitle": "The fragrance of the tropics from Central America",
+  "storyParagraph1": "Native to Central America, the Plumeria captivates with its thick, waxy flowers and intoxicating fragrance, borne at the tips of fleshy silvery branches.",
+  "storyParagraph2": "Heat- and sun-loving, it forms a small sculptural tree that rewards patience with unforgettable, fragrant summer flowering.",
+  "quote": "The Plumeria perfumes a whole garden from a single flowering branch.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the warmest, sunniest spot: full sun is the key to its fragrant flowering.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let the soil dry between waterings; it stores water and fears excess, especially during winter rest.",
+  "tip3Title": "Protect from Cold",
+  "tip3Body": "Frost-sensitive, bring it indoors or shelter it in winter in cool climates."
+},
+"romarin": {
+  "heroDescription": "With its evergreen aromatic foliage and small blue flowers, Rosemary is a Mediterranean shrub as fragrant as it is useful in the kitchen.",
+  "storyTitle": "The timeless aroma of the Mediterranean",
+  "storyParagraph1": "Native to the Mediterranean basin, Rosemary fills the garden with its resinous foliage and, through the seasons, covers itself in delicate pale blue flowers.",
+  "storyParagraph2": "Drought-resistant and sun-loving, it forms a hardy evergreen shrub, prized in the kitchen as much as in a fragrant border.",
+  "quote": "Rosemary perfumes both the garden and the table.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny spot: sun intensifies both its fragrance and its vigor.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let it dry between waterings; it hates stagnant moisture at its roots.",
+  "tip3Title": "Light Pruning",
+  "tip3Body": "Prune lightly after flowering to keep a dense, compact shape."
+},
+"agapanthus": {
+  "heroDescription": "With its large umbels of blue or white flowers borne on tall stems, the Agapanthus brings spectacular summer elegance to sunny gardens.",
+  "storyTitle": "The lily of the Nile from South Africa",
+  "storyParagraph1": "Native to South Africa, the Agapanthus sends up majestic spherical umbels of blue or white flowers in summer, held high above lush clumping foliage.",
+  "storyParagraph2": "Hardy and drought-resistant once established, it returns faithfully each year, offering generous flowering in beds and large pots alike.",
+  "quote": "The Agapanthus crowns summer with blue spheres reaching for the sky.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny spot: it's the key to generous flowering and vigorous flower stalks.",
+  "tip2Title": "Watering During Growth",
+  "tip2Body": "Water regularly during flowering; once established, it tolerates drought well.",
+  "tip3Title": "Divide the Clumps",
+  "tip3Body": "Divide overly dense clumps every few years to stimulate renewed flowering."
+},
+"portulacaria-afra": {
+  "heroDescription": "With its small fleshy bright-green leaves on reddish stems, the Elephant Bush is a shrubby succulent ideal for bonsai and bright interiors.",
+  "storyTitle": "The elephant bush of South Africa",
+  "storyParagraph1": "Native to South Africa, the Portulacaria, or elephant bush, stores water in its fleshy leaves and stems, easily withstanding drought.",
+  "storyParagraph2": "Dense-growing and easy to shape, it becomes a superb bonsai piece and a forgiving indoor succulent, making it ideal for beginners.",
+  "quote": "The Portulacaria offers the look of a miniature tree with the ease of a succulent.",
+  "tip1Title": "Bright Light",
+  "tip1Body": "Give it the brightest spot: good light keeps its foliage dense and compact.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let the soil dry out completely between waterings; like any succulent, it fears excess water.",
+  "tip3Title": "Prune to Shape",
+  "tip3Body": "Prune regularly to encourage dense branching and give it a handsome shrubby form."
+},
+"ficus-ginseng": {
+  "heroDescription": "With its spectacular swollen trunk and small crown of glossy leaves, the Ficus Ginseng is an elegant indoor bonsai that's surprisingly easy to live with.",
+  "storyTitle": "The sculptural bonsai of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, the Ficus Ginseng charms with its aerial roots thickened into a unique bulbous trunk, topped by dense, glossy green foliage.",
+  "storyParagraph2": "Hardy and tolerant, it brings the serenity of a bonsai without the complex care, making it an ideal living piece for beginners.",
+  "quote": "The Ficus Ginseng condenses the majesty of a tree into the size of a pot.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light; avoid moving it too often, as it drops leaves when stressed.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Let the soil surface dry between waterings; it dislikes excess water at the roots.",
+  "tip3Title": "Clean Leaves",
+  "tip3Body": "Wipe its leaves with a damp cloth and mist occasionally to preserve their shine."
+},
+"thunbergia-erecta": {
+  "heroDescription": "With its deep-purple trumpet flowers and golden throats, the Thunbergia erecta is an elegant tropical shrub that flowers generously and long.",
+  "storyTitle": "The purple trumpet of tropical Africa",
+  "storyParagraph1": "Native to tropical Africa, the Thunbergia erecta bears trumpet-shaped flowers of intense purple with a golden throat, set against dense, dark green foliage.",
+  "storyParagraph2": "Free-flowering and heat-loving, it forms a handsome evergreen shrub that rewards the sun with almost continuous purple flowering.",
+  "quote": "The Thunbergia erecta dresses summer in elegant purple trumpets.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny to brightly part-shaded spot: it's the key to generous flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Keep the soil lightly moist during growth, without waterlogging the roots.",
+  "tip3Title": "Prune to Bush Out",
+  "tip3Body": "Prune after flowering to keep a dense shape and encourage fresh blooms."
+},
+"tulbaghia-violacea": {
+  "heroDescription": "With its delicate umbels of mauve flowers and garlic-scented foliage, the Society Garlic is a hardy perennial that flowers long and repels pests.",
+  "storyTitle": "The society garlic of South Africa",
+  "storyParagraph1": "Native to South Africa, the Tulbaghia sends up slender stems crowned with umbels of small star-shaped mauve flowers, above fine foliage with a light garlic scent.",
+  "storyParagraph2": "Drought-resistant and very free-flowering, it returns each year and offers long-lasting summer blooms, ideal for borders and sunny rock gardens.",
+  "quote": "The Tulbaghia pairs the grace of mauve flowers with the toughness of an unkillable perennial.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny spot for generous, prolonged flowering all summer.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Once established, it tolerates drought well; let the soil dry between waterings.",
+  "tip3Title": "Divide the Clumps",
+  "tip3Body": "Divide the clumps every few years to rejuvenate the plant and multiply the flowering."
 },
 "croton": {
   "heroDescription": "With its leathery foliage blazing in red, orange, yellow, and green, the Croton is an explosion of fiery color among foliage plants.",
