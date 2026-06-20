@@ -61,6 +61,17 @@
 "searchHint": "Type a plant name",
 "searchNoResults": "No plants found"
   },
+  "StatsBanner": {
+  "eyebrow": "Our Collection",
+  "title": "A rare selection, cultivated from around the world",
+  "stat1Label": "Plant species",
+  "stat1Sub": "Indoor, outdoor & tropical",
+  "stat2Label": "Origins worldwide",
+  "stat2Sub": "Amazonia, Southeast Asia, Africa",
+  "stat3Label": "Rare & exclusive species",
+  "stat3Sub": "Not found in ordinary garden centers",
+  "cta": "Discover rare species"
+},
   "Collection": {
     "season": "Spring 2026",
     "title": "Our Collection",
@@ -207,6 +218,233 @@
   },
 
   "PlantContent": {
+
+"asparagus-sprengeri": {
+  "heroDescription": "With its fine needle-like leaves cascading in airy green clouds, the Asparagus Fern is a plant of delicate elegance that dresses hangers and shelves with effortless grace.",
+  "storyTitle": "The green feather of South Africa",
+  "storyParagraph1": "Native to South Africa, the Asparagus sprengeri charms with its long arching stems covered in fine, needle-like cladodes that give it a soft, feathery appearance unlike almost any other plant.",
+  "storyParagraph2": "Hardy and undemanding, it tolerates a range of conditions and offers a delicate silhouette that few plants can match, ideal in a hanger or cascading from a high shelf.",
+  "quote": "The Asparagus Fern turns a plain corner into a suspended cloud of greenery.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light; it tolerates some shade but loses vigor and vibrancy in low light.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Keep the soil lightly moist during growth, letting the surface dry slightly between waterings.",
+  "tip3Title": "Humidity & Misting",
+  "tip3Body": "It appreciates a humid atmosphere; mist its foliage occasionally to prevent the cladodes from drying out."
+},
+
+"plectranthus": {
+  "heroDescription": "With its velvety leaves and fresh fragrance, and spikes of small mauve flowers, the Plectranthus is a trailing and ground-cover plant as aromatic as it is ornamental.",
+  "storyTitle": "The velvety leaf of South Africa",
+  "storyParagraph1": "Native to South Africa, the Plectranthus stands out for its thick, slightly quilted leaves — often lightly fragrant — and its discreet spikes of mauve or white flowers.",
+  "storyParagraph2": "Fast-growing and undemanding, it quickly spills over the edges of pots and planters with its dense foliage, and propagates easily from simple cuttings.",
+  "quote": "The Plectranthus brings the softness of velvet and a garden fragrance indoors.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light for dense foliage; it tolerates part shade without too much trouble.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Let the soil surface dry between waterings; it dislikes excess water at its roots.",
+  "tip3Title": "Prune to Bush Out",
+  "tip3Body": "Trim overly long stems to keep a compact shape and encourage dense, bushy foliage."
+},
+
+"pachira": {
+  "heroDescription": "With its signature braided trunk and large, glossy palmate leaves, the Pachira is the quintessential good-luck money tree of Feng Shui.",
+  "storyTitle": "The money tree of Central America",
+  "storyParagraph1": "Native to Central America, the Pachira is celebrated across many Asian cultures as a bringer of good fortune, and charms with its braided architectural trunk and glossy fan-shaped foliage.",
+  "storyParagraph2": "Hardy and tolerant, it adapts to a wide range of indoor conditions and gradually becomes a tall, elegant indoor tree.",
+  "quote": "The Pachira pairs the beauty of a tropical tree with the promise of good fortune.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light; avoid moving it too often, as it drops leaves when stressed.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Water when the soil surface dries out, without waterlogging; it handles drought better than excess water.",
+  "tip3Title": "Regular Rotation",
+  "tip3Body": "Turn the pot a quarter turn each week so all sides get even light and the growth stays balanced."
+},
+
+"lucky-bamboo": {
+  "heroDescription": "With its slender upright stems and vibrant green leaves, Lucky Bamboo is a symbol of luck and prosperity, thriving just as well in water as in soil.",
+  "storyTitle": "The good-luck plant from tropical Africa",
+  "storyParagraph1": "Native to tropical Africa and popularized by Feng Shui traditions, Lucky Bamboo charms with its graceful stems that can be grown directly in water — no soil needed.",
+  "storyParagraph2": "Timeless and very tough, it brings a zen, minimalist touch to any space and thrives where most plants would struggle.",
+  "quote": "Lucky Bamboo proves that good luck grows in a simple glass of water.",
+  "tip1Title": "Flexible Light",
+  "tip1Body": "It adapts from low to bright indirect light; avoid direct sun, which scorches its stems.",
+  "tip2Title": "Clean Water (if in a vase)",
+  "tip2Body": "Change the water every 7–10 days and use filtered or rested tap water; limescale turns the leaves yellow.",
+  "tip3Title": "Diluted Fertilizer",
+  "tip3Body": "For hydroponic growing, add one drop of diluted liquid fertilizer every 4–6 weeks to keep it vigorous."
+},
+
+"calathea": {
+  "heroDescription": "With its painted leaves in green, white, and burgundy, the Calathea is one of the most beautiful foliage houseplants — a living canvas.",
+  "storyTitle": "The painted plant of South America",
+  "storyParagraph1": "Native to the tropical forests of South America, the Calathea fascinates with its geometric leaf patterns and often burgundy or purple undersides, unique to each variety.",
+  "storyParagraph2": "Known for being sensitive, it rewards attentive care with spectacular foliage that opens and closes with changes in light — earning it the nickname 'prayer plant'.",
+  "quote": "The Calathea turns every leaf into a work of art unfolded toward the sun.",
+  "tip1Title": "Dappled Shade",
+  "tip1Body": "Give it soft, indirect, dappled light mimicking forest shade; direct sun scorches its patterns.",
+  "tip2Title": "Lime-Free Water",
+  "tip2Body": "Use filtered or rested water, as limescale and fluoride stain and scorch its leaf edges.",
+  "tip3Title": "High Humidity",
+  "tip3Body": "It loves very humid air; mist daily or place the pot on a tray of water and pebbles."
+},
+
+"hoya-vert": {
+  "heroDescription": "With its waxy, evergreen leaves and stunning clusters of star-shaped, sweetly scented flowers, the Hoya is the collector's climbing and trailing plant par excellence.",
+  "storyTitle": "The wax flower of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, the Hoya is nicknamed the 'wax plant' for its thick, glossy leaves, and the 'porcelain flower' for its sculptural clusters of star-shaped blooms.",
+  "storyParagraph2": "Patient and undemanding, it stores water in its succulent leaves and eventually rewards consistent care with repeated, fragrant flowering from the same peduncles year after year.",
+  "quote": "The Hoya never hurries, but its bloom is worth every day of waiting.",
+  "tip1Title": "Bright Indirect Light",
+  "tip1Body": "Give it bright indirect light; good light is essential to trigger flowering.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Let the soil dry between waterings; its succulent leaves store water and it dislikes excess moisture.",
+  "tip3Title": "Never Cut the Peduncles",
+  "tip3Body": "The flower peduncles rebloom each year; never remove them after flowering."
+},
+
+"fell": {
+  "heroDescription": "With its pristine white flowers and one of the most intoxicating fragrances in the plant kingdom, the Jasminum sambac is the queen of jasmines and a sacred emblem of Southeast Asia.",
+  "storyTitle": "The sacred fragrance of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, Jasminum sambac has been revered for millennia in Indian, Philippine, and Thai cultures for its small white flowers used in sacred garlands and jasmine tea.",
+  "storyParagraph2": "Free-flowering and heat-loving, it rewards sun and regular care with nearly continuous blooming, filling the air with an intoxicating fragrance from evening until dawn.",
+  "quote": "A single bud of Jasminum sambac is enough to perfume an entire room.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the brightest, warmest spot: full sun is the key to generous, fragrant flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Keep the soil lightly moist during growth without waterlogging; it likes consistency in watering.",
+  "tip3Title": "Prune After Flowering",
+  "tip3Body": "Trim lightly after each flush of blooms to stimulate fresh growth and continuous flowering."
+},
+
+
+"rhyncospermum-jasminoides": {
+  "heroDescription": "With its glossy evergreen foliage and clusters of small white flowers with a delicate jasmine fragrance blooming through spring and summer, the Star Jasmine is the most refined climbing vine in Mediterranean gardens.",
+  "storyTitle": "The star jasmine of Southeast Asia",
+  "storyParagraph1": "Native to Southeast Asia, Rhyncospermum jasminoides — also known as Trachelospermum jasminoides or star jasmine — twines its evergreen stems around trellises and covers its glossy leaves with small white star-shaped flowers of a sweet, lingering fragrance.",
+  "storyParagraph2": "Hardy and undemanding, it adapts to a wide range of conditions, forms very dense climbing hedges, and remains one of the most popular vines for dressing walls, pergolas, and fences with elegance.",
+  "quote": "The Star Jasmine turns any bare wall into a cascade of star-shaped blooms.",
+  "tip1Title": "Sun or Part Shade",
+  "tip1Body": "It thrives from full sun to part shade; good light encourages more generous flowering.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Water regularly in the first year; once established, it is drought-resistant.",
+  "tip3Title": "Climbing Support",
+  "tip3Body": "Provide a trellis, pergola, or fence from planting; it self-clings and climbs vigorously."
+},
+
+"maranta": {
+  "heroDescription": "With its oval leaves painted in green, white, and burgundy patterns that fold up at night like hands in prayer, the Maranta is one of the most fascinating and animated foliage houseplants.",
+  "storyTitle": "The prayer plant of South America",
+  "storyParagraph1": "Native to the tropical forests of South America, the Maranta captivates with its elaborate geometric leaf patterns and its unique behaviour: its leaves rise and fold with the rhythm of day and night, earning it the nickname 'prayer plant'.",
+  "storyParagraph2": "Sensitive and delicate, it rewards attentive care with spectacular foliage in deep, vivid colors, bringing a touch of animated life to any shaded interior.",
+  "quote": "The Maranta prays every evening and wakes every morning — a plant that lives by the sun's rhythm.",
+  "tip1Title": "Dappled Shade",
+  "tip1Body": "Give it soft, indirect, dappled light; direct sun scorches its leaves and fades its patterns.",
+  "tip2Title": "Lime-Free Water",
+  "tip2Body": "Use filtered or rested water; limescale and fluoride damage the edges of its delicate leaves.",
+  "tip3Title": "High Humidity",
+  "tip3Body": "It loves a very humid atmosphere: mist its foliage daily or place the pot on a tray of pebbles and water."
+},
+
+"strelitzia-augusta": {
+  "heroDescription": "With its immense dark-green paddle leaves on tall stems and its sculptural white and blue flowers, the Strelitzia augusta is the architectural elder sister of the Bird of Paradise.",
+  "storyTitle": "The white majesty of South Africa",
+  "storyParagraph1": "Native to South Africa, the Strelitzia augusta — or White Bird of Paradise — gradually develops a true woody trunk topped by a crown of large fan-shaped leaves of deep, intense green, forming an imposing architectural silhouette.",
+  "storyParagraph2": "Larger and more structural than the Strelitzia reginae, it rewards patience with spectacular white and blue flowers and a botanical presence that transforms any space into an exceptional tropical garden.",
+  "quote": "The Strelitzia augusta doesn't just inhabit a garden — it redefines it.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the brightest spot: full sun is the key to vigorous growth and flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Water regularly during growth; once established, it tolerates periods of drought.",
+  "tip3Title": "Generous Space",
+  "tip3Body": "Allow plenty of room: its large leaves need space to unfurl fully without getting damaged."
+},
+
+
+
+"cortaderia-argenteum": {
+  "heroDescription": "With its towering silvery plumes rising above arching clumps of leaves, the Pampas Grass is the most spectacular ornamental grass in the garden.",
+  "storyTitle": "The silver plumes of the South American Pampas",
+  "storyParagraph1": "Native to the vast plains of the Pampas in South America, the Cortaderia forms majestic clumps of long arching leaves topped by tall silvery plumes that shimmer in the autumn sun.",
+  "storyParagraph2": "Hardy and undemanding, it withstands drought, wind, and cold, creating a stunning mass effect whether used as a specimen or an ornamental hedge.",
+  "quote": "The Pampas Grass turns any garden into a shimmering silver landscape.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it the sunniest spot: full sun is the key to well-formed plumes and a vigorous, upright habit.",
+  "tip2Title": "Infrequent Watering",
+  "tip2Body": "Once established, it is very drought-resistant; water sparingly and let the soil dry between waterings.",
+  "tip3Title": "Annual Cut-Back",
+  "tip3Body": "Cut back old leaves and stems to ground level in late winter to encourage vigorous, fresh spring regrowth."
+},
+
+"datura": {
+  "heroDescription": "With its enormous cream-white trumpet flowers flushed with mauve and its intoxicating twilight fragrance, the Datura is a plant of captivating beauty and formidable power.",
+  "storyTitle": "The bewitching trumpet of Central America",
+  "storyParagraph1": "Native to Central America, the Datura captivates with its large funnel-shaped flowers that open at dusk and release a powerful, heady scent that draws in night-flying moths.",
+  "storyParagraph2": "Fast-growing and free-flowering, it forms a handsome summer shrub — but every part is highly toxic: a plant to admire with the utmost respect.",
+  "quote": "The Datura proves that nature saves its most beautiful flowers for the night.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a well-sunlit spot for generous flowering and large, dramatic blooms.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Keep the soil lightly moist during growth; it likes water without waterlogging.",
+  "tip3Title": "Handle with Gloves",
+  "tip3Body": "All parts are highly toxic if ingested or handled extensively: always wear gloves and keep it strictly out of reach of children and pets."
+},
+
+"solanum-rantonnetii": {
+  "heroDescription": "With its small blue-violet star-shaped flowers with yellow hearts cascading all summer long, the Solanum rantonnetii is a climbing shrub of remarkable floral generosity.",
+  "storyTitle": "The blue star of South America",
+  "storyParagraph1": "Native to South America, the Solanum rantonnetii charms with its clusters of small blue-violet flowers with golden centers that follow one another tirelessly from spring until the first frosts.",
+  "storyParagraph2": "Fast-growing and undemanding, it climbs trellises, cascades down walls, or forms a handsome standalone shrub, rewarding full sun with a spectacular blue flowering display.",
+  "quote": "The Solanum rantonnetii dresses trellises in a shower of blue stars.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a well-sunlit spot: sun is the key to generous, continuous blue flowering.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Keep the soil lightly moist in summer; it appreciates regular watering without excess.",
+  "tip3Title": "Spring Pruning",
+  "tip3Body": "Prune in late winter or spring to keep its fast growth in check and encourage dense, free flowering."
+},
+
+"viburnum-tinus": {
+  "heroDescription": "With its clusters of pinkish-white flowers that open in the depths of winter and its persistent blue-black berries, the Viburnum tinus is the indispensable all-season garden shrub.",
+  "storyTitle": "The winter bloom of the Mediterranean",
+  "storyParagraph1": "Native to the Mediterranean basin, the Viburnum tinus is one of the rare shrubs to flower in the depths of winter, covering its branches in delicate pinkish-white clusters when the rest of the garden falls silent.",
+  "storyParagraph2": "Hardy, evergreen, and versatile, it forms a dense, decorative hedge or a handsome specimen shrub, offering winter flowers and ornamental berries through the rest of the year.",
+  "quote": "The Viburnum tinus blooms when all the others are resting.",
+  "tip1Title": "Part Shade or Full Sun",
+  "tip1Body": "It adapts from full sun to part shade, making it invaluable in any garden layout.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Water regularly in the first year to encourage rooting; once established, it is fairly drought-tolerant.",
+  "tip3Title": "Prune After Flowering",
+  "tip3Body": "Prune lightly after flowering to keep a dense shape without removing next season's flower buds."
+},
+
+"duranta-repens": {
+  "heroDescription": "With its trailing clusters of small blue or violet flowers and its ornamental orange berries, the Duranta is a tropical shrub as free-flowering as it is colorful.",
+  "storyTitle": "The blue cascade of Central America",
+  "storyParagraph1": "Native to Central America, the Duranta repens offers trailing clusters of small blue-lilac flowers for many months, drawing in butterflies, followed by ornamental golden berries.",
+  "storyParagraph2": "Fast-growing and free-flowering in the sun, it forms a generous shrub that thrives as a specimen or an informal hedge, bringing continuous tropical color to the garden.",
+  "quote": "The Duranta rains blue and gold on the garden all at once.",
+  "tip1Title": "Full Sun",
+  "tip1Body": "Give it a sunny spot for generous blue flowering and beautiful clusters of golden berries.",
+  "tip2Title": "Regular Watering",
+  "tip2Body": "Water regularly in summer, letting it dry slightly between waterings; it appreciates consistency.",
+  "tip3Title": "Prune to Contain",
+  "tip3Body": "Prune regularly to control its vigorous growth and keep a compact, free-flowering shape."
+},
+
+"ligustrum-japonicum": {
+  "heroDescription": "With its dense, glossy dark-green evergreen foliage and its panicles of small fragrant white flowers, the Japanese Privet is the elegant, versatile hedge shrub of Mediterranean gardens.",
+  "storyTitle": "The lustrous privet of Southeast Asia",
+  "storyParagraph1": "Native to Japan and Korea, the Ligustrum japonicum is prized for its thick, glossy, evergreen foliage that forms dense, decorative hedges all year round.",
+  "storyParagraph2": "Hardy and adaptable, it lends itself to formal clipping as much as free-form growth, and offers panicles of lightly fragrant white flowers in spring.",
+  "quote": "The Japanese Privet offers the elegance of dark, glossy foliage in every season.",
+  "tip1Title": "Sun or Part Shade",
+  "tip1Body": "It adapts from full sun to part shade, keeping its lustrous foliage in both conditions.",
+  "tip2Title": "Moderate Watering",
+  "tip2Body": "Water regularly in the first year; once established, it is drought-tolerant.",
+  "tip3Title": "Easy Pruning",
+  "tip3Body": "It tolerates all pruning styles, from formal to free-form; prune after flowering to preserve the following year's blooms."
+},
     "petunia": {
   "heroDescription": "With its trumpet-shaped flowers in nearly every color, the Petunia is one of the most free-flowering and cheerful balcony and planter plants.",
   "storyTitle": "The flowering star of South American planters",

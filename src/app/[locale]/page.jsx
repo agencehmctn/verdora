@@ -13,6 +13,7 @@ import ProductCard from "@/components/ProductCard";
 import PlantQuiz from "@/components/PlantQuiz";
 import OriginsGrid from "@/components/OriginsGrid";
 import CareTeaser from "@/components/CareTeaser";
+import StatsBanner from "@/components/StatsBanner";
 import { products } from "@/lib/collection";
 import { useFavorites } from "@/context/FavoritesContext";
 import { Link } from "@/i18n/navigation";
@@ -345,7 +346,7 @@ export default function Home() {
         {/* ── Origines : respiration visuelle ── */}
         <OriginsGrid />
       </main>
-
+<StatsBanner />
       <Footer />
     </>
   );

@@ -61,6 +61,17 @@
 "searchHint": "Tapez le nom d'une plante",
 "searchNoResults": "Aucune plante trouvée"
   },
+  "StatsBanner": {
+  "eyebrow": "Notre Collection",
+  "title": "Une sélection rare, cultivée aux quatre coins du monde",
+  "stat1Label": "Espèces de plantes",
+  "stat1Sub": "Intérieur, extérieur & tropicales",
+  "stat2Label": "Origines dans le monde",
+  "stat2Sub": "Amazonie, Asie du Sud-Est, Afrique",
+  "stat3Label": "Espèces rares & exclusives",
+  "stat3Sub": "Introuvables en jardinerie ordinaire",
+  "cta": "Découvrir les espèces rares"
+},
   "Collection": {
     "season": "Printemps 2026",
     "title": "Notre Collection",
@@ -232,6 +243,232 @@
   },
 
   "PlantContent": {
+
+"asparagus-sprengeri": {
+  "heroDescription": "Avec ses fines feuilles en aiguilles retombant en nuages verts légers, l'Asparagus est une plante à la délicatesse aérienne qui habille suspensions et étagères avec beaucoup de grâce.",
+  "storyTitle": "La plume verte d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, l'Asparagus sprengeri séduit par ses longues tiges arquées couvertes de cladodes (faux-feuilles) fines comme des aiguilles, qui lui donnent un aspect vaporeux et léger.",
+  "storyParagraph2": "Robuste et peu exigeant, il tolère des conditions variées et offre une silhouette délicate que peu d'autres plantes égalent, idéale en suspension ou retombant d'une étagère haute.",
+  "quote": "L'Asparagus transforme un coin banal en nuage de verdure suspendu.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte ; il tolère un peu d'ombre mais y perd de sa vigueur et de son éclat.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Gardez la terre légèrement humide en période de croissance, en laissant sécher la surface entre deux arrosages.",
+  "tip3Title": "Humidité et brumisation",
+  "tip3Body": "Il apprécie une atmosphère humide ; brumisez son feuillage de temps en temps pour prévenir le dessèchement des cladodes."
+},
+
+"plectranthus": {
+  "heroDescription": "Avec ses feuilles veloutées aux senteurs fraîches et ses épis de petites fleurs mauves, le Plectranthus est un couvre-sol et une plante retombante aussi parfumée que décorative.",
+  "storyTitle": "La feuille veloutée d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, le Plectranthus se distingue par ses feuilles épaisses légèrement gaufrées, souvent au parfum frais et persistant, et ses discrets épis de fleurs mauves ou blanches.",
+  "storyParagraph2": "Rapide et peu exigeant, il couvre rapidement les rebords des pots et des jardinières de son feuillage dense, et se multiplie facilement par bouturage.",
+  "quote": "Le Plectranthus apporte la douceur du velours et le parfum du jardin à l'intérieur.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte pour garder un feuillage dense ; il tolère la mi-ombre sans trop souffrir.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Laissez sécher la surface du sol entre deux arrosages ; il déteste l'excès d'eau aux racines.",
+  "tip3Title": "Tailler pour étoffer",
+  "tip3Body": "Taillez les tiges trop longues pour maintenir une forme compacte et stimuler un feuillage dense et touffu."
+},
+
+"pachira": {
+  "heroDescription": "Avec son tronc tressé caractéristique et ses grandes feuilles palmées brillantes, le Pachira est l'arbre porte-bonheur du Feng Shui par excellence.",
+  "storyTitle": "L'arbre porte-bonheur d'Amérique centrale",
+  "storyParagraph1": "Originaire d'Amérique centrale, le Pachira est célèbre dans de nombreuses cultures asiatiques comme porte-bonheur, et séduit par son tronc tressé architecturale et son feuillage vert brillant en éventail.",
+  "storyParagraph2": "Robuste et tolérant, il s'adapte à une large gamme de conditions d'intérieur et devient avec le temps un bel arbre d'intérieur élancé.",
+  "quote": "Le Pachira conjugue la beauté d'un arbre tropical à la promesse d'une bonne fortune.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte ; évitez de le déplacer trop souvent, car il perd ses feuilles au stress.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Arrosez quand la surface du sol sèche, sans détremper ; il supporte mieux la sécheresse que l'excès d'eau.",
+  "tip3Title": "Rotation régulière",
+  "tip3Body": "Tournez le pot d'un quart de tour chaque semaine pour que toutes les feuilles profitent de la lumière et gardent une croissance équilibrée."
+},
+
+"lucky-bamboo": {
+  "heroDescription": "Avec ses tiges élancées et son feuillage vert vif, le Lucky Bamboo est le symbole de la chance et de la prospérité, aussi bien en vase d'eau qu'en pot de terre.",
+  "storyTitle": "Le porte-bonheur des foyers d'Afrique tropicale",
+  "storyParagraph1": "Originaire d'Afrique tropicale et popularisé par les traditions du Feng Shui, le Lucky Bamboo séduit par ses tiges gracieuses que l'on peut cultiver directement dans l'eau, sans terre.",
+  "storyParagraph2": "Indémodable et très robuste, il apporte une touche zen et minimaliste à tout espace et prospère dans des conditions où la plupart des plantes échoueraient.",
+  "quote": "Le Lucky Bamboo prouve que la chance pousse dans un simple verre d'eau.",
+  "tip1Title": "Lumière flexible",
+  "tip1Body": "Il s'adapte de la lumière faible à la lumière vive indirecte ; évitez le soleil direct qui brûle ses tiges.",
+  "tip2Title": "Eau propre si en vase",
+  "tip2Body": "Changez l'eau tous les 7 à 10 jours et utilisez de l'eau filtrée ou laissée à reposer ; le calcaire jaunît les feuilles.",
+  "tip3Title": "Engrais dilué",
+  "tip3Body": "En culture hydroponique, ajoutez une goutte d'engrais liquide dilué toutes les 4 à 6 semaines pour maintenir sa vigueur."
+},
+
+"calathea": {
+  "heroDescription": "Avec ses feuilles aux motifs peints de vert, de blanc et de bordeaux, la Calathea est l'une des plus belles plantes d'intérieur à feuillage, véritable tableau vivant.",
+  "storyTitle": "La plante-tableau d'Amérique du Sud",
+  "storyParagraph1": "Originaire des forêts tropicales d'Amérique du Sud, la Calathea fascine par ses feuilles aux motifs géométriques et aux dessous souvent bordeaux ou pourpres, uniques à chaque variété.",
+  "storyParagraph2": "Connue pour être sensible, elle récompense les soins attentifs par un feuillage spectaculaire qui ouvre et ferme ses feuilles avec les variations de lumière, d'où son surnom de « plante de prière ».",
+  "quote": "La Calathea transforme chaque feuille en œuvre d'art dépliée au soleil.",
+  "tip1Title": "Ombre tachetée",
+  "tip1Body": "Offrez-lui une lumière indirecte tamisée, imitant la demi-ombre de la forêt ; le soleil direct brûle ses motifs.",
+  "tip2Title": "Eau sans calcaire",
+  "tip2Body": "Utilisez de l'eau filtrée ou laissée reposer, car le calcaire et le fluor tachent et brûlent ses bords de feuilles.",
+  "tip3Title": "Humidité élevée",
+  "tip3Body": "Elle aime une atmosphère très humide ; brumisez quotidiennement ou posez le pot sur un plateau d'eau et de galets."
+},
+
+"hoya-vert": {
+  "heroDescription": "Avec ses feuilles cireuses persistantes et ses magnifiques bouquets de petites fleurs en étoile au parfum doux, le Hoya est la plante grimpante et retombante des collectionneurs.",
+  "storyTitle": "La fleur de cire d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, le Hoya est surnommé « plante de cire » pour ses feuilles épaisses et luisantes, et « fleur de porcelaine » pour ses bouquets d'étoiles au rendu sculptural.",
+  "storyParagraph2": "Patient et peu exigeant, il stocke l'eau dans ses feuilles succulentes et finit par récompenser les soins réguliers par une floraison parfumée répétée à partir des mêmes pédoncules.",
+  "quote": "Le Hoya ne presse jamais, mais sa floraison vaut chaque jour d'attente.",
+  "tip1Title": "Lumière vive indirecte",
+  "tip1Body": "Offrez-lui une lumière vive indirecte ; une bonne lumière est essentielle pour déclencher la floraison.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Laissez la terre sécher entre deux arrosages ; ses feuilles succulentes stockent l'eau et craignent l'excès.",
+  "tip3Title": "Ne jamais couper les pédoncules",
+  "tip3Body": "Les pédoncules floraux refleurissent chaque année ; ne les retirez jamais après la floraison."
+},
+
+"fell": {
+  "heroDescription": "Avec ses grandes feuilles en forme d'oreilles d'éléphant couvertes d'un velours brun-argent dense, le Kalanchoe beharensis est une succulente sculpturale et tactile unique en son genre.",
+  "storyTitle": "Le velours vivant de Madagascar",
+  "storyParagraph1": "Originaire de Madagascar, le Kalanchoe beharensis, ou « felt plant » (plante de feutre), fascine par ses feuilles épaisses couvertes de poils étoilés argentés qui leur donnent une texture de velours.",
+  "storyParagraph2": "Sculptural et peu commun, il forme avec le temps une plante arbustive imposante, résistante à la sécheresse, et devient une pièce de collection inimitable dans tout intérieur lumineux.",
+  "quote": "Le Kalanchoe beharensis est une sculpture vivante que l'on a envie de toucher.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : la lumière intense est la clé d'un feuillage dense et bien formé.",
+  "tip2Title": "Arrosage très rare",
+  "tip2Body": "Laissez la terre sécher complètement entre deux arrosages ; comme toute succulente, il craint l'excès d'eau.",
+  "tip3Title": "Ne pas mouiller le feuillage",
+  "tip3Body": "Ses poils feutrés retiennent l'humidité et peuvent pourrir si on arrose sur les feuilles ; arrosez toujours à la base."
+},
+
+"rhyncospermum-jasminoides": {
+  "heroDescription": "Avec son feuillage persistant brillant et ses bouquets de petites fleurs blanches au parfum délicat de jasmin qui envahissent printemps et été, le Rhyncospermum est la liane grimpante la plus raffinée des jardins méditerranéens.",
+  "storyTitle": "Le jasmin étoilé de l'Asie du Sud-Est",
+  "storyParagraph1": "Originaire d'Asie du Sud-Est, le Rhyncospermum jasminoides, aussi appelé Trachelospermum jasminoides ou jasmin étoilé, enroule ses tiges persistantes autour des treillages et couvre ses feuilles luisantes de petites fleurs étoilées blanches au parfum doux et entêtant.",
+  "storyParagraph2": "Robuste et peu exigeant, il s'adapte à une large gamme de conditions, forme des haies grimpantes très denses, et demeure l'une des lianes les plus utilisées pour habiller murs, pergolas et clôtures avec élégance.",
+  "quote": "Le Rhyncospermum transforme n'importe quel mur en cascade de jasmin étoilé.",
+  "tip1Title": "Soleil ou mi-ombre",
+  "tip1Body": "Il s'épanouit du plein soleil à la mi-ombre ; une bonne lumière favorise une floraison plus généreuse.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Arrosez régulièrement la première année ; une fois établi, il est résistant à la sécheresse.",
+  "tip3Title": "Support de grimpe",
+  "tip3Body": "Fournissez-lui un treillage, une pergola ou une clôture dès la plantation ; il s'accroche seul et grimpe avec vigueur."
+},
+
+"maranta": {
+  "heroDescription": "Avec ses feuilles ovales ornées de motifs peints en vert, blanc et bordeaux qui se replient la nuit comme des mains en prière, la Maranta est l'une des plantes d'intérieur à feuillage les plus fascinantes et vivantes.",
+  "storyTitle": "La plante de prière d'Amérique du Sud",
+  "storyParagraph1": "Originaire des forêts tropicales d'Amérique du Sud, la Maranta fascine par ses feuilles aux motifs géométriques élaborés et par son comportement unique : ses feuilles se dressent et se replient au rythme du jour et de la nuit, d'où son surnom de « plante de prière ».",
+  "storyParagraph2": "Sensible et délicate, elle récompense les soins attentifs par un feuillage spectaculaire aux couleurs profondes, apportant une touche de vie animée dans tout intérieur à mi-ombre.",
+  "quote": "La Maranta prie chaque soir et s'éveille chaque matin — une plante qui vit au rythme du soleil.",
+  "tip1Title": "Ombre tamisée",
+  "tip1Body": "Offrez-lui une lumière indirecte douce à tamisée ; le soleil direct brûle ses feuilles et ternit ses motifs.",
+  "tip2Title": "Eau sans calcaire",
+  "tip2Body": "Utilisez de l'eau filtrée ou laissée reposer ; le calcaire et le fluor abîment les bords de ses feuilles délicates.",
+  "tip3Title": "Rطوبة élevée",
+  "tip3Body": "Elle aime une atmosphère très humide : brumisez son feuillage quotidiennement ou posez le pot sur un plateau de galets avec de l'eau."
+},
+
+"strelitzia-augusta": {
+  "heroDescription": "Avec ses immenses feuilles en palettes vert sombre portées par de hautes tiges et ses fleurs blanches et bleues sculpturales, la Strelitzia augusta est la grande sœur architecturale de l'Oiseau de Paradis.",
+  "storyTitle": "La majesté blanche d'Afrique du Sud",
+  "storyParagraph1": "Originaire d'Afrique du Sud, la Strelitzia augusta, ou Oiseau de Paradis blanc, développe avec le temps un véritable tronc ligneux surmonté d'une couronne de grandes feuilles en éventail d'un vert intense, formant une silhouette architecturale imposante.",
+  "storyParagraph2": "Plus grande et plus structurante que la Strelitzia reginae, elle récompense la patience par des fleurs blanches et bleues spectaculaires et une présence végétale qui transforme tout espace en jardin tropical d'exception.",
+  "quote": "La Strelitzia augusta ne se contente pas d'habiter un jardin — elle le redéfinit.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : le plein soleil est la clé de sa croissance vigoureuse et de sa floraison.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Arrosez régulièrement en période de croissance ; une fois établie, elle tolère des périodes de sécheresse.",
+  "tip3Title": "Espace généreux",
+  "tip3Body": "Prévoyez de l'espace : ses grandes feuilles ont besoin de place pour se déployer pleinement sans s'abîmer."
+},
+
+
+
+"cortaderia-argenteum": {
+  "heroDescription": "Avec ses immenses panaches plumeux argentés qui s'élèvent au-dessus de touffes de feuilles arquées, la Cortaderia est la graminée ornementale la plus spectaculaire des jardins.",
+  "storyTitle": "Les plumes d'argent de la Pampa sud-américaine",
+  "storyParagraph1": "Originaire des vastes plaines de la Pampa en Amérique du Sud, la Cortaderia forme de majestueuses touffes de feuilles longues et arquées surmontées de hauts panaches plumeux argentés qui brillent sous le soleil d'automne.",
+  "storyParagraph2": "Robuste et peu exigeante, elle résiste à la sécheresse, au vent et au froid, et crée un effet de masse spectaculaire aussi bien en isolé qu'en haie ornementale.",
+  "quote": "La Cortaderia transforme n'importe quel jardin en paysage de savane argentée.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui l'emplacement le plus lumineux : le plein soleil est la clé de panaches bien formés et d'un port vigoureux.",
+  "tip2Title": "Arrosage rare",
+  "tip2Body": "Une fois établie, elle est très résistante à la sécheresse ; arrosez peu et laissez la terre sécher entre deux arrosages.",
+  "tip3Title": "Taille annuelle",
+  "tip3Body": "Coupez les vieilles feuilles et tiges ras du sol en fin d'hiver pour favoriser une belle repousse printanière vigoureuse."
+},
+
+"datura": {
+  "heroDescription": "Avec ses immenses fleurs en trompette blanc crème aux reflets mauves et son parfum enivrant au crépuscule, le Datura est une plante à la beauté aussi saisissante que redoutable.",
+  "storyTitle": "La trompette envoûtante d'Amérique centrale",
+  "storyParagraph1": "Originaire d'Amérique centrale, le Datura fascine par ses grandes fleurs en entonnoir qui s'ouvrent au crépuscule et exhalent un parfum puissant et capiteux attirant les papillons de nuit.",
+  "storyParagraph2": "Rapide et florifère, il forme un bel arbuste estival, mais toutes ses parties sont hautement toxiques : une plante à admirer avec le plus grand respect.",
+  "quote": "Le Datura est la preuve que la nature réserve ses plus belles fleurs à la nuit.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui un emplacement bien ensoleillé pour une floraison généreuse et des fleurs de grande taille.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Gardez la terre légèrement humide en période de croissance ; il aime l'eau sans détrempage.",
+  "tip3Title": "Manipulation avec gants",
+  "tip3Body": "Toutes ses parties sont très toxiques en cas d'ingestion ou de contact prolongé : portez toujours des gants et tenez-le absolument hors de portée des enfants et animaux."
+},
+
+"solanum-rantonnetii": {
+  "heroDescription": "Avec ses petites fleurs étoilées bleu-violet au cœur jaune qui s'épanouissent en cascade tout l'été, le Solanum rantonnetii est un arbuste grimpant d'une générosité florale remarquable.",
+  "storyTitle": "L'étoile bleue d'Amérique du Sud",
+  "storyParagraph1": "Originaire d'Amérique du Sud, le Solanum rantonnetii séduit par ses bouquets de petites fleurs bleu-violet au cœur doré qui se succèdent sans relâche du printemps jusqu'aux premières gelées.",
+  "storyParagraph2": "Rapide et peu exigeant, il grimpe sur les treillages, retombe en cascade ou forme un bel arbuste isolé, récompensant le plein soleil par une floraison bleue spectaculaire.",
+  "quote": "Le Solanum rantonnetii habille les treillages d'une pluie d'étoiles bleues.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui un emplacement bien ensoleillé : le soleil est la clé d'une floraison bleue généreuse et continue.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Gardez la terre légèrement humide en été ; il apprécie des arrosages réguliers sans excès.",
+  "tip3Title": "Taille de printemps",
+  "tip3Body": "Taillez en fin d'hiver ou au printemps pour maîtriser sa croissance rapide et stimuler une floraison dense."
+},
+
+"viburnum-tinus": {
+  "heroDescription": "Avec ses bouquets de petites fleurs blanches rosées qui éclosent en plein hiver et ses baies bleu-noir persistantes, le Viburnum tinus est l'arbuste indispensable des jardins toute saison.",
+  "storyTitle": "La floraison hivernale de la Méditerranée",
+  "storyParagraph1": "Originaire du bassin méditerranéen, le Viburnum tinus est l'un des rares arbustes à fleurir en plein hiver, couvrant ses rameaux de bouquets délicats blanc rosé quand le jardin se tait.",
+  "storyParagraph2": "Robuste, persistant et polyvalent, il forme une haie dense et décorative ou un bel arbuste isolé, offrant fleurs en hiver et baies ornementales le reste de l'année.",
+  "quote": "Le Viburnum tinus fleurit quand tous les autres se reposent.",
+  "tip1Title": "Mi-ombre ou soleil",
+  "tip1Body": "Il s'adapte du plein soleil à la mi-ombre, ce qui le rend précieux dans toutes les configurations de jardin.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Arrosez régulièrement la première année pour faciliter l'enracinement ; une fois établi, il est assez résistant à la sécheresse.",
+  "tip3Title": "Taille après floraison",
+  "tip3Body": "Taillez légèrement après la floraison pour conserver une forme dense sans supprimer les futures fleurs."
+},
+
+"duranta-repens": {
+  "heroDescription": "Avec ses grappes de petites fleurs bleues ou violettes et ses baies orangées décoratifs, la Duranta est un arbuste tropical aussi florifère que généreux en couleurs.",
+  "storyTitle": "La cascade bleue d'Amérique centrale",
+  "storyParagraph1": "Originaire d'Amérique centrale, la Duranta repens offre pendant de longs mois des grappes retombantes de petites fleurs bleu-lilas qui attirent les papillons, suivies de baies dorées ornementales.",
+  "storyParagraph2": "Rapide et florifère sous le soleil, elle forme un arbuste généreux qui s'épanouit aussi bien en isolé qu'en haie souple, apportant une touche de couleur tropicale continue.",
+  "quote": "La Duranta fait pleuvoir le bleu et l'or sur le jardin tout à la fois.",
+  "tip1Title": "Plein soleil",
+  "tip1Body": "Offrez-lui un emplacement ensoleillé pour une floraison bleue généreuse et de belles grappes de baies dorées.",
+  "tip2Title": "Arrosage régulier",
+  "tip2Body": "Arrosez régulièrement en été, en laissant légèrement sécher entre deux arrosages ; elle apprécie la constance.",
+  "tip3Title": "Taille pour contenir",
+  "tip3Body": "Taillez régulièrement pour maîtriser sa croissance vigoureuse et conserver une forme compacte et fleurie."
+},
+
+"ligustrum-japonicum": {
+  "heroDescription": "Avec son feuillage persistant vert foncé brillant et ses panicules de petites fleurs blanches parfumées, le Ligustrum japonicum est la haie élégante et polyvalente des jardins méditerranéens.",
+  "storyTitle": "Le troène lumineux d'Asie du Sud-Est",
+  "storyParagraph1": "Originaire du Japon et de la Corée, le Ligustrum japonicum est apprécié pour son feuillage épais, lustré et persistant qui forme des haies denses et décoratives toute l'année.",
+  "storyParagraph2": "Robuste et adaptable, il se prête aussi bien à la taille formelle qu'à la forme libre, offrant au printemps des panicules de petites fleurs blanches légèrement parfumées.",
+  "quote": "Le Ligustrum japonicum offre l'élégance d'un feuillage sombre et brillant en toutes saisons.",
+  "tip1Title": "Soleil ou mi-ombre",
+  "tip1Body": "Il s'adapte du plein soleil à la mi-ombre, conservant son feuillage lustré dans les deux cas.",
+  "tip2Title": "Arrosage modéré",
+  "tip2Body": "Arrosez régulièrement la première année ; une fois établi, il est résistant à la sécheresse.",
+  "tip3Title": "Taille facile",
+  "tip3Body": "Il supporte toutes les tailles, des plus formelles aux plus libres ; taillez après la floraison pour préserver les fleurs de l'année."
+},
     "petunia": {
   "heroDescription": "Avec ses fleurs en trompette dans presque toutes les couleurs, le Pétunia est l'une des plantes de balcon et de jardinière les plus florifères et joyeuses.",
   "storyTitle": "La star fleurie des jardinières d'Amérique du Sud",
