@@ -1,0 +1,330 @@
+"use client";
+
+// src/components/PlantDetailView.jsx
+// Fiche plante (client). Contenu éditorial en français (plant.content).
+// La section "boutiques qui vendent" est placée en 2e (juste après le hero).
+
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Heart, ArrowLeft, MapPin, Sun, Droplets, Brain, Store, Truck, Check, ShoppingBag, Award } from "lucide-react";
+import { gsap } from "gsap";
+import { useTranslations } from "next-intl";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Reveal from "@/components/Reveal";
+import CollectionCard from "@/components/CollectionCard";
+import { Link } from "@/i18n/navigation";
+import { useFavorites } from "@/context/FavoritesContext";
+
+const imgSrc = (p) =>
+  p.imageUrl || (p.image ? `/images/${p.image}.webp` : "/images/placeholder.webp");
+
+export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
+  const router = useRouter();
+  const t = useTranslations("Plant");
+  const tFilter = useTranslations("Filter");
+  const tCard = useTranslations("Card");
+
+  const { isFavorite, toggle, favoriteCount, favorites } = useFavorites();
+  const favorite = isFavorite(plant.id);
+
+  const heroImgRef = useRef(null);
+  const heroTextRef = useRef(null);
+
+  const c = plant.content || {};
+
+  // Meilleur prix (pour le badge sur la première offre).
+  const bestPrice = sellers.length
+    ? Math.min(...sellers.map((s) => s.price ?? Infinity))
+    : null;
+
+  useEffect(() => {
+    const el = heroImgRef.current;
+    if (!el) return;
+    const onMove = (e) => {
+      const x = (e.clientX - window.innerWidth / 2) * 0.008;
+      const y = (e.clientY - window.innerHeight / 2) * 0.008;
+      el.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
+
+  useEffect(() => {
+    if (!heroTextRef.current) return;
+    gsap.fromTo(
+      heroTextRef.current.querySelectorAll("[data-item]"),
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.8, stagger: 0.12, ease: "power3.out", delay: 0.2 }
+    );
+  }, []);
+
+  const careCards = [
+    { icon: MapPin, label: t("care.origin"), value: plant.origin ? tCard(`origins.${plant.origin}`) : "—", color: "text-emerald-500", bg: "bg-emerald-50" },
+    { icon: Sun, label: t("care.light"), value: plant.light?.labelKey ? tCard(`lightValue.${plant.light.labelKey}`) : "—", color: "text-amber-500", bg: "bg-amber-50" },
+    { icon: Droplets, label: t("care.watering"), value: plant.watering?.labelKey ? tCard(`wateringValue.${plant.watering.labelKey}`) : "—", color: "text-sky-500", bg: "bg-sky-50" },
+    { icon: Brain, label: t("care.maintenance"), value: tFilter(`level.${plant.care.level}`), color: "text-violet-500", bg: "bg-violet-50" },
+  ];
+
+  const stylingTips = [
+    { n: "01", title: c.tip1Title, body: c.tip1Body },
+    { n: "02", title: c.tip2Title, body: c.tip2Body },
+    { n: "03", title: c.tip3Title, body: c.tip3Body },
+  ].filter((tip) => tip.title || tip.body);
+
+  return (
+    <>
+      <Navbar favoriteCount={favoriteCount} />
+      <main className="pt-24 overflow-x-hidden">
+
+        {/* ── Hero ── */}
+        <section className="relative px-6 md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-gutter items-center min-h-[720px]">
+          <div ref={heroTextRef} className="md:col-span-5 order-2 md:order-1 flex flex-col gap-6">
+            <button
+              data-item
+              onClick={() => router.back()}
+              className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors w-fit mb-2"
+            >
+              <ArrowLeft size={15} />
+              <span className="font-label-sm text-label-sm uppercase tracking-widest">{t("collection")}</span>
+            </button>
+
+            <div data-item>
+              <span className="inline-block font-label-sm text-label-sm uppercase tracking-widest text-white bg-on-tertiary-container px-3 py-1 mb-4">
+                {plant.category === "indoor" ? t("categoryIndoor") : t("categoryOutdoor")}
+              </span>
+              <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-4 leading-tight">
+                {plant.name}
+              </h1>
+              {c.heroDescription && (
+                <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md">
+                  {c.heroDescription}
+                </p>
+              )}
+            </div>
+
+            {/* Prix d'appel si vendu */}
+            {bestPrice != null && Number.isFinite(bestPrice) && (
+              <div data-item className="flex items-baseline gap-2">
+                <span className="font-label-sm text-[11px] uppercase tracking-widest text-on-surface-variant">À partir de</span>
+                <span className="font-display-lg text-2xl text-on-tertiary-container">{bestPrice} DT</span>
+              </div>
+            )}
+
+            <div data-item className="mt-2">
+              <button
+                onClick={() => toggle(plant.id)}
+                className={[
+                  "group flex items-center gap-4 px-12 py-5 font-label-sm text-label-sm uppercase tracking-widest shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all",
+                  favorite ? "bg-primary text-white" : "bg-on-tertiary-container text-white",
+                ].join(" ")}
+              >
+                <Heart size={16} className={favorite ? "fill-white" : "group-hover:fill-white transition-all"} />
+                {favorite ? t("added") : t("addToFavorites")}
+              </button>
+            </div>
+          </div>
+
+          <div className="md:col-span-7 order-1 md:order-2 relative h-[420px] md:h-[560px]">
+            <div className="absolute inset-0 bg-gradient-to-br from-secondary-container/40 via-primary-container/30 to-transparent rounded-full blur-[120px] -z-10 translate-x-20" />
+            <div ref={heroImgRef} className="w-[90%] h-[90%] transition-transform duration-75 ease-out">
+              <Image src={imgSrc(plant)} alt={plant.name} fill priority className="object-contain drop-shadow-2xl" />
+            </div>
+          </div>
+        </section>
+
+        {/* ── 2e SECTION : Boutiques qui vendent cette plante ── */}
+        {sellers.length > 0 && (
+          <section className="relative py-20 md:py-24 bg-gradient-to-b from-primary-container/40 to-background overflow-hidden">
+            <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto relative">
+              <Reveal className="mb-12 flex items-end justify-between flex-wrap gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-2 font-label-sm text-[11px] uppercase tracking-[0.22em] text-on-tertiary-container mb-3">
+                    <ShoppingBag size={14} />
+                    Acheter cette plante
+                  </span>
+                  <h2 className="font-display-lg text-[1.6rem] md:text-[2.4rem] font-light tracking-[-0.01em] text-primary">
+                    Disponible chez {sellers.length} pépinière{sellers.length > 1 ? "s" : ""}
+                  </h2>
+                </div>
+                <Link
+                  href="/marketplace"
+                  className="font-label-sm text-[11px] uppercase tracking-[0.16em] text-primary border-b border-primary pb-1 hover:text-on-tertiary-container hover:border-on-tertiary-container transition-all"
+                >
+                  Voir toutes les pépinières
+                </Link>
+              </Reveal>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {sellers.map((s, i) => {
+                  const isBest = s.price === bestPrice;
+                  return (
+                    <Reveal key={s.offerId} delay={i * 0.08}>
+                      <Link
+                        href={`/marketplace/${s.nurseryId}`}
+                        className="group relative flex flex-col h-full bg-white border border-outline-variant hover:border-on-tertiary-container hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 overflow-hidden"
+                      >
+                        {/* Bandeau couleur en haut */}
+                        <div className="h-1.5 w-full bg-gradient-to-r from-on-tertiary-container to-secondary" />
+
+                        {isBest && sellers.length > 1 && (
+                          <span className="absolute top-4 right-4 inline-flex items-center gap-1 bg-on-tertiary-container text-white font-label-sm text-[9px] uppercase tracking-[0.14em] px-2.5 py-1 shadow-md">
+                            <Award size={11} /> Meilleur prix
+                          </span>
+                        )}
+
+                        <div className="p-6 flex flex-col flex-grow">
+                          <h3 className="font-headline-md text-[1.2rem] font-light text-primary mb-1.5 pr-20">
+                            {s.nurseryName}
+                          </h3>
+
+                          {s.nurseryCity && (
+                            <p className="flex items-center gap-1.5 text-sm text-on-surface-variant mb-4">
+                              <MapPin size={13} className="text-on-tertiary-container" />
+                              {s.nurseryCity}
+                            </p>
+                          )}
+
+                          <div className="flex items-center gap-2 mb-5 flex-wrap">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] ${s.nurseryDelivery ? "bg-emerald-50 text-emerald-700" : "bg-surface-container-low text-on-surface-variant"}`}>
+                              {s.nurseryDelivery ? <Truck size={11} /> : <Store size={11} />}
+                              {s.nurseryDelivery ? "Livraison" : "Sur place"}
+                            </span>
+                            {s.inStock ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] bg-green-50 text-green-700">
+                                <Check size={11} /> En stock
+                              </span>
+                            ) : (
+                              <span className="px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] bg-red-50 text-red-600">
+                                Épuisé
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="mt-auto flex items-end justify-between pt-4 border-t border-outline-variant/40">
+                            <div>
+                              <span className="block font-label-sm text-[9px] uppercase tracking-[0.14em] text-on-surface-variant/60">Prix</span>
+                              <span className="font-display-lg text-2xl text-on-tertiary-container">{s.price} DT</span>
+                              {s.size && <span className="block text-xs text-on-surface-variant mt-0.5">{s.size}</span>}
+                            </div>
+                            <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-primary group-hover:bg-on-tertiary-container group-hover:text-white transition-colors">
+                              <ArrowLeft size={16} className="rotate-180" />
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ── Care Profile ── */}
+        <section className="bg-surface-container-lowest py-24">
+          <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
+            <Reveal className="mb-16 text-center">
+              <h2 className="font-headline-lg text-headline-lg text-primary mb-4">{t("careProfileTitle")}</h2>
+              <p className="font-body-md text-body-md text-on-surface-variant">{t("careProfileSubtitle")}</p>
+            </Reveal>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter">
+              {careCards.map(({ icon: Icon, label, value, color, bg }, i) => (
+                <Reveal key={label} delay={i * 0.1}>
+                  <div className="p-8 bg-background border border-outline-variant/30 hover:shadow-xl hover:-translate-y-1 transition-all group">
+                    <span className={`inline-flex items-center justify-center w-12 h-12 rounded-full ${bg} mb-5`}>
+                      <Icon size={20} className={color} />
+                    </span>
+                    <h3 className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-2">{label}</h3>
+                    <p className="font-headline-md text-headline-md text-primary">{value}</p>
+                    <div className="h-px w-0 group-hover:w-full bg-on-tertiary-container transition-all duration-500 mt-4" />
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Story ── */}
+        {(c.storyTitle || c.storyParagraph1 || c.storyParagraph2 || c.quote) && (
+          <section className="py-32 px-6 md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
+            <Reveal>
+              <div className="relative h-[560px] overflow-hidden rounded-sm">
+                <Image src={imgSrc(plant)} alt={`${plant.name} — détail`} fill className="object-cover grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl" />
+              </div>
+            </Reveal>
+            <Reveal delay={0.15} className="flex flex-col gap-8">
+              {c.storyTitle && <h2 className="font-display-lg text-headline-lg text-primary">{c.storyTitle}</h2>}
+              <div className="space-y-6">
+                {c.storyParagraph1 && <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">{c.storyParagraph1}</p>}
+                {c.storyParagraph2 && <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">{c.storyParagraph2}</p>}
+              </div>
+              {c.quote && (
+                <blockquote className="mt-4 p-8 border-l-4 border-on-tertiary-container bg-gradient-to-r from-primary-container/40 to-transparent italic text-primary font-headline-md">
+                  &quot;{c.quote}&quot;
+                </blockquote>
+              )}
+            </Reveal>
+          </section>
+        )}
+
+        {/* ── Styling Tips ── */}
+        {stylingTips.length > 0 && (
+          <section className="py-24 bg-gradient-to-br from-primary to-on-tertiary-container text-white">
+            <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+                {stylingTips.map(({ n, title, body }, i) => (
+                  <Reveal key={n} delay={i * 0.15}>
+                    <span className="inline-block font-display-lg text-5xl font-light text-white/25 mb-4">{n}</span>
+                    <h4 className="font-label-sm text-label-sm uppercase tracking-[0.2em] text-white/70 mb-4">
+                      {t("stylingTipLabel", { n })}
+                    </h4>
+                    {title && <p className="font-headline-md text-headline-md mb-4 text-white">{title}</p>}
+                    {body && <p className="text-white/80 font-body-md">{body}</p>}
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ── CTA ── */}
+        <section className="py-40 text-center px-6">
+          <Reveal className="max-w-2xl mx-auto">
+            <h2 className="font-display-lg text-headline-lg text-primary mb-8">{t("ctaTitle")}</h2>
+            <button
+              onClick={() => toggle(plant.id)}
+              className="group relative inline-flex items-center gap-4 px-16 py-6 bg-on-tertiary-container text-white font-label-sm text-label-sm uppercase tracking-[0.3em] overflow-hidden transition-all"
+            >
+              <span className="relative z-10">{favorite ? t("added") : t("ctaAdopt")}</span>
+              <Heart size={16} className={`relative z-10 transition-transform group-hover:scale-125 ${favorite ? "fill-white" : ""}`} />
+              <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+            </button>
+          </Reveal>
+        </section>
+
+        {/* ── Plantes similaires ── */}
+        {similar.length > 0 && (
+          <section className="py-24 px-6 md:px-margin-desktop max-w-container-max mx-auto">
+            <Reveal className="mb-16 text-center">
+              <h2 className="font-headline-lg text-headline-lg text-primary mb-4">{t("similarTitle")}</h2>
+              <p className="font-body-md text-body-md text-on-surface-variant">{t("similarSubtitle")}</p>
+            </Reveal>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 max-w-3xl mx-auto">
+              {similar.map((p) => (
+                <CollectionCard
+                  key={p.id}
+                  plant={p}
+                  isFavorite={!!favorites[p.id]}
+                  onToggleFavorite={() => toggle(p.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}

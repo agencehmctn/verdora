@@ -63,9 +63,11 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
 
   const badge = plant.badge ? BADGE[plant.badge] : null;
 
-  const light = LIGHT_ICON[plant.light.level];
-  const water = WATER_ICON[plant.watering.level];
-  const care  = CARE_ICON[plant.care.level];
+  // Fallbacks : les plantes créées par une pépinière peuvent ne pas avoir
+  // ces champs. On évite ainsi tout crash de traduction.
+  const light = LIGHT_ICON[plant.light?.level] || LIGHT_ICON.medium;
+  const water = WATER_ICON[plant.watering?.level] || WATER_ICON.medium;
+  const care  = CARE_ICON[plant.care?.level] || CARE_ICON.easy;
   const flowering = plant.flowering ? FLOWERING_ICON.flowering : FLOWERING_ICON.foliage;
 
   return (
@@ -75,7 +77,7 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       <Link href={`/plant/${plant.id}`} className="block">
         <div className="relative aspect-[5/6] overflow-hidden bg-surface-container-low">
           <Image
-           src={`/images/${plant.image}.webp`}
+          src={plant.imageUrl || (plant.image ? `/images/${plant.image}.webp` : "/images/placeholder.webp")}
             alt={plant.name}
             fill
             sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
@@ -114,22 +116,22 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       <div className="grid grid-cols-2 gap-1.5">
         <MetaPill
           label={t("origin")}
-          value={t(`origins.${plant.origin}`)}
+          value={plant.origin ? t(`origins.${plant.origin}`) : "—"}
           iconEl={<MapPin size={11} className="text-primary/40 shrink-0" />}
         />
         <MetaPill
           label={t("light")}
-          value={t(`lightValue.${plant.light.labelKey}`)}
+          value={plant.light?.labelKey ? t(`lightValue.${plant.light.labelKey}`) : "—"}
           iconEl={<light.icon size={11} className={`${light.className} shrink-0`} />}
         />
         <MetaPill
           label={t("watering")}
-          value={t(`wateringValue.${plant.watering.labelKey}`)}
+          value={plant.watering?.labelKey ? t(`wateringValue.${plant.watering.labelKey}`) : "—"}
           iconEl={<water.icon size={11} className={`${water.className} shrink-0`} />}
         />
         <MetaPill
           label={t("care")}
-          value={tFilter(`level.${plant.care.level}`)}
+          value={plant.care?.level ? tFilter(`level.${plant.care.level}`) : "—"}
           iconEl={<care.icon size={11} className={`${care.className} shrink-0`} />}
         />
       </div>

@@ -54,6 +54,8 @@
 },
   "Navbar": {
     "home": "Home",
+    "marketplace": "Nurseries", 
+    "assistant": "Assistant",
     "collection": "Collection",
     "rareSpecies": "Rare species",
     "care": "Care",
@@ -1166,6 +1168,153 @@
     "ctaTitle": "Ready to grow your collection?",
     "ctaDescription": "Discover our carefully selected plants, each with its own care guidance.",
     "ctaButton": "View the collection"
+  },
+  
+  "Governorates": {
+    "tunis": "Tunis",
+    "ariana": "Ariana",
+    "ben-arous": "Ben Arous",
+    "manouba": "Manouba",
+    "nabeul": "Nabeul",
+    "zaghouan": "Zaghouan",
+    "bizerte": "Bizerte",
+    "beja": "Béja",
+    "jendouba": "Jendouba",
+    "kef": "Kef",
+    "siliana": "Siliana",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "kairouan": "Kairouan",
+    "kasserine": "Kasserine",
+    "sidi-bouzid": "Sidi Bouzid",
+    "gabes": "Gabès",
+    "medenine": "Medenine",
+    "tataouine": "Tataouine",
+    "gafsa": "Gafsa",
+    "tozeur": "Tozeur",
+    "kebili": "Kebili"
+  },
+
+  "Marketplace": {
+    "eyebrow": "Nurseries of Tunisia",
+    "title": "Find your plants close to home",
+    "description": "A marketplace bringing together Tunisian nurseries. Browse by governorate, discover their plants, and contact them directly.",
+    "allGovernorates": "All of Tunisia",
+    "noNurseries": "No nurseries in this region yet.",
+    "delivers": "Delivery",
+    "pickupOnly": "Pickup only",
+    "inStockCount": "{count} plants in stock",
+    "backToList": "All nurseries",
+    "notFound": "Nursery not found.",
+    "availablePlants": "{count} plants available",
+    "inStock": "In stock",
+    "outOfStock": "Sold out",
+    "currency": "TND",
+    "contactWhatsApp": "Contact on WhatsApp",
+    "callNursery": "Call"
+  },
+
+  "Diagnose": {
+    "eyebrow": "Plant assistant",
+    "title": "Does your plant need help?",
+    "subtitle": "Answer a few questions. We'll help you understand what's going on, or pick the right plant for you.",
+
+    "modeProblemTitle": "My plant has an issue",
+    "modeProblemDesc": "Yellow leaves, dry tips, a fading plant… let's find the cause together.",
+    "modeRecommendTitle": "Which plant should I get?",
+    "modeRecommendDesc": "Tell us your light and habits, and we'll suggest plants that suit you.",
+
+    "start": "Start",
+    "restart": "Start over",
+    "problemStep": "Diagnosis",
+    "recommendStep": "Recommendation",
+    "findNursery": "Find a nursery",
+
+    "q": {
+      "symptom": "What's the main symptom you're seeing?",
+      "watering-habit": "How often do you water this plant?",
+      "light-habit": "Where is your plant placed?",
+      "light": "How much light does the room get?",
+      "watering": "How often do you like to water?",
+      "care": "What level of care are you after?"
+    },
+
+    "a": {
+      "symptom": {
+        "yellow-leaves": "Leaves turning yellow",
+        "dry-brown-tips": "Tips drying out and browning",
+        "drooping": "Plant drooping and soft",
+        "no-growth": "It's not growing anymore",
+        "pests": "I see insects or spots"
+      },
+      "watering-habit": {
+        "very-often": "Very often (several times a week)",
+        "rarely": "Rarely (when I remember)",
+        "not-sure": "Not sure"
+      },
+      "light-habit": {
+        "direct-sun": "In direct sun, behind glass",
+        "dark-corner": "In a dark corner",
+        "bright-indirect": "Near a window, no direct sun"
+      },
+      "light": {
+        "low": "Rather dark",
+        "bright-indirect": "Bright, no direct sun",
+        "full-sun": "Full sun"
+      },
+      "watering": {
+        "rarely": "Rarely",
+        "weekly": "Once a week",
+        "often": "Often"
+      },
+      "care": {
+        "easy": "Easy, I'm a beginner",
+        "moderate": "Moderate is fine",
+        "any": "Doesn't matter"
+      }
+    },
+
+    "resultProblemLabel": "Likely cause",
+    "causeLabel": "What's happening",
+    "fixLabel": "What to do",
+
+    "issue": {
+      "overwatering": {
+        "title": "Overwatering",
+        "cause": "Too much water is the most common cause of yellow, soft leaves. Roots sit in water, lack air, and start to rot.",
+        "fix": "Let the soil dry out 2-3 cm before watering again. Make sure the pot has a drainage hole and empty the saucer. Water less often, especially in winter."
+      },
+      "underwatering": {
+        "title": "Underwatering",
+        "cause": "The plant is thirsty: the soil is dry deep down, leaves lose firmness, and tips may brown.",
+        "fix": "Water thoroughly until it drains from the bottom, then let the surface dry before next time. Set a regular rhythm suited to the plant."
+      },
+      "too-much-sun": {
+        "title": "Too much direct sun",
+        "cause": "Direct sun behind glass scorches leaves: dry patches, brown tips, fading on the exposed side.",
+        "fix": "Move the plant away from the glass or filter the light with a sheer curtain. Most houseplants prefer bright but indirect light."
+      },
+      "too-little-light": {
+        "title": "Not enough light",
+        "cause": "In a dark corner the plant doesn't get enough energy: growth stalls, stems stretch toward the light, leaves turn pale.",
+        "fix": "Move it closer to a bright window, without direct sun. Turn the pot a quarter turn each week for balanced growth."
+      },
+      "pests": {
+        "title": "Pests present",
+        "cause": "Small insects, fine webs, sticky spots or white dots: your plant likely hosts pests (spider mites, scale, aphids).",
+        "fix": "Isolate the plant from the others. Clean the leaves with soapy water, then treat with black soap or neem oil. Repeat weekly until they're gone."
+      }
+    },
+
+    "resultRecoLabel": "Our recommendation",
+    "resultRecoTitle": "{count} plants for you",
+    "resultRecoText": "These plants match your light and watering habits.",
+    "resultEmpty": "No exact match",
+    "resultEmptyText": "Try loosening your criteria, or browse the marketplace to see what the nurseries offer."
   }
+
+
 
 }

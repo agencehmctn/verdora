@@ -1,0 +1,38 @@
+// src/app/[locale]/marketplace/[id]/page.jsx
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import NurseryDetail from "@/components/NurseryDetail";
+import { getNurseryById } from "@/lib/nurseries-data";
+import { getTranslations } from "next-intl/server";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }) {
+  const { locale, id } = await params;
+  const nursery = await getNurseryById(id);
+
+  if (!nursery) {
+    const t = await getTranslations({ locale, namespace: "Metadata" });
+    return { title: t("marketplace") }; // fallback → "Marché — Verdora"
+  }
+
+  return {
+    title: nursery.name, // onglet → "Nom de la pépinière — Verdora"
+    description: nursery.description || undefined,
+  };
+}
+
+export default async function NurseryPage({ params }) {
+  const { id } = await params;
+  const nursery = await getNurseryById(id);
+
+  return (
+    <>
+      <Navbar />
+      <main>
+        <NurseryDetail nursery={nursery} />
+      </main>
+      <Footer />
+    </>
+  );
+}

@@ -2,14 +2,21 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+
 export default function ProductCard({ product, isFavorite, onToggleFavorite, FavoriteButton }) {
   const t = useTranslations("Card");
- 
+
+  // Image : URL Sanity (plantes uploadées par pépinière) sinon fichier
+  // local (62 plantes migrées), sinon placeholder.
+  const imgSrc =
+    product.imageUrl ||
+    (product.image ? `/images/${product.image}.webp` : "/images/placeholder.webp");
+
   return (
     <div className="group">
       <div className="relative aspect-[3/4] overflow-hidden mb-6 bg-surface-container-low">
         <Image
-          src={`/images/${product.image}.webp`}
+          src={imgSrc}
           alt={t("imageAlt", { name: product.name })}
           fill
           sizes="(min-width: 1024px) 25vw, 50vw"

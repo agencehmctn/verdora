@@ -54,6 +54,8 @@
 },
   "Navbar": {
     "home": "Accueil",
+    "marketplace": "Pépinières",
+     "assistant": "Assistant",
     "collection": "Collection",
     "rareSpecies": "Espèces rares",
     "care": "Entretien",
@@ -1112,7 +1114,12 @@
   "home": "Accueil",
   "collection": "Notre Collection",
   "rare": "Espèces rares",
-  "description": "Nous cultivons la verdure pour le sanctuaire moderne"
+     "description": "Marketplace de plantes en Tunisie",
+    "marketplace": "Marché",
+    "assistant": "Assistant",
+    "care": "Entretien",
+    "favorites": "Favoris",
+    "cart": "Panier"
 },
 
 
@@ -1192,7 +1199,183 @@
     "ctaTitle": "Prêt à agrandir votre collection ?",
     "ctaDescription": "Découvrez nos plantes sélectionnées avec soin, chacune accompagnée de ses conseils d'entretien.",
     "ctaButton": "Voir la collection"
+  },
+
+  "Governorates": {
+    "tunis": "Tunis",
+    "ariana": "Ariana",
+    "ben-arous": "Ben Arous",
+    "manouba": "Manouba",
+    "nabeul": "Nabeul",
+    "zaghouan": "Zaghouan",
+    "bizerte": "Bizerte",
+    "beja": "Béja",
+    "jendouba": "Jendouba",
+    "kef": "Le Kef",
+    "siliana": "Siliana",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "kairouan": "Kairouan",
+    "kasserine": "Kasserine",
+    "sidi-bouzid": "Sidi Bouzid",
+    "gabes": "Gabès",
+    "medenine": "Médenine",
+    "tataouine": "Tataouine",
+    "gafsa": "Gafsa",
+    "tozeur": "Tozeur",
+    "kebili": "Kébili"
+  },
+
+  "Marketplace": {
+    "eyebrow": "Pépinières de Tunisie",
+    "title": "Trouvez vos plantes près de chez vous",
+    "description": "Un marché qui réunit les pépiniéristes tunisiens. Parcourez par gouvernorat, découvrez leurs plantes, et contactez-les directement.",
+    "allGovernorates": "Toute la Tunisie",
+    "noNurseries": "Aucune pépinière dans cette région pour le moment.",
+    "delivers": "Livraison",
+    "pickupOnly": "Retrait sur place",
+    "inStockCount": "{count} plantes en stock",
+    "backToList": "Toutes les pépinières",
+    "notFound": "Pépinière introuvable.",
+    "availablePlants": "{count} plantes disponibles",
+    "inStock": "En stock",
+    "outOfStock": "Épuisé",
+    "currency": "DT",
+    "contactWhatsApp": "Contacter sur WhatsApp",
+    "callNursery": "Appeler"
+  },
+
+  "Diagnose": {
+    "eyebrow": "Assistant plantes",
+    "title": "Votre plante a besoin d'aide ?",
+    "subtitle": "Répondez à quelques questions. On vous aide à comprendre ce qui se passe, ou à choisir la plante qui vous convient.",
+
+    "modeProblemTitle": "Ma plante a un souci",
+    "modeProblemDesc": "Feuilles jaunes, pointes sèches, plante qui faiblit… On cherche la cause ensemble.",
+    "modeRecommendTitle": "Quelle plante choisir ?",
+    "modeRecommendDesc": "Dites-nous votre lumière et vos habitudes, on vous propose des plantes adaptées.",
+
+    "start": "Commencer",
+    "restart": "Recommencer",
+    "problemStep": "Diagnostic",
+    "recommendStep": "Recommandation",
+    "findNursery": "Trouver une pépinière",
+
+    "q": {
+      "symptom": "Quel est le principal symptôme que vous observez ?",
+      "watering-habit": "À quelle fréquence arrosez-vous cette plante ?",
+      "light-habit": "Où est placée votre plante ?",
+      "light": "Quelle luminosité offre la pièce ?",
+      "watering": "À quelle fréquence aimez-vous arroser ?",
+      "care": "Quel niveau d'entretien recherchez-vous ?"
+    },
+
+    "a": {
+      "symptom": {
+        "yellow-leaves": "Les feuilles jaunissent",
+        "dry-brown-tips": "Les pointes sèchent et brunissent",
+        "drooping": "La plante s'affaisse, molle",
+        "no-growth": "Elle ne pousse plus",
+        "pests": "Je vois des insectes ou des taches"
+      },
+      "watering-habit": {
+        "very-often": "Très souvent (plusieurs fois par semaine)",
+        "rarely": "Rarement (quand j'y pense)",
+        "not-sure": "Je ne sais pas trop"
+      },
+      "light-habit": {
+        "direct-sun": "En plein soleil, derrière une vitre",
+        "dark-corner": "Dans un coin sombre",
+        "bright-indirect": "Près d'une fenêtre, sans soleil direct"
+      },
+      "light": {
+        "low": "Plutôt sombre",
+        "bright-indirect": "Lumineuse, sans soleil direct",
+        "full-sun": "Plein soleil"
+      },
+      "watering": {
+        "rarely": "Rarement",
+        "weekly": "Une fois par semaine",
+        "often": "Souvent"
+      },
+      "care": {
+        "easy": "Facile, je débute",
+        "moderate": "Modéré, ça me va",
+        "any": "Peu importe"
+      }
+    },
+
+    "resultProblemLabel": "Cause probable",
+    "causeLabel": "Ce qui se passe",
+    "fixLabel": "Quoi faire",
+
+    "issue": {
+      "overwatering": {
+        "title": "Trop d'arrosage",
+        "cause": "Un excès d'eau est la cause la plus fréquente de feuilles jaunes et molles. Les racines restent dans l'eau, manquent d'air et commencent à pourrir.",
+        "fix": "Laissez la terre sécher sur 2-3 cm avant d'arroser à nouveau. Vérifiez que le pot a un trou de drainage et videz la soucoupe. Réduisez la fréquence, surtout en hiver."
+      },
+      "underwatering": {
+        "title": "Manque d'eau",
+        "cause": "La plante a soif : la terre est sèche en profondeur, les feuilles perdent leur fermeté et les pointes peuvent brunir.",
+        "fix": "Arrosez abondamment jusqu'à ce que l'eau s'écoule par le fond, puis laissez sécher la surface avant la prochaine fois. Installez un rythme régulier adapté à la plante."
+      },
+      "too-much-sun": {
+        "title": "Trop de soleil direct",
+        "cause": "Le soleil direct derrière une vitre brûle les feuilles : taches sèches, pointes brunes, décoloration sur la face exposée.",
+        "fix": "Éloignez la plante de la vitre ou filtrez la lumière avec un voilage. La plupart des plantes d'intérieur préfèrent une lumière vive mais indirecte."
+      },
+      "too-little-light": {
+        "title": "Pas assez de lumière",
+        "cause": "Dans un coin sombre, la plante ne reçoit pas assez d'énergie : croissance qui s'arrête, tiges qui s'étirent vers la lumière, feuilles pâles.",
+        "fix": "Rapprochez-la d'une fenêtre lumineuse, sans soleil direct. Tournez le pot d'un quart de tour chaque semaine pour une croissance équilibrée."
+      },
+      "pests": {
+        "title": "Présence de nuisibles",
+        "cause": "Petits insectes, toiles fines, taches collantes ou points blancs : votre plante héberge probablement des parasites (araignées rouges, cochenilles, pucerons).",
+        "fix": "Isolez la plante des autres. Nettoyez les feuilles à l'eau savonneuse, puis traitez au savon noir ou à l'huile de neem. Répétez chaque semaine jusqu'à disparition."
+      }
+    },
+
+    "resultRecoLabel": "Notre recommandation",
+    "resultRecoTitle": "{count} plantes pour vous",
+    "resultRecoText": "Ces plantes correspondent à votre lumière et à vos habitudes d'arrosage.",
+    "resultEmpty": "Aucune correspondance exacte",
+    "resultEmptyText": "Essayez d'assouplir vos critères, ou parcourez le marketplace pour découvrir ce que proposent les pépinières."
+  },
+    "Cart": {
+    "add": "Ajouter au panier",
+    "addAnother": "Ajouter encore",
+    "added": "Ajouté",
+    "outOfStock": "Épuisé",
+    "conflictTitle": "Vider le panier ?",
+    "conflictText": "Votre panier contient des plantes d'une autre pépinière. Une commande ne peut concerner qu'une seule pépinière à la fois.",
+    "conflictKeep": "Garder",
+    "conflictReplace": "Remplacer",
+    "title": "Votre panier",
+    "from": "Pépinière :",
+    "emptyTitle": "Votre panier est vide",
+    "emptyText": "Parcourez les pépinières et ajoutez les plantes qui vous plaisent.",
+    "browseNurseries": "Voir les pépinières",
+    "backToNursery": "Retour à la pépinière",
+    "decrease": "Diminuer",
+    "increase": "Augmenter",
+    "remove": "Retirer",
+    "currency": "DT",
+    "orderTitle": "Finaliser la commande",
+    "totalLabel": "Total ({count} articles)",
+    "name": "Nom complet",
+    "phone": "Téléphone",
+    "address": "Adresse de livraison",
+    "note": "Note pour la pépinière",
+    "optional": "facultatif",
+    "required": "Champ requis",
+    "sendOrder": "Envoyer la commande sur WhatsApp",
+    "orderHint": "Votre commande sera envoyée à la pépinière sur WhatsApp. Vous conviendrez du paiement et de la livraison directement avec elle."
   }
+
 
 
 

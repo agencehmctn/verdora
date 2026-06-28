@@ -7,6 +7,8 @@ import { Search, Heart, Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { plants } from "@/lib/collection";
+import CartIndicator from "@/components/CartIndicator";
+
 
 function VerdoraIcon({ className = "" }) {
   return (
@@ -157,13 +159,13 @@ export default function Navbar({ favoriteCount = 0 }) {
       if (target) goToPlant(target.id);
     }
   };
-
-  const links = [
-    { href: "/", label: t("home") },
-    { href: "/collection", label: t("collection") },
-    { href: "/collection/rare", label: t("rareSpecies") },
-    { href: "/care", label: t("care") },
-  ];
+const links = [
+  { href: "/", label: t("home") },
+  { href: "/marketplace", label: t("marketplace") }, // ← nouveau
+  { href: "/assistant", label: t("assistant") },     // ← nouveau
+  { href: "/collection", label: t("collection") },
+  { href: "/care", label: t("care") },
+];
 
   // Vignette de résultat réutilisable (desktop + mobile)
   const ResultItem = ({ plant, index }) => (
@@ -339,6 +341,8 @@ export default function Navbar({ favoriteCount = 0 }) {
           </Link>
 
           <span className="w-px h-5 bg-outline-variant/40" />
+<CartIndicator variant={scrolled ? "dark" : "light"} />
+
 
           <LanguageSwitcher />
         </div>
@@ -441,6 +445,7 @@ export default function Navbar({ favoriteCount = 0 }) {
           })}
 
           <div className="pt-2 border-t border-outline-variant/20">
+<CartIndicator variant="dark" />
             <LanguageSwitcher />
           </div>
         </div>

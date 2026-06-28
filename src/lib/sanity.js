@@ -1,0 +1,40 @@
+// src/lib/sanity.js
+// TROIS clients Sanity. Tous portent le token car ton dataset exige
+// l'authentification en lecture. Ces clients tournent UNIQUEMENT côté
+// serveur (Server Components, routes API) — le token n'est jamais
+// envoyé au navigateur.
+//
+//  • sanityRead       : lecture via CDN (rapide) — pages publiques.
+//  • sanityReadFresh  : lecture sans CDN (temps réel) — dashboard.
+//  • sanityWrite      : écriture — routes API protégées.
+
+import { createClient } from "@sanity/client";
+
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+const apiVersion = "2024-01-01";
+const token = process.env.SANITY_WRITE_TOKEN;
+
+export const sanityRead = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false, // CDN + token ne font pas bon ménage ; on désactive le CDN
+  token,
+});
+
+export const sanityReadFresh = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false,
+  token,
+});
+
+export const sanityWrite = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: false,
+  token,
+});

@@ -10,7 +10,9 @@ import Reveal from "@/components/Reveal";
 import CollectionCard from "@/components/CollectionCard";
 import { useFavorites } from "@/context/FavoritesContext";
 import { plants } from "@/lib/collection";
-
+export const metadata = {
+  title: "Favoris",
+};
 export default function FavoritesPage() {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const gridRef = useRef(null);
@@ -83,7 +85,7 @@ export default function FavoritesPage() {
               <div className="bg-surface-container-low p-12 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8">
                 <div>
                   <h2 className="font-headline-lg text-headline-lg text-primary mb-3">
-                    Découvrir plus d'espèces
+                    Découvrir plus d&apos;espèces
                   </h2>
                   <p className="font-body-lg text-on-surface-variant">
                     Explorez notre collection complète de plantes rares et exotiques.
@@ -119,7 +121,7 @@ function EmptyState() {
       </div>
       <div>
         <h2 className="font-headline-lg text-headline-lg text-primary mb-4">
-          Aucun favori pour l'instant
+          Aucun favori pour l&apos;instant
         </h2>
         <p className="font-body-lg text-on-surface-variant max-w-sm mx-auto">
           Explorez notre collection et ajoutez les plantes qui vous inspirent en cliquant sur ♥.

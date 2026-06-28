@@ -3,9 +3,13 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { FavoritesProvider } from "@/context/FavoritesContext";
+import { CartProvider } from "@/context/CartContext";
+import AuthProvider from "@/app/providers";
 import "../globals.css";
 import { Fraunces, Inter, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
+
+
 const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -46,6 +50,7 @@ export async function generateMetadata({ params }) {
     description: t("description"),
   };
 }
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -61,16 +66,21 @@ export default async function RootLayout({ children, params }) {
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <html lang={locale} dir={dir} className={`scroll-smooth ${fraunces.variable} ${inter.variable} ${amiri.variable} ${plexArabic.variable}`}>
+    <html
+      lang={locale}
+      dir={dir}
+      className={`scroll-smooth ${fraunces.variable} ${inter.variable} ${amiri.variable} ${plexArabic.variable}`}
+    >
       <body className="bg-background text-on-surface font-body-md selection:bg-on-tertiary-container selection:text-white">
         <NextIntlClientProvider messages={messages}>
-          <FavoritesProvider>
-            {children}
-          </FavoritesProvider>
+          <AuthProvider>
+            <FavoritesProvider>
+              <CartProvider>{children}</CartProvider>
+            </FavoritesProvider>
+          </AuthProvider>
         </NextIntlClientProvider>
-          <GoogleAnalytics gaId="G-DKEJT4E310" />
+        <GoogleAnalytics gaId="G-DKEJT4E310" />
       </body>
-     
     </html>
   );
 }
