@@ -17,7 +17,6 @@ import { buildWhatsAppLink } from "@/lib/nurseries";
 import AddToCartButton from "@/components/AddToCartButton";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
 
-
 function WhatsAppIcon({ size = 18 }) {
   return (
     <svg
@@ -55,21 +54,35 @@ export default function NurseryDetail({ nursery }) {
   const name = isAr ? nursery.nameAr : nursery.name;
   const city = isAr ? nursery.cityAr : nursery.city;
 
-  // Joint chaque offre du stock à la fiche plante de la collection.
- const offers = nursery.stock.map((s) => {
-  // On cherche la plante dans le catalogue local (pour ses infos
-  // riches : image, lien fiche). Si absente (plante créée par une
-  // pépinière), on construit un objet plant minimal depuis Sanity.
-  const local = products.find((p) => p.id === s.plantId);
-  const plant = local || {
-    id: s.plantId,
-    name: s.plantName,
-    image: s.plantImage,        // nom de fichier éventuel
-    imageUrl: s.plantImageUrl,  // URL Sanity éventuelle
+  // Infos minimales de la pépinière à mémoriser dans le panier (autonome).
+  const nurseryMini = {
+    id: nursery.id,
+    name: nursery.name,
+    nameAr: nursery.nameAr,
+    whatsapp: nursery.whatsapp,
   };
-  return { ...s, plant };
-});
-// plus de .filter(Boolean) : on garde TOUTES les offres.
+
+  // Joint chaque offre du stock à la fiche plante de la collection.
+  const offers = nursery.stock.map((s) => {
+    // On cherche la plante dans le catalogue local (pour ses infos
+    // riches : image, lien fiche). Si absente (plante créée par une
+    // pépinière), on construit un objet plant minimal depuis Sanity.
+    const local = products.find((p) => p.id === s.plantId);
+    const plant = local || {
+      id: s.plantId,
+      name: s.plantName,
+      image: s.plantImage, // nom de fichier éventuel
+      imageUrl: s.plantImageUrl, // URL Sanity éventuelle
+    };
+    return {
+      ...s,
+      // En stock par défaut si le champ est absent (offres Sanity)
+      inStock: s.inStock ?? true,
+      plant,
+    };
+  });
+  // plus de .filter(Boolean) : on garde TOUTES les offres.
+
   return (
     <section className="pt-28 pb-24 md:pt-32 md:pb-32">
       <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
@@ -88,7 +101,7 @@ export default function NurseryDetail({ nursery }) {
             <div className="relative h-56 rounded-2xl overflow-hidden bg-surface-container-low mb-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                 src={nursery.imageUrl || `/images/${nursery.image}.webp`}
+                src={nursery.imageUrl || `/images/${nursery.image}.webp`}
                 alt={name}
                 className="w-full h-full object-cover"
               />
@@ -99,7 +112,6 @@ export default function NurseryDetail({ nursery }) {
             </h1>
 
             <div className="flex items-center gap-3 mb-5 text-sm text-on-surface-variant">
-             
               <span className="inline-flex items-center gap-1">
                 <MapPin size={14} />
                 {city} · {tGov(nursery.governorate)}
@@ -141,31 +153,31 @@ export default function NurseryDetail({ nursery }) {
                 {nursery.phone}
               </a>
               {(nursery.instagram || nursery.facebook) && (
-  <div className="flex items-center gap-3 pt-1">
-    {nursery.instagram && (
-      <a
-        href={nursery.instagram}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Instagram"
-        className="w-11 h-11 flex items-center justify-center border border-outline-variant rounded-full text-primary hover:bg-primary hover:text-white transition-all"
-      >
-        <FaInstagram size={18} />
-      </a>
-    )}
-    {nursery.facebook && (
-      <a
-        href={nursery.facebook}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Facebook"
-        className="w-11 h-11 flex items-center justify-center border border-outline-variant rounded-full text-primary hover:bg-primary hover:text-white transition-all"
-      >
-        <FaFacebook size={18} />
-      </a>
-    )}
-  </div>
-)}
+                <div className="flex items-center gap-3 pt-1">
+                  {nursery.instagram && (
+                    <a
+                      href={nursery.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                      className="w-11 h-11 flex items-center justify-center border border-outline-variant rounded-full text-primary hover:bg-primary hover:text-white transition-all"
+                    >
+                      <FaInstagram size={18} />
+                    </a>
+                  )}
+                  {nursery.facebook && (
+                    <a
+                      href={nursery.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Facebook"
+                      className="w-11 h-11 flex items-center justify-center border border-outline-variant rounded-full text-primary hover:bg-primary hover:text-white transition-all"
+                    >
+                      <FaFacebook size={18} />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -188,12 +200,14 @@ export default function NurseryDetail({ nursery }) {
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                 src={
-  offer.offerImageUrl ||
-  offer.plant.imageUrl ||
-  (offer.plant.image ? `/images/${offer.plant.image}.webp` : "/images/lavender.webp")
-}
-  alt={offer.plant.name}
+                        src={
+                          offer.offerImageUrl ||
+                          offer.plant.imageUrl ||
+                          (offer.plant.image
+                            ? `/images/${offer.plant.image}.webp`
+                            : "/images/lavender.webp")
+                        }
+                        alt={offer.plant.name}
                         className="w-full h-full object-cover hover:scale-105 transition-transform"
                       />
                     </Link>
@@ -232,6 +246,7 @@ export default function NurseryDetail({ nursery }) {
                   <div className="mt-4">
                     <AddToCartButton
                       nurseryId={nursery.id}
+                      nursery={nurseryMini}
                       offer={offer}
                       plant={offer.plant}
                     />

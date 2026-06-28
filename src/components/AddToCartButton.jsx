@@ -8,20 +8,30 @@ import { useCart } from "@/context/CartContext";
 // Bouton « Ajouter au panier » pour une offre (plante + prix d'une pépinière).
 // Gère le cas mono-pépinière : si le panier appartient à une autre pépinière,
 // on demande confirmation avant de le remplacer.
-export default function AddToCartButton({ nurseryId, offer, plant }) {
+//
+// Props :
+//   nurseryId : id de la pépinière (local ou Sanity)
+//   nursery   : infos minimales { id, name, nameAr, whatsapp } à mémoriser
+//   offer     : { price, size, inStock, offerImageUrl, ... }
+//   plant     : { id, name, image, imageUrl }
+export default function AddToCartButton({ nurseryId, nursery, offer, plant }) {
   const t = useTranslations("Cart");
   const { cart, addItem, isInCart } = useCart();
   const [showConflict, setShowConflict] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
   const inCart = isInCart(plant.id);
-  const disabled = !offer.inStock;
+  // En stock par défaut si le champ est absent (offres Sanity sans inStock)
+  const available = offer.inStock ?? true;
+  const disabled = !available;
 
   const item = {
     plantId: plant.id,
     name: plant.name,
     price: offer.price,
-    image: plant.image,
+    image: plant.image, // nom de fichier local éventuel
+    // URL absolue (Sanity) prioritaire si présente, sinon image plante
+    imageUrl: offer.offerImageUrl || plant.imageUrl || null,
     size: offer.size,
   };
 
@@ -32,12 +42,12 @@ export default function AddToCartButton({ nurseryId, offer, plant }) {
       setShowConflict(true);
       return;
     }
-    addItem(nurseryId, item);
+    addItem(nurseryId, item, { nursery });
     flashAdded();
   };
 
   const handleForce = () => {
-    addItem(nurseryId, item, { force: true });
+    addItem(nurseryId, item, { force: true, nursery });
     setShowConflict(false);
     flashAdded();
   };

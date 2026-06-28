@@ -31,7 +31,11 @@ export default function CartView() {
   const [form, setForm] = useState({ name: "", phone: "", address: "", note: "" });
   const [errors, setErrors] = useState({});
 
-  const nursery = cart.nurseryId ? getNurseryById(cart.nurseryId) : null;
+  // La pépinière vient AVANT TOUT du panier (autonome, supporte Sanity).
+  // Fallback sur le tableau local pour les anciens paniers locaux.
+  const nursery =
+    cart.nursery ||
+    (cart.nurseryId ? getNurseryById(cart.nurseryId) : null);
 
   // Évite le flash "panier vide" pendant l'hydratation localStorage
   if (!hydrated) {
@@ -111,7 +115,12 @@ export default function CartView() {
                 <div className="w-20 h-20 rounded-xl overflow-hidden bg-surface-container-low shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/images/${item.image}.webp`}
+                    src={
+                      item.imageUrl ||
+                      (item.image
+                        ? `/images/${item.image}.webp`
+                        : "/images/lavender.webp")
+                    }
                     alt={item.name}
                     className="w-full h-full object-cover"
                   />

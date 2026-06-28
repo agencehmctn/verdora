@@ -5,10 +5,18 @@
 //
 // Règle clé : le panier ne contient des plantes que d'UNE SEULE
 // pépinière. Ajouter une plante d'une autre pépinière demande
-// d'abord à vider le panier (géré dans le composant ProductCard).
+// d'abord à vider le panier (géré dans AddToCartButton).
 //
 // Forme du state :
-//   { nurseryId: string|null, items: [{ plantId, name, price, image, size, qty }] }
+//   {
+//     nurseryId: string|null,
+//     nursery:   { id, name, nameAr, whatsapp } | null,  // infos minimales
+//     items: [{ plantId, name, price, image, imageUrl, size, qty }]
+//   }
+//
+// On stocke `nursery` directement dans le panier pour ne PAS dépendre
+// d'une résolution locale (getNurseryById) : les pépinières peuvent
+// venir de Sanity et avoir un id absent du tableau local.
 // ─────────────────────────────────────────────────────────────
 
 import {
@@ -22,7 +30,7 @@ import {
 const CartContext = createContext(null);
 const STORAGE_KEY = "tn-plant-cart";
 
-const emptyCart = { nurseryId: null, items: [] };
+const emptyCart = { nurseryId: null, nursery: null, items: [] };
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState(emptyCart);
@@ -34,7 +42,14 @@ export function CartProvider({ children }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.items)) setCart(parsed);
+        if (parsed && Array.isArray(parsed.items)) {
+          // Normalise les anciens paniers qui n'avaient pas `nursery`
+          setCart({
+            nurseryId: parsed.nurseryId ?? null,
+            nursery: parsed.nursery ?? null,
+            items: parsed.items,
+          });
+        }
       }
     } catch (e) {
       // localStorage indisponible ou JSON corrompu : on repart vide
@@ -54,33 +69,48 @@ export function CartProvider({ children }) {
   }, [cart, hydrated]);
 
   // Ajoute un article. `force` vide d'abord si autre pépinière.
-  const addItem = useCallback((nurseryId, item, { force = false } = {}) => {
-    setCart((prev) => {
-      const differentNursery =
-        prev.nurseryId && prev.nurseryId !== nurseryId && prev.items.length > 0;
+  // `nursery` = infos minimales de la pépinière à mémoriser dans le panier.
+  const addItem = useCallback(
+    (nurseryId, item, { force = false, nursery = null } = {}) => {
+      setCart((prev) => {
+        const differentNursery =
+          prev.nurseryId &&
+          prev.nurseryId !== nurseryId &&
+          prev.items.length > 0;
 
-      // Conflit non résolu : on ne touche à rien, le composant gère le prompt
-      if (differentNursery && !force) return prev;
+        // Conflit non résolu : on ne touche à rien, le composant gère le prompt
+        if (differentNursery && !force) return prev;
 
-      // Démarre un nouveau panier si forcé ou vide
-      const base =
-        differentNursery && force ? { nurseryId, items: [] } : prev;
+        // Démarre un nouveau panier si forcé ou vide
+        const base =
+          differentNursery && force
+            ? { nurseryId, nursery, items: [] }
+            : prev;
 
-      const existing = base.items.find((i) => i.plantId === item.plantId);
-      const items = existing
-        ? base.items.map((i) =>
-            i.plantId === item.plantId ? { ...i, qty: i.qty + 1 } : i
-          )
-        : [...base.items, { ...item, qty: 1 }];
+        const existing = base.items.find((i) => i.plantId === item.plantId);
+        const items = existing
+          ? base.items.map((i) =>
+              i.plantId === item.plantId ? { ...i, qty: i.qty + 1 } : i
+            )
+          : [...base.items, { ...item, qty: 1 }];
 
-      return { nurseryId, items };
-    });
-  }, []);
+        return {
+          nurseryId,
+          // garde la nouvelle info pépinière, ou conserve l'existante
+          nursery: nursery || prev.nursery,
+          items,
+        };
+      });
+    },
+    []
+  );
 
   const removeItem = useCallback((plantId) => {
     setCart((prev) => {
       const items = prev.items.filter((i) => i.plantId !== plantId);
-      return items.length ? { ...prev, items } : emptyCart;
+      return items.length
+        ? { ...prev, items }
+        : emptyCart;
     });
   }, []);
 
