@@ -10,9 +10,7 @@ import Reveal from "@/components/Reveal";
 import CollectionCard from "@/components/CollectionCard";
 import { useFavorites } from "@/context/FavoritesContext";
 import { plants } from "@/lib/collection";
-export const metadata = {
-  title: "Favoris",
-};
+
 export default function FavoritesPage() {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const gridRef = useRef(null);
