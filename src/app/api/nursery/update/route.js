@@ -19,6 +19,7 @@ const ALLOWED = [
   "whatsapp",
   "phone",
   "delivery",
+  "deliveryPrice",
   "deliveryNote",
   "deliveryNoteAr",
   "instagram",
@@ -49,18 +50,22 @@ export async function POST(req) {
   }
 
   // On ne garde que les champs autorisés.
-  const patch = {};
-  for (const key of ALLOWED) {
-    if (key in fields) {
-      let v = fields[key];
-      if (key === "delivery") {
-        v = !!v; // booléen
-      } else if (typeof v === "string") {
-        v = v.trim();
-      }
-      patch[key] = v;
+const patch = {};
+for (const key of ALLOWED) {
+  if (key in fields) {
+    let v = fields[key];
+    if (key === "delivery") {
+      v = !!v; // booléen
+    } else if (key === "deliveryPrice") {
+      // null (vide) ou nombre ≥ 0
+      v = v === null || v === "" ? null : Number(v);
+      if (Number.isNaN(v)) v = null;
+    } else if (typeof v === "string") {
+      v = v.trim();
     }
+    patch[key] = v;
   }
+}
 
   if (Object.keys(patch).length === 0) {
     return NextResponse.json({ error: "Aucun champ à mettre à jour." }, { status: 400 });

@@ -1,16 +1,11 @@
 "use client";
 
 // src/app/[locale]/dashboard/DashboardClient.jsx
-// La partie visuelle du dashboard (client). Reçoit les infos de session
-// déjà vérifiées par la page serveur. Affiche un accueil + le rôle, et
-// prépare les emplacements des futurs blocs (pépinière / admin).
 
 import { signOut } from "next-auth/react";
 import { LogOut, ShieldCheck, Store, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-export const metadata = {
-  title: "Dashboard",
-};
+
 export default function DashboardClient({ name, email, role }) {
   const isAdmin = role === "admin";
 
@@ -36,9 +31,7 @@ export default function DashboardClient({ name, email, role }) {
             <h1 className="font-display-lg text-[1.8rem] md:text-[2.4rem] font-light text-primary leading-tight">
               Bonjour {name}
             </h1>
-            <p className="text-on-surface-variant text-body-md mt-2">
-              {email}
-            </p>
+            <p className="text-on-surface-variant text-body-md mt-2">{email}</p>
           </div>
 
           <button
@@ -51,7 +44,7 @@ export default function DashboardClient({ name, email, role }) {
           </button>
         </header>
 
-        {/* Contenu selon le rôle (emplacements à remplir ensuite) */}
+        {/* Contenu selon le rôle */}
         {isAdmin ? (
           <section className="grid gap-6 md:grid-cols-2">
             <LinkCard
@@ -71,6 +64,12 @@ export default function DashboardClient({ name, email, role }) {
               title="Collection"
               text="Toutes les plantes publiées du catalogue Verdora."
               cta="Voir la collection"
+            />
+            <LinkCard
+              href="/dashboard/commandes"
+              title="Commandes reçues"
+              text="Toutes les commandes passées sur les pépinières, par date."
+              cta="Voir les commandes"
             />
             <LinkCard
               href="/dashboard/comptes"
@@ -93,6 +92,12 @@ export default function DashboardClient({ name, email, role }) {
               text="Ajouter des plantes du catalogue, fixer les prix, gérer le stock."
               cta="Gérer mes offres"
             />
+            <LinkCard
+              href="/dashboard/commandes"
+              title="Mes commandes"
+              text="Les commandes reçues par votre pépinière, de la plus récente à la plus ancienne."
+              cta="Voir mes commandes"
+            />
           </section>
         )}
 
@@ -101,23 +106,6 @@ export default function DashboardClient({ name, email, role }) {
         </p>
       </div>
     </main>
-  );
-}
-
-// Carte d'emplacement provisoire, en attendant le vrai contenu.
-function PlaceholderCard({ title, text }) {
-  return (
-    <div className="p-7 bg-white border border-outline-variant">
-      <h2 className="font-headline-md text-[1.2rem] font-light text-primary mb-2">
-        {title}
-      </h2>
-      <p className="text-on-surface-variant font-body-md text-body-sm leading-relaxed">
-        {text}
-      </p>
-      <span className="inline-block mt-4 font-label-sm text-[10px] uppercase tracking-[0.16em] text-secondary">
-        Bientôt
-      </span>
-    </div>
   );
 }
 

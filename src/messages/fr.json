@@ -1244,7 +1244,10 @@
     "outOfStock": "Épuisé",
     "currency": "DT",
     "contactWhatsApp": "Contacter sur WhatsApp",
-    "callNursery": "Appeler"
+    "callNursery": "Appeler",
+      "deliveryPrice": "Frais de livraison",
+  "freeDelivery": "Livraison gratuite",
+  "accessories": "Accessoires"
   },
 
   "Diagnose": {
@@ -1373,7 +1376,10 @@
     "optional": "facultatif",
     "required": "Champ requis",
     "sendOrder": "Envoyer la commande sur WhatsApp",
-    "orderHint": "Votre commande sera envoyée à la pépinière sur WhatsApp. Vous conviendrez du paiement et de la livraison directement avec elle."
+    "orderHint": "Votre commande sera envoyée à la pépinière sur WhatsApp. Vous conviendrez du paiement et de la livraison directement avec elle.",
+  "subtotal": "Sous-total ({count})",
+"deliveryPrice": "Livraison",
+"freeDelivery": "Gratuite"
   }
 
 

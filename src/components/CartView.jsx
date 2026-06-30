@@ -63,6 +63,10 @@ export default function CartView() {
     );
   }
 
+  // ── Livraison ──
+  const deliveryPrice = nursery.delivery ? Number(nursery.deliveryPrice || 0) : 0;
+  const grandTotal = total + deliveryPrice;
+
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = t("required");
@@ -72,13 +76,43 @@ export default function CartView() {
     return Object.keys(e).length === 0;
   };
 
-  const handleOrder = (ev) => {
-    // Si invalide, on bloque la navigation du lien
+  const handleOrder = async (ev) => {
+    // Si invalide, on bloque la navigation du lien.
     if (!validate()) {
       ev.preventDefault();
       return;
     }
-    // Valide : le lien WhatsApp s'ouvre, on vide le panier juste après
+
+    // On enregistre la commande côté serveur. Le lien WhatsApp s'ouvre
+    // en parallèle (target="_blank"), donc le client n'est pas ralenti.
+    try {
+      await fetch("/api/order/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nurseryId: nursery.id,
+          customerName: form.name,
+          phone: form.phone,
+          address: form.address,
+          note: form.note,
+          items: cart.items.map((i) => ({
+            plantId: i.plantId,
+            name: i.name,
+            size: i.size,
+            price: i.price,
+            qty: i.qty,
+          })),
+          subtotal: total,
+          deliveryPrice,
+          total: grandTotal,
+        }),
+      });
+    } catch {
+      // En cas d'échec d'enregistrement, on laisse quand même partir
+      // la commande WhatsApp : c'est elle qui compte pour le client.
+    }
+
+    // On vide le panier juste après.
     setTimeout(() => clear(), 400);
   };
 
@@ -178,13 +212,35 @@ export default function CartView() {
                 {t("orderTitle")}
               </h2>
 
-              {/* Total */}
-              <div className="flex items-center justify-between pb-5 mb-5 border-b border-outline-variant/40">
+              {/* Sous-total articles */}
+              <div className="flex items-center justify-between mb-3">
                 <span className="text-on-surface-variant">
+                  {t("subtotal", { count })}
+                </span>
+                <span className="text-primary">
+                  {total} {t("currency")}
+                </span>
+              </div>
+
+              {/* Livraison */}
+              {nursery.delivery && (
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-on-surface-variant">{t("deliveryPrice")}</span>
+                  <span className="text-primary">
+                    {deliveryPrice > 0
+                      ? `${deliveryPrice} ${t("currency")}`
+                      : t("freeDelivery")}
+                  </span>
+                </div>
+              )}
+
+              {/* Total final */}
+              <div className="flex items-center justify-between pb-5 mb-5 border-b border-outline-variant/40">
+                <span className="text-on-surface-variant font-medium">
                   {t("totalLabel", { count })}
                 </span>
                 <span className="font-display-lg text-xl text-primary">
-                  {total} {t("currency")}
+                  {grandTotal} {t("currency")}
                 </span>
               </div>
 

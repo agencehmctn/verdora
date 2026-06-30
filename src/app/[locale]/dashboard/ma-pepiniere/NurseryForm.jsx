@@ -19,8 +19,6 @@ const GOVERNORATES = [
   "gafsa", "tozeur", "kebili",
 ];
 
-// Libellés lisibles (le public verra la version traduite ; ici l'admin
-// pépinière voit le nom français courant).
 const GOV_LABELS = {
   tunis: "Tunis", ariana: "Ariana", "ben-arous": "Ben Arous", manouba: "Manouba",
   nabeul: "Nabeul", zaghouan: "Zaghouan", bizerte: "Bizerte",
@@ -43,6 +41,7 @@ export default function NurseryForm({ nursery }) {
     whatsapp: nursery.whatsapp || "",
     phone: nursery.phone || "",
     delivery: nursery.delivery ?? false,
+    deliveryPrice: nursery.deliveryPrice ?? "",
     deliveryNote: nursery.deliveryNote || "",
     deliveryNoteAr: nursery.deliveryNoteAr || "",
     instagram: nursery.instagram || "",
@@ -71,7 +70,13 @@ export default function NurseryForm({ nursery }) {
       const res = await fetch("/api/nursery/update", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nurseryId: nursery._id, fields: form }),
+        body: JSON.stringify({
+          nurseryId: nursery._id,
+          fields: {
+            ...form,
+            deliveryPrice: form.deliveryPrice === "" ? null : Number(form.deliveryPrice),
+          },
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -92,7 +97,6 @@ export default function NurseryForm({ nursery }) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-8">
-      {/* Photo (upload séparé, indépendant du bouton Enregistrer) */}
       <NurseryImageUpload
         nurseryId={nursery._id}
         currentImageUrl={nursery.imageUrl}
@@ -185,6 +189,23 @@ export default function NurseryForm({ nursery }) {
           <input type="checkbox" checked={form.delivery} onChange={set("delivery")} className="w-4 h-4 accent-primary" />
           Je propose la livraison
         </label>
+
+        {form.delivery && (
+          <div>
+            <label className={label} htmlFor="deliveryPrice">Prix de livraison (DT)</label>
+            <input
+              id="deliveryPrice"
+              type="number"
+              min="0"
+              step="0.5"
+              className={field}
+              value={form.deliveryPrice}
+              onChange={set("deliveryPrice")}
+              placeholder="7"
+            />
+          </div>
+        )}
+
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className={label} htmlFor="deliveryNote">Zone / note livraison (FR)</label>

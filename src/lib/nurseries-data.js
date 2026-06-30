@@ -23,6 +23,7 @@ const NURSERY_PROJECTION = `{
   whatsapp,
   phone,
   delivery,
+  deliveryPrice,
   deliveryNote,
   deliveryNoteAr,
   description,
@@ -42,6 +43,15 @@ const NURSERY_PROJECTION = `{
     inStock,
     size,
     "offerImageUrl": image.asset->url
+  },
+  "accessories": *[_type == "accessory" && references(^._id)]{
+    "id": _id,
+    name,
+    category,
+    description,
+    price,
+    inStock,
+    "imageUrl": image.asset->url
   }
 }`;
 

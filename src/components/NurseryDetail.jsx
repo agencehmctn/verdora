@@ -4,13 +4,13 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   MapPin,
-  Star,
   Truck,
   Store,
   Phone,
   ArrowLeft,
   Check,
   X,
+  Package,
 } from "lucide-react";
 import { products } from "@/lib/collection";
 import { buildWhatsAppLink } from "@/lib/nurseries";
@@ -60,6 +60,8 @@ export default function NurseryDetail({ nursery }) {
     name: nursery.name,
     nameAr: nursery.nameAr,
     whatsapp: nursery.whatsapp,
+    delivery: nursery.delivery,
+    deliveryPrice: nursery.deliveryPrice ?? 0,
   };
 
   // Joint chaque offre du stock à la fiche plante de la collection.
@@ -81,7 +83,21 @@ export default function NurseryDetail({ nursery }) {
       plant,
     };
   });
-  // plus de .filter(Boolean) : on garde TOUTES les offres.
+
+  // Accessoires de la pépinière (pots, terreau…), venant de Sanity.
+  const accessories = (nursery.accessories || []).map((a) => ({
+    ...a,
+    inStock: a.inStock ?? true,
+  }));
+
+  // Libellés lisibles pour les catégories d'accessoires.
+  const ACC_LABELS = {
+    pot: "Pot",
+    soil: "Terreau / Substrat",
+    fertilizer: "Engrais",
+    tool: "Outil",
+    other: "Accessoire",
+  };
 
   return (
     <section className="pt-28 pb-24 md:pt-32 md:pb-32">
@@ -125,13 +141,31 @@ export default function NurseryDetail({ nursery }) {
             {/* Livraison */}
             <div className="flex items-start gap-2.5 p-4 bg-surface-container-low rounded-xl mb-6">
               {nursery.delivery ? (
-                <Truck size={18} className="text-on-tertiary-container mt-0.5 shrink-0" />
+                <Truck
+                  size={18}
+                  className="text-on-tertiary-container mt-0.5 shrink-0"
+                />
               ) : (
-                <Store size={18} className="text-on-surface-variant mt-0.5 shrink-0" />
+                <Store
+                  size={18}
+                  className="text-on-surface-variant mt-0.5 shrink-0"
+                />
               )}
-              <span className="text-sm text-on-surface-variant">
-                {isAr ? nursery.deliveryNoteAr : nursery.deliveryNote}
-              </span>
+              <div className="text-sm text-on-surface-variant">
+                <span>
+                  {isAr ? nursery.deliveryNoteAr : nursery.deliveryNote}
+                </span>
+                {nursery.delivery && nursery.deliveryPrice > 0 && (
+                  <span className="block mt-1 font-medium text-primary">
+                    {t("deliveryPrice")} : {nursery.deliveryPrice} {t("currency")}
+                  </span>
+                )}
+                {nursery.delivery && !nursery.deliveryPrice && (
+                  <span className="block mt-1 text-on-tertiary-container">
+                    {t("freeDelivery")}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Contact */}
@@ -181,8 +215,9 @@ export default function NurseryDetail({ nursery }) {
             </div>
           </div>
 
-          {/* Colonne droite : stock */}
+          {/* Colonne droite : stock + accessoires */}
           <div className="lg:col-span-2">
+            {/* ── Plantes ── */}
             <h2 className="font-headline-lg text-xl text-primary mb-6">
               {t("availablePlants", { count: offers.length })}
             </h2>
@@ -254,6 +289,90 @@ export default function NurseryDetail({ nursery }) {
                 </div>
               ))}
             </div>
+
+            {/* ── Accessoires ── */}
+            {accessories.length > 0 && (
+              <>
+                <h2 className="font-headline-lg text-xl text-primary mb-6 mt-12">
+                  {t("accessories")}
+                </h2>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {accessories.map((acc) => (
+                    <div
+                      key={acc.id}
+                      className="flex flex-col p-4 bg-white border border-outline-variant/40 rounded-2xl"
+                    >
+                      <div className="flex gap-4">
+                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface-variant/40">
+                          {acc.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={acc.imageUrl}
+                              alt={acc.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <Package size={24} />
+                          )}
+                        </div>
+
+                        <div className="flex flex-col min-w-0 flex-grow">
+                          <span className="font-medium text-primary truncate">
+                            {acc.name}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-wide text-on-surface-variant/70 mb-1">
+                            {ACC_LABELS[acc.category] || acc.category}
+                          </span>
+                          {acc.description && (
+                            <span className="text-xs text-on-surface-variant mb-1 line-clamp-2">
+                              {acc.description}
+                            </span>
+                          )}
+
+                          <div className="flex items-center justify-between mt-auto">
+                            <span className="font-display-lg text-lg text-primary">
+                              {acc.price} {t("currency")}
+                            </span>
+                            {acc.inStock ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wide text-green-700">
+                                <Check size={13} />
+                                {t("inStock")}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wide text-on-surface-variant/60">
+                                <X size={13} />
+                                {t("outOfStock")}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Ajouter au panier (préfixe acc- pour éviter
+                          toute collision de clé avec les plantes). */}
+                      <div className="mt-4">
+                        <AddToCartButton
+                          nurseryId={nursery.id}
+                          nursery={nurseryMini}
+                          offer={{
+                            plantId: `acc-${acc.id}`,
+                            price: acc.price,
+                            inStock: acc.inStock,
+                            size: ACC_LABELS[acc.category] || acc.category,
+                          }}
+                          plant={{
+                            id: `acc-${acc.id}`,
+                            name: acc.name,
+                            imageUrl: acc.imageUrl,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

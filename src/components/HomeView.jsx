@@ -299,7 +299,7 @@ function AssistantBlock() {
                 href={m.href}
                 className="group block h-full bg-white p-9 md:p-11 transition-shadow hover:shadow-xl"
               >
-                <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-container text-primary mb-7 group-hover:bg-on-tertiary-container group-hover:text-white transition-colors">
+                <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary-container text-on-tertiary-container mb-7 group-hover:bg-on-tertiary-container group-hover:text-white transition-colors">
                   <m.icon size={20} aria-hidden="true" />
                 </span>
                 <h3 className="font-headline-md text-[1.375rem] font-light text-primary mb-3">

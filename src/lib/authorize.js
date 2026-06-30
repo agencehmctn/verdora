@@ -71,7 +71,19 @@ export async function requireOfferOwnership(offerId) {
   }
   return requireNurseryOwnership(offer.nurseryId);
 }
-
+// Vérifie qu'on peut modifier un ACCESSOIRE : on remonte à sa pépinière.
+export async function requireAccessoryOwnership(accessoryId) {
+  const accessory = await sanityRead.fetch(
+    `*[_type == "accessory" && _id == $id][0]{ "nurseryId": nursery._ref }`,
+    { id: accessoryId }
+  );
+  if (!accessory) {
+    const err = new Error("Accessoire introuvable");
+    err.status = 404;
+    throw err;
+  }
+  return requireNurseryOwnership(accessory.nurseryId);
+}
 // Réservé admin (ex : valider une plante pending).
 export async function requireAdmin() {
   const { accountId, role } = await requireAuth();

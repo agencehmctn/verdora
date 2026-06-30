@@ -19,15 +19,15 @@ export default async function MaPepinierePage({ params }) {
   const accountId = session.user.accountId;
   const isAdmin = session.user.role === "admin";
 
-  const nursery = await sanityReadFresh.fetch(
-    `*[_type == "nursery" && owner._ref == $accountId][0]{
-      _id, name, nameAr, governorate, city, cityAr,
-      description, descriptionAr, whatsapp, phone,
-      delivery, deliveryNote, deliveryNoteAr, instagram, facebook,
-      "imageUrl": image.asset->url
-    }`,
-    { accountId }
-  );
+ const nursery = await sanityReadFresh.fetch(
+  `*[_type == "nursery" && owner._ref == $accountId][0]{
+    _id, name, nameAr, governorate, city, cityAr,
+    description, descriptionAr, whatsapp, phone,
+    delivery, deliveryPrice, deliveryNote, deliveryNoteAr, instagram, facebook,
+    "imageUrl": image.asset->url
+  }`,
+  { accountId }
+);
 
   if (!nursery) {
     if (isAdmin) redirect(`/${locale}/dashboard`);
@@ -35,7 +35,7 @@ export default async function MaPepinierePage({ params }) {
       <main className="min-h-screen bg-background pt-28 pb-24 px-6">
         <div className="max-w-2xl mx-auto">
           <p className="text-on-surface-variant">
-            Aucune pépinière associée à ce compte. Contacte l'administrateur.
+            Aucune pépinière associée à ce compte. Contacte l&apos;administrateur.
           </p>
         </div>
       </main>

@@ -1213,8 +1213,46 @@
     "outOfStock": "Sold out",
     "currency": "TND",
     "contactWhatsApp": "Contact on WhatsApp",
-    "callNursery": "Call"
+    "callNursery": "Call",
+    "deliveryPrice": "Delivery Fee",
+     "accessories": "accessories",
+"freeDelivery": "Free Delivery"
   },
+
+"Cart": {
+  "add": "Add to Cart",
+  "addAnother": "Add Another",
+  "added": "Added",
+  "outOfStock": "Out of Stock",
+  "conflictTitle": "Clear Cart?",
+  "conflictText": "Your cart contains plants from another nursery. An order can only include plants from one nursery at a time.",
+  "conflictKeep": "Keep Cart",
+  "conflictReplace": "Replace Cart",
+  "title": "Your Cart",
+  "from": "Nursery:",
+  "emptyTitle": "Your cart is empty",
+  "emptyText": "Browse nurseries and add the plants you like.",
+  "browseNurseries": "Browse Nurseries",
+  "backToNursery": "Back to Nursery",
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "remove": "Remove",
+  "currency": "TND",
+  "orderTitle": "Complete Your Order",
+  "totalLabel": "Total ({count} items)",
+  "name": "Full Name",
+  "phone": "Phone Number",
+  "address": "Delivery Address",
+  "note": "Note for the Nursery",
+  "optional": "optional",
+  "required": "Required",
+  "sendOrder": "Send Order via WhatsApp",
+  "orderHint": "Your order will be sent to the nursery via WhatsApp. Payment and delivery will be arranged directly with them.",
+  "subtotal": "Subtotal ({count})",
+  "deliveryPrice": "Delivery Fee",
+  "freeDelivery": "Free Delivery"
+},
+
 
   "Diagnose": {
     "eyebrow": "Plant assistant",
