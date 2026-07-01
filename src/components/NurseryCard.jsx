@@ -21,13 +21,13 @@ export default function NurseryCard({ nursery }) {
       href={`/marketplace/${nursery.id}`}
       className="group block bg-white border border-outline-variant/40 rounded-2xl overflow-hidden hover:shadow-xl hover:border-on-tertiary-container/50 transition-all"
     >
-      <div className="relative h-44 overflow-hidden bg-surface-container-low">
+   <div className="relative aspect-[5/4] overflow-hidden bg-surface-container-low">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-         src={nursery.imageUrl || `/images/${nursery.image}.webp`}
-          alt={name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-        />
+      <img
+  src={nursery.imageUrl || `/images/${nursery.image}.webp`}
+  alt={name}
+  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         <div className="absolute bottom-3 start-4 end-4 flex items-end justify-between">
           <span className="inline-flex items-center gap-1 text-white text-xs font-medium">

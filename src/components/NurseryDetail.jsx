@@ -114,7 +114,7 @@ export default function NurseryDetail({ nursery }) {
         <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Colonne gauche : identité + contact */}
           <div className="lg:col-span-1">
-            <div className="relative h-56 rounded-2xl overflow-hidden bg-surface-container-low mb-6">
+           <div className="relative w-56 h-56 rounded-md overflow-hidden bg-surface-container-low mb-6 me-auto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={nursery.imageUrl || `/images/${nursery.image}.webp`}

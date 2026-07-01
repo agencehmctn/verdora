@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Search, Heart, Menu, X } from "lucide-react";
+import { Search, Heart, Menu, X, User } from "lucide-react";
 import { gsap } from "gsap";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { plants } from "@/lib/collection";
@@ -345,6 +345,16 @@ const links = [
 
 
           <LanguageSwitcher />
+             <Link
+            href="/login"
+            aria-label="Espace pro"
+            title="Espace pro"
+            className={`w-9 h-9 flex items-center justify-center opacity-40 hover:opacity-100 transition-all duration-500 ${
+              scrolled ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
+            }`}
+          >
+            <User size={16} />
+          </Link>
         </div>
 
         {/* Mobile toggle */}
@@ -447,6 +457,14 @@ const links = [
           <div className="pt-2 border-t border-outline-variant/20">
 <CartIndicator variant="dark" />
             <LanguageSwitcher />
+              <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-2 mt-6 text-on-surface-variant opacity-60 font-label-sm text-label-sm uppercase tracking-[0.2em]"
+            >
+              <User size={14} />
+              Espace pro
+            </Link>
           </div>
         </div>
       )}

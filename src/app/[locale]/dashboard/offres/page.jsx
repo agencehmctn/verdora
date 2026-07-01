@@ -41,8 +41,8 @@ export default async function OffresPage({ params }) {
       <main className="min-h-screen bg-background pt-28 pb-24 px-6">
         <div className="max-w-2xl mx-auto">
           <p className="text-on-surface-variant">
-            Aucune pépinière n'est associée à ce compte. Contacte
-            l'administrateur.
+            Aucune pépinière n&apos;est associée à ce compte. Contacte
+            l&apos;administrateur.
           </p>
         </div>
       </main>
@@ -70,7 +70,20 @@ export default async function OffresPage({ params }) {
       name
     }`
   );
-
+// Les accessoires de cette pépinière.
+// Les accessoires de cette pépinière.
+const accessories = await sanityReadFresh.fetch(
+  `*[_type == "accessory" && references($nurseryId)] | order(_createdAt desc){
+    _id,
+    name,
+    category,
+    description,
+    price,
+    inStock,
+    "imageUrl": image.asset->url
+  }`,
+  { nurseryId: nursery._id }
+);
   return (
     <main className="min-h-screen bg-background pt-28 pb-24 px-6 md:px-margin-desktop">
       <div className="max-w-2xl mx-auto">
@@ -94,6 +107,7 @@ export default async function OffresPage({ params }) {
         <OffersManager
           nurseryId={nursery._id}
           initialOffers={offers}
+           initialAccessories={accessories}  
           plants={plants}
         />
       </div>
