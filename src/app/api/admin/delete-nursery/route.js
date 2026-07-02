@@ -52,19 +52,39 @@ export async function POST(req) {
 
   // 3) Suppression en transaction : offres, puis plantes pending, puis
   //    la pépinière. (Le compte n'est PAS touché.)
+// Trouve TOUT ce qui référence encore la pépinière
+  const referrers = await sanityReadFresh.fetch(
+    `*[references($id)]{ _id, _type }`,
+    { id: nurseryId }
+  );
+
+  const deleteIds = new Set([...offerIds, ...pendingPlantIds]);
+
   let tx = sanityWrite.transaction();
+
+  // Détache les documents qu'on GARDE (plantes publiées, etc.)
+// Détache TOUS les documents qu'on GARDE, quel que soit leur type
+  for (const doc of referrers) {
+    if (deleteIds.has(doc._id)) continue; // sera supprimé de toute façon
+    tx = tx.patch(doc._id, (p) =>
+      p.unset(["createdByNursery", "nursery"])
+    );
+  }
+
+  // Supprime les offres, les plantes pending, puis la pépinière
   for (const id of offerIds) tx = tx.delete(id);
   for (const id of pendingPlantIds) tx = tx.delete(id);
   tx = tx.delete(nurseryId);
 
-  try {
-    await tx.commit();
-  } catch (e) {
-    return NextResponse.json(
-      { error: "Échec de la suppression." },
-      { status: 500 }
-    );
-  }
+try {
+  await tx.commit({ visibility: "async" });
+} catch (e) {
+  console.error("delete-nursery commit failed:", e);
+  return NextResponse.json(
+    { error: e.message || "Échec de la suppression." },
+    { status: 500 }
+  );
+}
 
   return NextResponse.json({
     ok: true,

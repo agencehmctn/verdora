@@ -30,6 +30,9 @@ export default function DeleteNurseryButton({ nurseryId, nurseryName }) {
         return;
       }
       // Recharge la liste (Server Component) pour refléter la suppression.
+     // Recharge la liste (Server Component) pour refléter la suppression.
+      setConfirming(false);
+      setBusy(false);
       router.refresh();
     } catch {
       setError("Impossible de joindre le serveur.");

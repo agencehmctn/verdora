@@ -11,6 +11,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import DashboardClient from "./DashboardClient";
 
+// ... dans le JSX, là où tu veux l'afficher :
+
 export const metadata = {
   title: "Tableau de bord",
 };

@@ -5,6 +5,10 @@
 import { signOut } from "next-auth/react";
 import { LogOut, ShieldCheck, Store, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import NewsletterPanel from "./NewsletterPanel";
+import OrderNotifications from "./OrderNotifications";
+
+
 
 export default function DashboardClient({ name, email, role }) {
   const isAdmin = role === "admin";
@@ -43,7 +47,7 @@ export default function DashboardClient({ name, email, role }) {
             Déconnexion
           </button>
         </header>
-
+<OrderNotifications />
         {/* Contenu selon le rôle */}
         {isAdmin ? (
           <section className="grid gap-6 md:grid-cols-2">
@@ -100,6 +104,9 @@ export default function DashboardClient({ name, email, role }) {
             />
           </section>
         )}
+
+        {/* Panneau newsletter : admin uniquement */}
+        {isAdmin && <NewsletterPanel />}
 
         <p className="text-on-surface-variant/70 text-sm mt-12">
           Rôle : <strong>{isAdmin ? "Administrateur" : "Pépinière"}</strong>
