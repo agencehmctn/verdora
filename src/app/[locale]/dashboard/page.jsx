@@ -1,17 +1,14 @@
 // src/app/[locale]/dashboard/page.jsx
-// Squelette du tableau de bord. Server Component : la session est
-// vérifiée côté serveur AVANT tout rendu. Si pas connecté → redirige
-// vers /login (double sécurité avec le proxy).
-//
-// Pour l'instant : accueille la personne et affiche son rôle.
-// Les blocs "pépinière" et "admin" seront remplis ensuite.
+// Server Component : session vérifiée côté serveur AVANT tout rendu.
+// Calcule les compteurs "en attente" pour les pastilles des cartes.
 
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { sanityReadFresh } from "@/lib/sanity";
 import DashboardClient from "./DashboardClient";
 
-// ... dans le JSX, là où tu veux l'afficher :
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Tableau de bord",
@@ -21,15 +18,35 @@ export default async function DashboardPage({ params }) {
   const { locale } = await params;
   const session = await getServerSession(authOptions);
 
-  // Sécurité serveur : pas de session valide → login.
-  // (Le proxy a déjà filtré l'absence de cookie ; ici on valide la session.)
-  // callbackUrl SANS préfixe de langue : le router next-intl le rajoute
-  // après connexion (sinon on obtient /fr/fr/dashboard).
   if (!session?.user) {
     redirect(`/${locale}/login?callbackUrl=/dashboard`);
   }
 
   const { name, email, role } = session.user;
+  const accountId = session.user.accountId;
+
+  // Commandes non traitées = statut "recue" (+ variantes non normalisées
+  // encore en base : "nouvelle"). On couvre les deux pour être sûr.
+  const orderPending = `status == "recue" || status == "nouvelle" || !defined(status)`;
+
+  let counts = {};
+
+  if (role === "admin") {
+    const [pendingPlants, newOrders, pendingRequests] = await Promise.all([
+      // ⚠️ À CONFIRMER : condition d'une plante non validée (voir note).
+      sanityReadFresh.fetch(`count(*[_type == "plant" && status == "pending"])`),
+      sanityReadFresh.fetch(`count(*[_type == "order" && (${orderPending})])`),
+      sanityReadFresh.fetch(`count(*[_type == "joinRequest" && status == "pending"])`),
+    ]);
+    counts = { pendingPlants, newOrders, pendingRequests };
+  } else {
+    // Pépinière : uniquement ses commandes non traitées.
+    const newOrders = await sanityReadFresh.fetch(
+      `count(*[_type == "order" && nursery->owner._ref == $accountId && (${orderPending})])`,
+      { accountId }
+    );
+    counts = { newOrders };
+  }
 
   return (
     <DashboardClient
@@ -37,6 +54,7 @@ export default async function DashboardPage({ params }) {
       email={email}
       role={role}
       locale={locale}
+      counts={counts}
     />
   );
 }

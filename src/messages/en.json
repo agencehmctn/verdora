@@ -59,6 +59,9 @@
     "collection": "Collection",
     "rareSpecies": "Rare species",
     "care": "Care",
+    "calendar": "Planting calendar",
+    "resources": "Resources",
+    "garden": "My garden",
     "searchPlaceholder": "Search for a plant...",
 "searchHint": "Type a plant name",
 "searchNoResults": "No plants found"
@@ -1351,7 +1354,26 @@
     "resultRecoText": "These plants match your light and watering habits.",
     "resultEmpty": "No exact match",
     "resultEmptyText": "Try loosening your criteria, or browse the marketplace to see what the nurseries offer."
-  }
+  },
+  "Garden": {
+  "eyebrow": "My garden",
+  "title": "Your plants, their reminders",
+  "description": "Track your plants and get a visual reminder when it's time to water them. Everything stays saved on this device.",
+  "addToGarden": "Add to my garden",
+  "inGarden": "In my garden",
+  "markWatered": "I watered it",
+  "remove": "Remove",
+  "intervalLabel": "Water every",
+  "everyNDays": "{count} d",
+  "status": {
+    "overdue": "{count} d overdue",
+    "today": "Water today",
+    "inDays": "In {count} d"
+  },
+  "emptyTitle": "Your garden is empty",
+  "emptyText": "Add plants from their page to track watering and never forget again.",
+  "browseCollection": "Browse the collection"
+}
 
 
 

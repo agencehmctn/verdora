@@ -6,7 +6,7 @@ import { sanityReadFresh } from "@/lib/sanity";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import NurseryForm from "./NurseryForm";
-
+import ChangePasswordForm from "./ChangePasswordForm";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ma pépinière" };
 
@@ -62,7 +62,8 @@ export default async function MaPepinierePage({ params }) {
           </p>
         </header>
 
-        <NurseryForm nursery={nursery} />
+  <NurseryForm nursery={nursery} />
+        <ChangePasswordForm />
       </div>
     </main>
   );

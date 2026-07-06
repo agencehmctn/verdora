@@ -8,7 +8,7 @@ import { sanityReadFresh } from "@/lib/sanity";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft, MapPin, Truck, Store } from "lucide-react";
 import DeleteNurseryButton from "./DeleteNurseryButton";
-
+import ResetPasswordButton from "./ResetPasswordButton";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pépinières" };
 
@@ -87,7 +87,8 @@ export default async function PepinieresPage({ params }) {
                   </span>
                 </div>
 
-                <DeleteNurseryButton nurseryId={n._id} nurseryName={n.name} />
+               <DeleteNurseryButton nurseryId={n._id} nurseryName={n.name} />
+                <ResetPasswordButton nurseryId={n._id} nurseryName={n.name} />
               </div>
             ))}
           </div>

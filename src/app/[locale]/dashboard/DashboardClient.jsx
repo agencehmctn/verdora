@@ -8,10 +8,18 @@ import { Link } from "@/i18n/navigation";
 import NewsletterPanel from "./NewsletterPanel";
 import OrderNotifications from "./OrderNotifications";
 
-
-
-export default function DashboardClient({ name, email, role }) {
+export default function DashboardClient({
+  name,
+  email,
+  role,
+  counts = {}, // { pendingPlants, newOrders, pendingRequests }
+}) {
   const isAdmin = role === "admin";
+  const {
+    pendingPlants = 0,
+    newOrders = 0,
+    pendingRequests = 0,
+  } = counts;
 
   return (
     <main className="min-h-screen bg-background pt-28 pb-24 px-6 md:px-margin-desktop">
@@ -47,7 +55,9 @@ export default function DashboardClient({ name, email, role }) {
             Déconnexion
           </button>
         </header>
-<OrderNotifications />
+
+        <OrderNotifications />
+
         {/* Contenu selon le rôle */}
         {isAdmin ? (
           <section className="grid gap-6 md:grid-cols-2">
@@ -56,6 +66,7 @@ export default function DashboardClient({ name, email, role }) {
               title="Plantes à valider"
               text="Les plantes créées par les pépinières apparaissent ici pour validation."
               cta="Voir la file"
+              badge={pendingPlants}
             />
             <LinkCard
               href="/dashboard/pepinieres"
@@ -74,12 +85,20 @@ export default function DashboardClient({ name, email, role }) {
               title="Commandes reçues"
               text="Toutes les commandes passées sur les pépinières, par date."
               cta="Voir les commandes"
+              badge={newOrders}
             />
             <LinkCard
               href="/dashboard/comptes"
               title="Créer un accès pépinière"
               text="Donner un identifiant et un mot de passe à une nouvelle pépinière."
               cta="Créer un accès"
+            />
+            <LinkCard
+              href="/dashboard/demandes"
+              title="Demandes d'adhésion"
+              text="Les pépinières qui souhaitent rejoindre Verdora. À examiner et approuver."
+              cta="Voir les demandes"
+              badge={pendingRequests}
             />
           </section>
         ) : (
@@ -101,6 +120,7 @@ export default function DashboardClient({ name, email, role }) {
               title="Mes commandes"
               text="Les commandes reçues par votre pépinière, de la plus récente à la plus ancienne."
               cta="Voir mes commandes"
+              badge={newOrders}
             />
           </section>
         )}
@@ -117,13 +137,25 @@ export default function DashboardClient({ name, email, role }) {
 }
 
 // Carte active : mène vers une page du dashboard.
-function LinkCard({ href, title, text, cta }) {
+// `badge` : nombre d'éléments en attente (0 ou absent = pas de pastille).
+function LinkCard({ href, title, text, cta, badge = 0 }) {
+  const hasBadge = badge > 0;
+
   return (
     <Link
       href={href}
-      className="group p-7 bg-white border border-outline-variant hover:border-primary hover:shadow-lg transition-all flex flex-col"
+      className="group relative p-7 bg-white border border-outline-variant hover:border-primary hover:shadow-lg transition-all flex flex-col"
     >
-      <h2 className="font-headline-md text-[1.2rem] font-light text-primary mb-2">
+      {hasBadge && (
+        <span
+          className="absolute top-5 right-5 inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-on-tertiary-container text-white text-[11px] font-bold leading-none tabular-nums"
+          aria-label={`${badge} en attente`}
+        >
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
+
+      <h2 className="font-headline-md text-[1.2rem] font-light text-primary mb-2 pr-10">
         {title}
       </h2>
       <p className="text-on-surface-variant font-body-md text-body-sm leading-relaxed">

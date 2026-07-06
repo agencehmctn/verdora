@@ -60,6 +60,9 @@
     "collection": "المجموعة",
     "rareSpecies": "الأصناف النادرة",
     "care": "العناية",
+    "calendar": "روزنامة الغراسة",
+    "resources": "مصادر",
+    "garden": "حديقتي",
     "searchPlaceholder": "ابحث عن نبتة...",
     "searchHint": "اكتب اسم النبتة",
     "searchNoResults": "لا توجد نباتات"
@@ -1348,7 +1351,26 @@
     "resultRecoText": "النباتات هاذي تتماشى مع الضوء والعادات متاع السقي عندك.",
     "resultEmpty": "ما فمّاش تطابق تامّ",
     "resultEmptyText": "جرّب خفّف في الشروط، ولا تصفّح المنصّة وشوف شنوّة يوفّروا المشاتل."
-  }
+  },
+  "Garden": {
+  "eyebrow": "حديقتي",
+  "title": "نباتاتك وتذكيراتها",
+  "description": "تابع نباتاتك واحصل على تذكير مرئي حين يحين وقت سقيها. كل شيء يُحفظ على هذا الجهاز.",
+  "addToGarden": "أضف إلى حديقتي",
+  "inGarden": "في حديقتي",
+  "markWatered": "سقيتها",
+  "remove": "إزالة",
+  "intervalLabel": "اسقِ كل",
+  "everyNDays": "{count} يوم",
+  "status": {
+    "overdue": "متأخر {count} يوم",
+    "today": "السقي اليوم",
+    "inDays": "بعد {count} يوم"
+  },
+  "emptyTitle": "حديقتك فارغة",
+  "emptyText": "أضف نباتات من صفحاتها لمتابعة سقيها وعدم نسيانها أبداً.",
+  "browseCollection": "تصفح المجموعة"
+}
 
 
 }

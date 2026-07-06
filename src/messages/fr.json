@@ -59,6 +59,10 @@
     "collection": "Collection",
     "rareSpecies": "Espèces rares",
     "care": "Entretien",
+    "calendar": "Calendrier",
+    "resources": "Ressources",
+    "garden": "Mon jardin",
+    "favorites": "Favoris",
     "searchPlaceholder": "Rechercher une plante...",
 "searchHint": "Tapez le nom d'une plante",
 "searchNoResults": "Aucune plante trouvée"
@@ -1380,7 +1384,95 @@
   "subtotal": "Sous-total ({count})",
 "deliveryPrice": "Livraison",
 "freeDelivery": "Gratuite"
+  },
+  "Calendar": {
+  "eyebrow": "Calendrier de plantation",
+  "title": "Quoi planter en Tunisie, mois par mois",
+  "description": "Un guide adapté au climat tunisien. Choisissez votre région et le mois, et découvrez les semis, plantations et tailles du moment.",
+  "zoneLabel": "Votre région",
+  "zones": { "littoral": "Littoral", "interieur": "Intérieur", "sud": "Sud" },
+  "zoneDesc": {
+    "littoral": "Côte méditerranéenne : hivers doux, été chaud tempéré par la mer. Peu de risque de gel.",
+    "interieur": "Climat continental : étés chauds, hivers plus froids avec gelées possibles.",
+    "sud": "Climat aride : chaleur intense, hivers doux, forte évaporation. Privilégiez l'ombre et l'arrosage."
+  },
+  "months": {
+    "1": "Janvier", "2": "Février", "3": "Mars", "4": "Avril",
+    "5": "Mai", "6": "Juin", "7": "Juillet", "8": "Août",
+    "9": "Septembre", "10": "Octobre", "11": "Novembre", "12": "Décembre"
+  },
+  "actions": {
+    "semis": "Semis", "plantation": "Plantation", "taille": "Taille", "recolte": "Récolte"
+  },
+  "viewPlant": "Voir la plante",
+  "empty": "Aucune recommandation pour ce mois dans cette région.",
+  "ctaTitle": "Prêt à planter ? Trouvez vos plants près de chez vous.",
+  "ctaButton": "Voir les pépinières",
+  "crops": {
+    "broad-beans": { "name": "Fèves", "tip": "Semez directement en pleine terre, en sol frais. Récolte au printemps." },
+    "rosemary": { "name": "Romarin", "tip": "Plantez en sol drainé et plein soleil. S'installe facilement." },
+    "citrus": { "name": "Agrumes", "tip": "Idéal pour la plantation dans le sud : hivers doux favorables à l'enracinement." },
+    "bare-root-trees": { "name": "Arbres à racines nues", "tip": "Période idéale pour planter arbres fruitiers et ornementaux au repos." },
+    "tomato-seedbed": { "name": "Tomates (semis)", "tip": "Semez en pépinière abritée pour un repiquage au printemps." },
+    "lavender": { "name": "Lavande", "tip": "Plantez en sol pauvre et drainé, plein soleil. Résiste à la sécheresse." },
+    "date-palm": { "name": "Palmier dattier", "tip": "Plantation des rejets dans le sud, avant les grosses chaleurs." },
+    "rose-pruning": { "name": "Rosiers (taille)", "tip": "Taillez avant le redémarrage de la végétation pour stimuler la floraison." },
+    "pepper": { "name": "Poivrons & piments", "tip": "Semez au chaud ; le repiquage se fera après tout risque de gel." },
+    "geranium": { "name": "Géranium", "tip": "Plantez en pot ou jardinière au soleil. Floraison longue jusqu'à l'automne." },
+    "potato": { "name": "Pommes de terre", "tip": "Plantez les tubercules en sol réchauffé, en buttes." },
+    "bougainvillea": { "name": "Bougainvillier", "tip": "Plantez au soleil contre un mur. Résiste bien à la chaleur du sud." },
+    "tomato-transplant": { "name": "Tomates (repiquage)", "tip": "Repiquez les plants en pleine terre, tuteurez dès la plantation." },
+    "hibiscus": { "name": "Hibiscus", "tip": "Plantez au chaud et au soleil pour une floraison estivale généreuse." },
+    "zucchini": { "name": "Courgettes", "tip": "Semez en place en sol réchauffé et riche. Croissance rapide." },
+    "callistemon": { "name": "Callistemon", "tip": "Plantez au plein soleil ; arbuste résistant une fois établi." },
+    "basil": { "name": "Basilic", "tip": "Semez au chaud ; craint le froid. Pincez pour étoffer." },
+    "petunia": { "name": "Pétunia", "tip": "Plantez en suspension ou jardinière au soleil pour une cascade fleurie." },
+    "melon": { "name": "Melon", "tip": "Semez en sol chaud et riche, en situation bien ensoleillée." },
+    "plumeria": { "name": "Frangipanier", "tip": "Plantez au plus chaud ; protégez du froid en hiver." },
+    "gazania": { "name": "Gazania", "tip": "Plantez au plein soleil ; idéale en couvre-sol résistant à la sécheresse." },
+    "sunflower": { "name": "Tournesol", "tip": "Semez en place au soleil. Croissance rapide en été." },
+    "duranta": { "name": "Duranta", "tip": "Plantez au soleil ; floraison bleue continue et baies dorées." },
+    "agapanthus": { "name": "Agapanthe", "tip": "Plantez en massif ou grand pot au soleil pour une floraison estivale." },
+    "russelia": { "name": "Russelia", "tip": "Plantez en hauteur ou suspension ; cascade corail qui aime la chaleur." },
+    "leek": { "name": "Poireaux", "tip": "Semez en pépinière pour un repiquage en fin d'été." },
+    "watering-focus": { "name": "Priorité arrosage", "tip": "En plein cœur de l'été aride, concentrez-vous sur l'arrosage du soir et le paillage." },
+    "autumn-tomato": { "name": "Tomates d'automne", "tip": "Semez pour une récolte tardive sur le littoral doux." },
+    "strawberry": { "name": "Fraisiers", "tip": "Plantez les stolons pour une récolte au printemps suivant." },
+    "solanum": { "name": "Solanum", "tip": "Plantez au soleil ; floraison bleue en cascade sur treillage." },
+    "lettuce": { "name": "Laitues", "tip": "Semez pour l'automne ; les températures qui baissent leur conviennent." },
+    "vitex": { "name": "Vitex", "tip": "Plantez au soleil ; arbuste mellifère résistant à la sécheresse." },
+    "spinach": { "name": "Épinards", "tip": "Semez en place ; apprécie la fraîcheur de l'automne." },
+    "polygala": { "name": "Polygala", "tip": "Plantez au soleil ; floraison violette quasi continue." },
+    "garlic": { "name": "Ail", "tip": "Plantez les caïeux en sol drainé pour une récolte l'été suivant." },
+    "star-jasmine": { "name": "Jasmin étoilé", "tip": "Plantez contre un support ; s'installe avant l'hiver doux du littoral." },
+    "spring-bulbs": { "name": "Bulbes de printemps", "tip": "Plantez tulipes et narcisses avant les premiers froids." },
+    "viburnum": { "name": "Viburnum tinus", "tip": "Plantez en haie ou isolé ; fleurit en plein hiver." },
+    "olive-tree": { "name": "Oliviers", "tip": "Bonne période de plantation avant les pluies, en sol drainé." },
+    "ligustrum": { "name": "Troène du Japon", "tip": "Plantez en haie ; feuillage persistant dense toute l'année." },
+    "fruit-trees": { "name": "Arbres fruitiers", "tip": "Plantez à racines nues durant le repos végétatif hivernal." },
+    "winter-pruning": { "name": "Taille d'hiver", "tip": "Taillez les arbres et arbustes caducs pendant le repos." },
+    "peas": { "name": "Petits pois", "tip": "Semez en place ; les hivers doux du sud leur conviennent." }
   }
+},
+"Garden": {
+  "eyebrow": "Mon jardin",
+  "title": "Vos plantes, leurs rappels",
+  "description": "Suivez vos plantes et recevez un rappel visuel quand il est temps de les arroser. Tout reste enregistré sur cet appareil.",
+  "addToGarden": "Ajouter à mon jardin",
+  "inGarden": "Dans mon jardin",
+  "markWatered": "J'ai arrosé",
+  "remove": "Retirer",
+  "intervalLabel": "Arroser tous les",
+  "everyNDays": "{count} j",
+  "status": {
+    "overdue": "En retard de {count} j",
+    "today": "À arroser aujourd'hui",
+    "inDays": "Dans {count} j"
+  },
+  "emptyTitle": "Votre jardin est vide",
+  "emptyText": "Ajoutez des plantes depuis leur fiche pour suivre leur arrosage et ne plus jamais oublier.",
+  "browseCollection": "Parcourir la collection"
+}
 
 
 

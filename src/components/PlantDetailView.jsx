@@ -14,6 +14,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import CollectionCard from "@/components/CollectionCard";
+import GardenButton from "@/components/GardenButton";
 import { Link } from "@/i18n/navigation";
 import { useFavorites } from "@/context/FavoritesContext";
 
@@ -112,7 +113,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               </div>
             )}
 
-            <div data-item className="mt-2">
+            <div data-item className="mt-2 flex flex-wrap items-center gap-4">
               <button
                 onClick={() => toggle(plant.id)}
                 className={[
@@ -123,6 +124,9 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 <Heart size={16} className={favorite ? "fill-white" : "group-hover:fill-white transition-all"} />
                 {favorite ? t("added") : t("addToFavorites")}
               </button>
+
+              {/* Ajouter à mon jardin */}
+              <GardenButton plant={plant} />
             </div>
           </div>
 
