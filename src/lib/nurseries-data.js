@@ -6,6 +6,10 @@
 //
 // IMPORTANT : fonctions ASYNC (elles interrogent Sanity). À appeler
 // uniquement depuis des Server Components, avec await.
+//
+// Filtre public : seules les pépinières `published == true` sont visibles
+// sur la marketplace. Une fiche en brouillon reste invisible, même par
+// accès direct à son URL.
 
 import { sanityRead } from "./sanity";
 
@@ -55,25 +59,26 @@ const NURSERY_PROJECTION = `{
   }
 }`;
 
-// Toutes les pépinières.
+// Toutes les pépinières PUBLIÉES.
 export async function getAllNurseries() {
   return sanityRead.fetch(
-    `*[_type == "nursery"] | order(name asc) ${NURSERY_PROJECTION}`
+    `*[_type == "nursery" && published == true] | order(name asc) ${NURSERY_PROJECTION}`
   );
 }
 
-// Une pépinière par son id Sanity.
+// Une pépinière PUBLIÉE par son id Sanity.
+// Renvoie null si la fiche n'existe pas ou n'est pas publiée.
 export async function getNurseryById(id) {
   return sanityRead.fetch(
-    `*[_type == "nursery" && _id == $id][0] ${NURSERY_PROJECTION}`,
+    `*[_type == "nursery" && _id == $id && published == true][0] ${NURSERY_PROJECTION}`,
     { id }
   );
 }
 
-// Gouvernorats ayant au moins une pépinière (pour le filtre).
+// Gouvernorats ayant au moins une pépinière PUBLIÉE (pour le filtre).
 export async function getActiveGovernorates() {
   const govs = await sanityRead.fetch(
-    `array::unique(*[_type == "nursery" && defined(governorate)].governorate)`
+    `array::unique(*[_type == "nursery" && published == true && defined(governorate)].governorate)`
   );
   return (govs || []).filter(Boolean);
 }

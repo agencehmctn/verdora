@@ -3,6 +3,12 @@
 // src/app/[locale]/dashboard/ma-pepiniere/NurseryForm.jsx
 // Formulaire d'édition des informations d'une pépinière. Envoie les
 // champs à la route protégée /api/nursery/update.
+//
+// Deux actions :
+//   • Enregistrer -> sauvegarde les champs (la fiche reste en brouillon
+//     tant qu'elle n'est pas publiée).
+//   • Publier -> passe published à true : la fiche devient visible sur la
+//     marketplace. Actif seulement si les champs essentiels sont remplis.
 
 import { useState } from "react";
 import { Check, Save } from "lucide-react";
@@ -46,6 +52,7 @@ export default function NurseryForm({ nursery }) {
     deliveryNoteAr: nursery.deliveryNoteAr || "",
     instagram: nursery.instagram || "",
     facebook: nursery.facebook || "",
+    published: nursery.published ?? false,
   });
 
   const [saving, setSaving] = useState(false);
@@ -58,6 +65,25 @@ export default function NurseryForm({ nursery }) {
     setSaved(false);
   };
 
+  // Envoie les champs au serveur. `extra` permet d'ajouter published: true
+  // lors de la publication, sans dupliquer la logique fetch.
+  const submitFields = async (extra = {}) => {
+    const res = await fetch("/api/nursery/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nurseryId: nursery._id,
+        fields: {
+          ...form,
+          deliveryPrice: form.deliveryPrice === "" ? null : Number(form.deliveryPrice),
+          ...extra,
+        },
+      }),
+    });
+    const data = await res.json();
+    return { res, data };
+  };
+
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -67,22 +93,51 @@ export default function NurseryForm({ nursery }) {
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/nursery/update", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nurseryId: nursery._id,
-          fields: {
-            ...form,
-            deliveryPrice: form.deliveryPrice === "" ? null : Number(form.deliveryPrice),
-          },
-        }),
-      });
-      const data = await res.json();
+      const { res, data } = await submitFields();
       if (!res.ok) {
         setError(data.error || "Enregistrement impossible.");
         return;
       }
+      setSaved(true);
+    } catch {
+      setError("Impossible de joindre le serveur.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ── Publication ──
+  // Champs minimum requis avant qu'une fiche puisse être publiée.
+  const requiredForPublish = ["name", "governorate", "city", "description", "whatsapp"];
+  const missing = requiredForPublish.filter((k) => !String(form[k] ?? "").trim());
+  const canPublish = missing.length === 0;
+
+  const missingLabels = {
+    name: "Nom (FR)",
+    governorate: "Gouvernorat",
+    city: "Ville (FR)",
+    description: "Présentation (FR)",
+    whatsapp: "WhatsApp",
+  };
+
+  const onPublish = async () => {
+    setError("");
+    if (!canPublish) {
+      setError(
+        "Complète d'abord ces champs avant de publier : " +
+          missing.map((k) => missingLabels[k] || k).join(", ") + "."
+      );
+      return;
+    }
+    setSaving(true);
+    try {
+      // On enregistre les champs actuels ET on passe published à true.
+      const { res, data } = await submitFields({ published: true });
+      if (!res.ok) {
+        setError(data.error || "Publication impossible.");
+        return;
+      }
+      setForm((f) => ({ ...f, published: true }));
       setSaved(true);
     } catch {
       setError("Impossible de joindre le serveur.");
@@ -220,19 +275,54 @@ export default function NurseryForm({ nursery }) {
 
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.18em] hover:opacity-90 transition disabled:opacity-50"
-        >
-          {saving ? "Enregistrement…" : <><Save size={15} /> Enregistrer</>}
-        </button>
-        {saved && (
-          <span className="inline-flex items-center gap-1.5 text-sm text-on-tertiary-container">
-            <Check size={16} /> Enregistré
-          </span>
-        )}
+      <div className="flex flex-col gap-6">
+        {/* Enregistrer */}
+        <div className="flex items-center gap-4">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 px-7 py-3.5 bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.18em] hover:opacity-90 transition disabled:opacity-50"
+          >
+            {saving ? "Enregistrement…" : <><Save size={15} /> Enregistrer</>}
+          </button>
+          {saved && (
+            <span className="inline-flex items-center gap-1.5 text-sm text-on-tertiary-container">
+              <Check size={16} /> Enregistré
+            </span>
+          )}
+        </div>
+
+        {/* Statut de publication */}
+        <div className="flex items-center justify-between gap-4 border-t border-outline-variant pt-6">
+          <div>
+            <p className="text-sm text-primary font-medium">
+              {form.published ? "Fiche publiée" : "Fiche non publiée"}
+            </p>
+            <p className="text-sm text-on-surface-variant">
+              {form.published
+                ? "Ta pépinière est visible sur la marketplace."
+                : "Ta pépinière n'apparaît pas encore sur la marketplace. Clique sur Publier une fois tes informations complètes."}
+            </p>
+            {!form.published && !canPublish && (
+              <p className="text-xs text-on-surface-variant mt-1.5">
+                À compléter avant de publier :{" "}
+                {missing.map((k) => missingLabels[k] || k).join(", ")}.
+              </p>
+            )}
+          </div>
+
+          {!form.published && (
+            <button
+              type="button"
+              onClick={onPublish}
+              disabled={saving || !canPublish}
+              title={canPublish ? "" : "Complète les champs requis d'abord"}
+              className="inline-flex items-center gap-2 px-7 py-3.5 bg-on-tertiary-container text-white font-label-sm text-[11px] uppercase tracking-[0.18em] hover:opacity-90 transition disabled:opacity-50 whitespace-nowrap"
+            >
+              Publier
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );

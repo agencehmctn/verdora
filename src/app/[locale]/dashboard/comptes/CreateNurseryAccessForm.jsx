@@ -103,7 +103,7 @@ export default function CreateNurseryAccessForm() {
 
             <p className="text-on-surface-variant text-sm mb-5">
               Transmets ces identifiants à la pépinière. Le mot de passe
-              n'est visible qu'ici, maintenant.
+              n&apos;est visible qu&apos;ici, maintenant.
             </p>
 
             <dl className="text-sm space-y-2 mb-6">

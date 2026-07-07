@@ -19,15 +19,16 @@ export default async function MaPepinierePage({ params }) {
   const accountId = session.user.accountId;
   const isAdmin = session.user.role === "admin";
 
- const nursery = await sanityReadFresh.fetch(
-  `*[_type == "nursery" && owner._ref == $accountId][0]{
-    _id, name, nameAr, governorate, city, cityAr,
-    description, descriptionAr, whatsapp, phone,
-    delivery, deliveryPrice, deliveryNote, deliveryNoteAr, instagram, facebook,
-    "imageUrl": image.asset->url
-  }`,
-  { accountId }
-);
+  const nursery = await sanityReadFresh.fetch(
+    `*[_type == "nursery" && owner._ref == $accountId][0]{
+      _id, name, nameAr, governorate, city, cityAr,
+      description, descriptionAr, whatsapp, phone,
+      delivery, deliveryPrice, deliveryNote, deliveryNoteAr, instagram, facebook,
+      published,
+      "imageUrl": image.asset->url
+    }`,
+    { accountId }
+  );
 
   if (!nursery) {
     if (isAdmin) redirect(`/${locale}/dashboard`);
@@ -58,11 +59,12 @@ export default async function MaPepinierePage({ params }) {
             Ma pépinière
           </h1>
           <p className="text-on-surface-variant text-body-md">
-            Complète tes informations. Elles apparaissent sur ta fiche publique.
+            Complète tes informations. Elles apparaissent sur ta fiche publique
+            une fois que tu cliques sur Publier.
           </p>
         </header>
 
-  <NurseryForm nursery={nursery} />
+        <NurseryForm nursery={nursery} />
         <ChangePasswordForm />
       </div>
     </main>

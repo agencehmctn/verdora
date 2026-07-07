@@ -1,4 +1,5 @@
 // src/app/[locale]/marketplace/[id]/page.jsx
+import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import NurseryDetail from "@/components/NurseryDetail";
@@ -25,6 +26,10 @@ export async function generateMetadata({ params }) {
 export default async function NurseryPage({ params }) {
   const { id } = await params;
   const nursery = await getNurseryById(id);
+
+  // Fiche inexistante ou non publiée → 404 (elle ne doit pas être
+  // accessible en direct par son URL tant qu'elle n'est pas publiée).
+  if (!nursery) notFound();
 
   return (
     <>
