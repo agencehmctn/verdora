@@ -82,3 +82,15 @@ export async function getActiveGovernorates() {
   );
   return (govs || []).filter(Boolean);
 }
+
+// Ids des pépinières PUBLIÉES, pour le sitemap.
+// Renvoie [{ id, updatedAt }, ...] — léger, pas de projection complète.
+export async function getAllNurserySlugs() {
+  const rows = await sanityRead.fetch(
+    `*[_type == "nursery" && published == true]{
+      "id": _id,
+      "updatedAt": _updatedAt
+    }`
+  );
+  return rows || [];
+}

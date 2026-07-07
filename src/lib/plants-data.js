@@ -124,3 +124,15 @@ export async function getPlantBySlug(slug) {
 
   return plant;
 }
+
+// Tous les slugs des plantes publiées, pour le sitemap.
+// Renvoie [{ id, updatedAt }, ...] — léger, pas de contenu inutile.
+export async function getAllPlantSlugs() {
+  const rows = await sanityRead.fetch(
+    `*[_type == "plant" && status == "published"]{
+      "id": slug.current,
+      "updatedAt": _updatedAt
+    }`
+  );
+  return rows || [];
+}

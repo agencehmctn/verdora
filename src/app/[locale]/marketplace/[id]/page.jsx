@@ -14,12 +14,27 @@ export async function generateMetadata({ params }) {
 
   if (!nursery) {
     const t = await getTranslations({ locale, namespace: "Metadata" });
-    return { title: t("marketplace") }; // fallback → "Marché — Verdora"
+    return { title: t("marketplace") };
   }
 
   return {
-    title: nursery.name, // onglet → "Nom de la pépinière — Verdora"
-    description: nursery.description || undefined,
+    title: nursery.name,
+    description:
+      nursery.description ||
+      `${nursery.name}${nursery.city ? ` à ${nursery.city}` : ""} — pépinière sur Verdora.`,
+    alternates: {
+      canonical: `/${locale}/marketplace/${id}`,
+      languages: {
+        fr: `/fr/marketplace/${id}`,
+        ar: `/ar/marketplace/${id}`,
+        en: `/en/marketplace/${id}`,
+      },
+    },
+    openGraph: {
+      title: `${nursery.name} — Verdora`,
+      description: nursery.description || undefined,
+      type: "website",
+    },
   };
 }
 

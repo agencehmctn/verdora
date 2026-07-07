@@ -43,11 +43,32 @@ export async function generateMetadata({ params }) {
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return {
+    metadataBase: new URL("https://verdora.com"), // ton vrai domaine
     title: {
       template: "%s — Verdora",
       default: t("home"),
     },
     description: t("description"),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: {
+        fr: "/fr",
+        ar: "/ar",
+      },
+    },
+    openGraph: {
+      title: t("home"),
+      description: t("description"),
+      url: `https://verdora.com/${locale}`,
+      siteName: "Verdora",
+      locale: locale === "ar" ? "ar_SA" : "fr_FR",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("home"),
+      description: t("description"),
+    },
   };
 }
 
