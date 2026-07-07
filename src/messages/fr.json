@@ -1089,31 +1089,86 @@
   "tip3Body": "Maintenez un léger niveau d'humidité et évitez l'eau riche en fluor, qui peut brûler le bout des feuilles."
 }
   },
-  
-
-  "Footer": {
-    "tagline": "Nous cultivons la verdure pour le sanctuaire moderne depuis 2024.",
-    "discover": "Découvrir",
-    "service": "Service",
-    "soon": "Bientôt"  ,
-    "links": {
-      "collection": "Collection",
-      "rareSpecies": "Espèces rares",
-      "journal": "Journal botanique",
-      "shipping": "Livraison",
-      "returns": "Retours",
-      "consult": "Conseil en entretien",
-      "contact": "Contact",
-"care": "Conseil en entretien" 
-  
+  "Cookies": {
+  "title": "Un jardin respectueux de votre vie privée",
+  "description": "Nous utilisons des cookies pour cultiver votre expérience, mesurer notre audience et personnaliser nos contenus. Vous gardez le contrôle.",
+  "policyLink": "Politique de cookies",
+  "acceptAll": "Tout accepter",
+  "rejectAll": "Tout refuser",
+  "customize": "Personnaliser",
+  "hideDetails": "Masquer les détails",
+  "savePreferences": "Enregistrer mes choix",
+  "always": "Toujours actif",
+  "necessaryTitle": "Nécessaires",
+  "necessaryText": "Indispensables au fonctionnement du site (panier, connexion, préférences). Ils ne peuvent pas être désactivés.",
+  "analyticsTitle": "Mesure d'audience",
+  "analyticsText": "Nous aident à comprendre comment le site est utilisé afin de l'améliorer.",
+  "marketingTitle": "Marketing",
+  "marketingText": "Permettent de vous proposer des contenus et offres botaniques pertinents."
+},
+"Privacy": {
+  "eyebrow": "Vos données, notre engagement",
+  "title": "Politique de confidentialité",
+  "intro": "Chez Verdora, nous prenons soin de vos données comme de nos plantes : avec attention et transparence. Cette politique explique quelles informations nous collectons, pourquoi, et comment vous gardez le contrôle.",
+  "lastUpdated": "Dernière mise à jour : février 2026",
+  "sections": {
+    "collect": {
+      "title": "Données que nous collectons",
+      "body": "Nous collectons les informations que vous nous fournissez (nom, e-mail, adresse de livraison lors d'une commande) ainsi que des données techniques (pages visitées, type d'appareil) via les cookies que vous acceptez."
     },
-    "rights": "© 2024 Verdora. Tous droits réservés.",
-    "legal": {
-      "privacy": "Confidentialité",
-      "terms": "Conditions",
-      "cookies": "Cookies"
+    "use": {
+      "title": "Utilisation des données",
+      "body": "Vos données servent à traiter vos commandes, gérer votre compte, améliorer notre site et, avec votre accord, vous envoyer notre newsletter botanique."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "body": "Nous utilisons des cookies nécessaires au fonctionnement du site, ainsi que des cookies de mesure d'audience et de marketing, uniquement si vous y consentez. Vous pouvez modifier vos choix à tout moment via le lien « Cookies » en bas de page."
+    },
+    "sharing": {
+      "title": "Partage des données",
+      "body": "Nous ne vendons jamais vos données. Nous les partageons uniquement avec nos prestataires de confiance (paiement, livraison) dans la stricte mesure nécessaire à nos services."
+    },
+    "rights": {
+      "title": "Vos droits",
+      "body": "Vous disposez d'un droit d'accès, de rectification, d'effacement et d'opposition sur vos données. Pour exercer ces droits, contactez-nous à l'adresse ci-dessous."
+    },
+    "security": {
+      "title": "Sécurité",
+      "body": "Nous mettons en œuvre des mesures techniques et organisationnelles pour protéger vos données contre tout accès non autorisé, perte ou altération."
+    },
+    "contact": {
+      "title": "Nous contacter",
+      "body": "Pour toute question relative à vos données personnelles, écrivez-nous à verdora.tunisie@gmail.com ."
     }
+  }
+},
+"Footer": {
+  "tagline": "Nous cultivons la verdure pour le sanctuaire moderne depuis 2026.",
+  "explore": "Explorer",
+  "resources": "Ressources",
+  "newsletterEyebrow": "Restons en contact",
+  "newsletterTitle": "Cultivez votre jardin, une lettre à la fois.",
+  "newsletterText": "Conseils d'entretien, arrivages d'espèces rares et inspirations botaniques, directement dans votre boîte mail.",
+  "newsletterPlaceholder": "Votre adresse e-mail",
+  "newsletterCta": "S'abonner",
+  "newsletterSuccess": "Merci ! Votre inscription est confirmée.",
+  "links": {
+    "home": "Accueil",
+    "marketplace": "Marketplace",
+    "assistant": "Assistant",
+    "collection": "Collection",
+    "care": "Conseil en entretien",
+    "calendar": "Calendrier",
+    "garden": "Mon jardin",
+    "favorites": "Favoris"
   },
+  "rights": "© 2026 Verdora. Tous droits réservés.",
+  "legal": {
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "cookies": "Cookies"
+  }
+},
   "Metadata": {
   "home": "Accueil",
   "collection": "Notre Collection",

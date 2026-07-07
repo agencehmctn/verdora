@@ -7,8 +7,8 @@ import { CartProvider } from "@/context/CartContext";
 import AuthProvider from "@/app/providers";
 import "../globals.css";
 import { Fraunces, Inter, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
-
+import CookieConsent from "@/components/CookieConsent";
+import AnalyticsLoader from "@/components/AnalyticsLoader";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -78,8 +78,9 @@ export default async function RootLayout({ children, params }) {
               <CartProvider>{children}</CartProvider>
             </FavoritesProvider>
           </AuthProvider>
+          <CookieConsent />
+          <AnalyticsLoader gaId="G-DKEJT4E310" />
         </NextIntlClientProvider>
-        <GoogleAnalytics gaId="G-DKEJT4E310" />
       </body>
     </html>
   );

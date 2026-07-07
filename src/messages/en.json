@@ -1063,31 +1063,86 @@
   "tip3Body": "Keep it lightly moist and avoid fluoride-rich water, which can scorch the leaf tips."
 }
   },
-  
-  "Footer": {
-    "tagline": "Curating greenery for the modern sanctuary since 2024.",
-    "discover": "Discover",
-    "service": "Service",
-    "soon": "Soon",
-    "links": {
-      "collection": "Collection",
-      "rareSpecies": "Rare Species",
-      "journal": "Botanical Journal",
-      "shipping": "Shipping",
-      "returns": "Returns",
-      "consult": "Plant Care Consult",
-      "contact": "Contact",
-    
-"care": "Care" 
-
+  "Cookies": {
+  "title": "A garden that respects your privacy",
+  "description": "We use cookies to nurture your experience, measure our audience and personalize content. You stay in control.",
+  "policyLink": "Cookie policy",
+  "acceptAll": "Accept all",
+  "rejectAll": "Reject all",
+  "customize": "Customize",
+  "hideDetails": "Hide details",
+  "savePreferences": "Save my choices",
+  "always": "Always on",
+  "necessaryTitle": "Necessary",
+  "necessaryText": "Essential for the site to work (cart, login, preferences). These can't be turned off.",
+  "analyticsTitle": "Analytics",
+  "analyticsText": "Help us understand how the site is used so we can improve it.",
+  "marketingTitle": "Marketing",
+  "marketingText": "Let us show you relevant botanical content and offers."
+},
+"Privacy": {
+  "eyebrow": "Your data, our commitment",
+  "title": "Privacy Policy",
+  "intro": "At Verdora, we care for your data the way we care for our plants: with attention and transparency. This policy explains what we collect, why, and how you stay in control.",
+  "lastUpdated": "Last updated: February 2026",
+  "sections": {
+    "collect": {
+      "title": "Data we collect",
+      "body": "We collect the information you provide (name, email, delivery address when ordering) as well as technical data (pages visited, device type) through the cookies you accept."
     },
-    "rights": "© 2024 Verdora. All rights reserved.",
-    "legal": {
-      "privacy": "Privacy",
-      "terms": "Terms",
-      "cookies": "Cookies"
+    "use": {
+      "title": "How we use data",
+      "body": "Your data is used to process orders, manage your account, improve our site and, with your consent, send you our botanical newsletter."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "body": "We use cookies necessary for the site to function, plus analytics and marketing cookies only if you consent. You can change your choices anytime via the \"Cookies\" link in the footer."
+    },
+    "sharing": {
+      "title": "Data sharing",
+      "body": "We never sell your data. We share it only with trusted providers (payment, delivery) strictly as needed to deliver our services."
+    },
+    "rights": {
+      "title": "Your rights",
+      "body": "You have the right to access, correct, delete and object to the use of your data. To exercise these rights, contact us at the address below."
+    },
+    "security": {
+      "title": "Security",
+      "body": "We apply technical and organizational measures to protect your data against unauthorized access, loss or alteration."
+    },
+    "contact": {
+      "title": "Contact us",
+      "body": "For any question about your personal data, write to us at verdora.tunisie@gmail.com ."
     }
+  }
+},
+"Footer": {
+  "tagline": "Cultivating greenery for the modern sanctuary since 2026.",
+  "explore": "Explore",
+  "resources": "Resources",
+  "newsletterEyebrow": "Stay in touch",
+  "newsletterTitle": "Grow your garden, one letter at a time.",
+  "newsletterText": "Care tips, rare species arrivals and botanical inspiration, straight to your inbox.",
+  "newsletterPlaceholder": "Your email address",
+  "newsletterCta": "Subscribe",
+  "newsletterSuccess": "Thank you! Your subscription is confirmed.",
+  "links": {
+    "home": "Home",
+    "marketplace": "Marketplace",
+    "assistant": "Assistant",
+    "collection": "Collection",
+    "care": "Care advice",
+    "calendar": "Calendar",
+    "garden": "My garden",
+    "favorites": "Favorites"
   },
+  "rights": "© 2026 Verdora. All rights reserved.",
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies"
+  }
+},
   "Metadata": {
   "home": "Home",
   "collection": "Our Collection",
