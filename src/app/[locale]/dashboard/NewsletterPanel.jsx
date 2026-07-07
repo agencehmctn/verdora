@@ -59,13 +59,16 @@ export default function NewsletterPanel() {
     setSending(true);
     try {
       // Le corps texte est enveloppé dans un HTML minimal.
-      const html = `
-        <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#333;line-height:1.6;">
-          ${body
-            .split("\n")
-            .map((line) => `<p>${line || "&nbsp;"}</p>`)
-            .join("")}
-        </div>`;
+     const html = `
+  <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#333;line-height:1.6;">
+    <img src="https://verdora.tn/newsletter-header.png"
+         alt="Verdora" width="560"
+         style="display:block;width:100%;max-width:560px;height:auto;margin-bottom:24px;" />
+    ${body
+      .split("\n")
+      .map((line) => `<p>${line || "&nbsp;"}</p>`)
+      .join("")}
+  </div>`;
 
       const res = await fetch("/api/newsletter/broadcast", {
         method: "POST",

@@ -10,6 +10,7 @@ export default function GardenButton({ plant, variant = "default" }) {
   const [entry, setEntry] = useState(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEntry(garden.find((e) => e.plantId === plant.id) || null);
   }, [garden, plant.id]);
 
