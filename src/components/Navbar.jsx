@@ -76,6 +76,17 @@ export default function Navbar({ favoriteCount = 0 }) {
 
   const { garden } = useGarden();
 
+  // ────────────────────────────────────────────────────────────
+  // Mode couleur de la navbar selon la page
+  // Seules les pages listées ci-dessous possèdent un grand hero
+  // sombre qui justifie une navbar transparente (texte blanc).
+  // Sur toutes les autres pages (fond clair), la navbar démarre
+  // directement en mode opaque (texte foncé) pour rester lisible.
+  // NB : avec next-intl, `pathname` est déjà délocalisé ("/" et non "/fr").
+  // ────────────────────────────────────────────────────────────
+  const darkHeroRoutes = ["/"]; // ← ajoutez ici les autres pages à hero sombre
+  const hasDarkHero = darkHeroRoutes.includes(pathname);
+
   // Nombre de plantes à arroser (aujourd'hui + en retard)
   const dueCount = garden.filter((e) => {
     const { status } = getWateringStatus(e);
@@ -241,6 +252,14 @@ export default function Navbar({ favoriteCount = 0 }) {
 
   const resourcesActive = resourceLinks.some((l) => pathname === l.href);
 
+  // ────────────────────────────────────────────────────────────
+  // État visuel réel de la navbar.
+  //   isTransparent → navbar transparente, texte blanc (hero sombre en haut)
+  //   solid         → navbar opaque, texte foncé (par scroll OU page claire)
+  // ────────────────────────────────────────────────────────────
+  const isTransparent = hasDarkHero && !scrolled;
+  const solid = !isTransparent;
+
   // Vignette de résultat réutilisable (desktop + mobile)
   const ResultItem = ({ plant, index }) => (
     <button
@@ -276,7 +295,7 @@ export default function Navbar({ favoriteCount = 0 }) {
       ref={navRef}
       className={[
         "fixed top-0 inset-x-0 z-50 transition-all duration-500",
-        scrolled
+        solid
           ? "bg-white/80 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,.09)] border-b border-black/5"
           : "bg-gradient-to-b from-black/35 via-black/10 to-transparent",
       ].join(" ")}
@@ -285,11 +304,11 @@ export default function Navbar({ favoriteCount = 0 }) {
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
           <VerdoraIcon
-            className={`h-8 w-auto transition-colors duration-500 ${scrolled ? "text-primary" : "text-white"}`}
+            className={`h-8 w-auto transition-colors duration-500 ${solid ? "text-primary" : "text-white"}`}
           />
           <span
             className={`font-display-lg text-headline-md tracking-tight transition-colors duration-500 ${
-              scrolled ? "text-primary" : "text-white"
+              solid ? "text-primary" : "text-white"
             }`}
           >
             Verdora
@@ -307,8 +326,8 @@ export default function Navbar({ favoriteCount = 0 }) {
                   className={[
                     "text-[10px] lg:text-[11px] font-label-sm uppercase tracking-[0.1em] lg:tracking-[0.14em] whitespace-nowrap transition-colors duration-200 relative group",
                     active
-                      ? scrolled ? "text-primary" : "text-white"
-                      : scrolled
+                      ? solid ? "text-primary" : "text-white"
+                      : solid
                       ? "text-neutral-600 hover:text-primary"
                       : "text-white/80 hover:text-white",
                   ].join(" ")}
@@ -335,8 +354,8 @@ export default function Navbar({ favoriteCount = 0 }) {
               className={[
                 "text-[10px] lg:text-[11px] font-label-sm uppercase tracking-[0.1em] lg:tracking-[0.14em] whitespace-nowrap transition-colors duration-200 relative group inline-flex items-center gap-1",
                 resourcesActive
-                  ? scrolled ? "text-primary" : "text-white"
-                  : scrolled
+                  ? solid ? "text-primary" : "text-white"
+                  : solid
                   ? "text-neutral-600 hover:text-primary"
                   : "text-white/80 hover:text-white",
               ].join(" ")}
@@ -395,7 +414,7 @@ export default function Navbar({ favoriteCount = 0 }) {
               aria-expanded={searchOpen}
               onClick={() => (searchOpen ? closeSearch() : openSearch())}
               className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-                scrolled ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
+                solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
               }`}
             >
               {searchOpen ? <X size={18} /> : <Search size={18} />}
@@ -461,7 +480,7 @@ export default function Navbar({ favoriteCount = 0 }) {
             href="/favorites"
             aria-label={`Favorites (${favoriteCount})`}
             className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              scrolled ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
+              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
             }`}
           >
             <Heart size={18} />
@@ -477,7 +496,7 @@ export default function Navbar({ favoriteCount = 0 }) {
             href="/jardin"
             aria-label={`${t("garden")} (${dueCount})`}
             className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              scrolled ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
+              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
             }`}
           >
             <Sprout size={18} />
@@ -489,16 +508,16 @@ export default function Navbar({ favoriteCount = 0 }) {
           </Link>
 
           <span className="w-px h-5 bg-outline-variant/40" />
-          <CartIndicator variant={scrolled ? "dark" : "light"} />
+          <CartIndicator variant={solid ? "dark" : "light"} />
 
-          <LanguageSwitcher variant={scrolled ? "dark" : "light"} />
+          <LanguageSwitcher variant={solid ? "dark" : "light"} />
 
           <Link
             href="/login"
             aria-label="Espace pro"
             title="Espace pro"
             className={`w-9 h-9 flex items-center justify-center opacity-40 hover:opacity-100 transition-all duration-500 ${
-              scrolled ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
+              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
             }`}
           >
             <User size={16} />
@@ -512,18 +531,18 @@ export default function Navbar({ favoriteCount = 0 }) {
             aria-label="Search"
             onClick={() => (searchOpen ? closeSearch() : openSearch())}
             className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              scrolled ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
+              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
             }`}
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
-          <CartIndicator variant={scrolled ? "dark" : "light"} />
+          <CartIndicator variant={solid ? "dark" : "light"} />
           <button
             type="button"
             aria-label="Menu"
             onClick={() => setMobileOpen((v) => !v)}
             className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              scrolled ? "text-primary" : "text-white"
+              solid ? "text-primary" : "text-white"
             }`}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
