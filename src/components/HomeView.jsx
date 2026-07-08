@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
-import { ArrowRight, Stethoscope, Sparkles, MapPin } from "lucide-react";
+import { ArrowRight, Stethoscope, Sparkles, MapPin, Truck, Store } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -116,6 +116,7 @@ function SectionHeader({ eyebrow, title, href, ctaLabel }) {
 }
 
 /* ── Carte-aperçu d'une pépinière (compacte, pour la Home) ── */
+/* ── Carte-aperçu d'une pépinière (compacte, pour la Home) ── */
 function NurseryPreviewCard({ nursery, tm, tg }) {
   const inStock = countInStock(nursery);
   const imgSrc =
@@ -125,49 +126,51 @@ function NurseryPreviewCard({ nursery, tm, tg }) {
   return (
     <Link
       href={`/marketplace/${nursery.id}`}
-      className="group block bg-white border border-outline-variant hover:border-primary hover:shadow-lg transition-all"
+      className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-[0_24px_60px_-24px_rgba(5,25,14,0.30)] hover:border-secondary-fixed-dim hover:-translate-y-1"
     >
-      <div className="relative h-40 overflow-hidden">
+      {/* Visuel */}
+      <div className="relative aspect-[5/4] overflow-hidden bg-surface-container-low">
         <Image
           src={imgSrc}
           alt={nursery.name}
           fill
           sizes="(min-width: 768px) 33vw, 100vw"
-          className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        {nursery.governorate && (
-          <span className="absolute top-3 left-3 px-3 py-1 bg-white/95 text-primary font-label-sm text-[10px] uppercase tracking-[0.14em]">
-            {tg(nursery.governorate)}
+        <div className="absolute inset-0 bg-gradient-to-t from-primary/55 via-primary/10 to-transparent" />
+
+        {/* Localisation en surimpression */}
+        {(nursery.city || nursery.governorate) && (
+          <span className="absolute bottom-4 start-4 end-4 inline-flex items-center gap-1.5 text-white text-xs font-medium tracking-wide">
+            <MapPin size={13} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">
+              {[nursery.city, nursery.governorate && tg(nursery.governorate)]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
           </span>
         )}
+
+        {/* Pastille flèche au survol */}
+        <span className="absolute top-4 end-4 w-9 h-9 rounded-full bg-surface-container-lowest/95 text-primary flex items-center justify-center opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+          <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+        </span>
       </div>
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-headline-md text-[1.1rem] font-light text-primary leading-tight">
-            {nursery.name}
-          </h3>
-          <ArrowRight
-            size={16}
-            aria-hidden="true"
-            className="text-secondary mt-1 shrink-0 group-hover:translate-x-1 transition-transform"
-          />
-        </div>
-        {nursery.city && (
-          <p className="flex items-center gap-1.5 text-on-surface-variant font-body-md text-body-sm mt-1.5">
-            <MapPin size={13} aria-hidden="true" className="text-secondary" />
-            {nursery.city}
-          </p>
-        )}
-        <div className="flex items-center gap-3 mt-4 font-label-sm text-[10px] uppercase tracking-[0.12em]">
-          <span className="text-on-surface-variant">
-            {tm("inStockCount", { count: inStock })}
-          </span>
-          <span
-            className={
-              nursery.delivery ? "text-on-tertiary-container" : "text-secondary"
-            }
-          >
+
+      {/* Contenu */}
+      <div className="flex flex-col flex-grow p-5 md:p-6">
+        <h3 className="font-headline-lg text-xl leading-snug text-primary mb-4 group-hover:text-secondary transition-colors">
+          {nursery.name}
+        </h3>
+
+        {/* Pied : livraison + stock */}
+        <div className="mt-auto pt-4 border-t border-outline-variant/30 flex items-center gap-3 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] font-medium text-on-secondary-container bg-secondary-fixed/50 px-3 py-1.5 rounded-full">
+            {nursery.delivery ? <Truck size={13} aria-hidden="true" /> : <Store size={13} aria-hidden="true" />}
             {nursery.delivery ? tm("delivers") : tm("pickupOnly")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] text-on-surface-variant">
+            {tm("inStockCount", { count: inStock })}
           </span>
         </div>
       </div>
