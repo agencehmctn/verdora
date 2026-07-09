@@ -113,7 +113,7 @@ export default function RarePage() {
   };
  const socials = [
     { href: "https://www.instagram.com/verdora.plant", icon: InstagramIcon, label: "Instagram" },
-    { href: "#", icon: FacebookIcon, label: "Facebook" },
+    { href: "https://www.facebook.com/profile.php?id=61591510781985", icon: FacebookIcon, label: "Facebook" },
   ];
   return (
     <>

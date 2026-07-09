@@ -122,16 +122,16 @@ export default function NurseryDetail({ nursery }) {
     other: "Accessoire",
   };
 
-  /* -- Puce d'etat de stock, en surimpression sur l'image (style Bloom) -- */
+  /* -- Puce d'etat de stock, toujours en haut a gauche (fixe, non-RTL) -- */
   const StockBadge = ({ inStock }) =>
     inStock ? (
-      <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] font-medium text-secondary bg-surface-container-lowest/95 backdrop-blur px-2.5 py-1 rounded-full shadow-sm">
-        <Check size={12} strokeWidth={2.5} />
+      <span className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.1em] font-medium text-secondary bg-surface-container-lowest/95 backdrop-blur px-2 py-0.5 rounded-full shadow-sm">
+        <Check size={10} strokeWidth={2.5} />
         {t("inStock")}
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] font-medium text-on-surface-variant/80 bg-surface-container-lowest/95 backdrop-blur px-2.5 py-1 rounded-full shadow-sm">
-        <X size={12} strokeWidth={2.5} />
+      <span className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.1em] font-medium text-on-surface-variant/80 bg-surface-container-lowest/95 backdrop-blur px-2 py-0.5 rounded-full shadow-sm">
+        <X size={10} strokeWidth={2.5} />
         {t("outOfStock")}
       </span>
     );
@@ -141,15 +141,15 @@ export default function NurseryDetail({ nursery }) {
       {/* ==========================================================
           HERO -- bande vert profond avec identite de la pepiniere.
       ========================================================== */}
-      <div className="relative overflow-hidden bg-primary-container text-primary-fixed pt-28 md:pt-32 pb-40 md:pb-48">
+      <div className="relative overflow-hidden bg-primary-container text-primary-fixed pt-24 sm:pt-28 md:pt-32 pb-32 sm:pb-40 md:pb-48">
         <LeafPattern className="pointer-events-none absolute -top-10 -end-10 w-72 h-72 text-primary-fixed/10 rotate-12" />
         <LeafPattern className="pointer-events-none absolute bottom-0 start-1/4 w-56 h-56 text-primary-fixed/[0.06] -rotate-6" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-primary/30" />
 
-        <div className="relative px-6 md:px-margin-desktop max-w-container-max mx-auto">
+        <div className="relative px-4 sm:px-6 md:px-margin-desktop max-w-container-max mx-auto">
           <Link
             href="/marketplace"
-            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-primary-fixed/70 hover:text-primary-fixed transition-colors mb-10"
+            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-primary-fixed/70 hover:text-primary-fixed transition-colors mb-8 sm:mb-10"
           >
             <ArrowLeft size={14} className="rtl:rotate-180" />
             {t("backToList")}
@@ -160,7 +160,7 @@ export default function NurseryDetail({ nursery }) {
             {tGov(nursery.governorate)}
           </div>
 
-          <h1 className="font-display-lg text-[2.4rem] md:text-[3.5rem] leading-[1.05] font-light text-primary-fixed max-w-3xl">
+          <h1 className="font-display-lg text-[1.9rem] sm:text-[2.4rem] md:text-[3.5rem] leading-[1.05] font-light text-primary-fixed max-w-3xl">
             {name}
           </h1>
 
@@ -176,8 +176,8 @@ export default function NurseryDetail({ nursery }) {
       {/* ==========================================================
           CORPS
       ========================================================== */}
-      <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto -mt-28 md:-mt-32 relative">
-        <div className="grid lg:grid-cols-3 gap-8 lg:gap-10">
+      <div className="px-4 sm:px-6 md:px-margin-desktop max-w-container-max mx-auto -mt-24 sm:-mt-28 md:-mt-32 relative">
+        <div className="grid lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
           {/* Colonne gauche : carte identite flottante */}
           <div className="lg:col-span-1">
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 shadow-[0_24px_70px_-20px_rgba(5,25,14,0.28)] overflow-hidden lg:sticky lg:top-28">
@@ -191,8 +191,8 @@ export default function NurseryDetail({ nursery }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/25 to-transparent" />
               </div>
 
-              <div className="p-6 md:p-7">
-                <p className="text-on-surface-variant leading-relaxed mb-6">
+              <div className="p-5 sm:p-6 md:p-7">
+                <p className="text-on-surface-variant leading-relaxed mb-6 text-sm sm:text-base">
                   {isAr ? nursery.descriptionAr : nursery.description}
                 </p>
 
@@ -275,24 +275,24 @@ export default function NurseryDetail({ nursery }) {
           {/* Colonne droite : stock + accessoires */}
           <div className="lg:col-span-2 lg:pt-32">
             {/* -- Plantes -- */}
-            <div className="flex items-baseline justify-between mb-6 gap-4">
-              <h2 className="font-headline-lg text-2xl md:text-[1.75rem] text-primary">
+            <div className="flex items-baseline justify-between mb-5 sm:mb-6 gap-4">
+              <h2 className="font-headline-lg text-xl sm:text-2xl md:text-[1.75rem] text-primary">
                 {t("availablePlants", { count: offers.length })}
               </h2>
               <span className="hidden sm:block h-px flex-grow bg-outline-variant/50" />
             </div>
 
-            {/* Grille de cartes verticales style Bloom */}
-            <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+            {/* Grille de cartes verticales style Bloom, plus dense et responsive */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-4">
               {offers.map((offer) => (
                 <div
                   key={offer.plantId}
-                  className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-3 transition-all hover:shadow-[0_18px_40px_-18px_rgba(5,25,14,0.25)] hover:border-secondary-fixed-dim hover:-translate-y-0.5"
+                  className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-2.5 sm:p-3 transition-all hover:shadow-[0_18px_40px_-18px_rgba(5,25,14,0.25)] hover:border-secondary-fixed-dim hover:-translate-y-0.5"
                 >
                   {/* Photo en grand cadre clair arrondi */}
                   <Link
                     href={`/plant/${offer.plant.id}`}
-                    className="relative block aspect-square rounded-xl overflow-hidden bg-surface-container-low mb-3"
+                    className="relative block aspect-square rounded-lg overflow-hidden bg-surface-container-low mb-2.5"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -306,7 +306,7 @@ export default function NurseryDetail({ nursery }) {
                       alt={offer.plant.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="absolute top-2.5 start-2.5">
+                    <span className="absolute top-2 left-2">
                       <StockBadge inStock={offer.inStock} />
                     </span>
                   </Link>
@@ -314,23 +314,23 @@ export default function NurseryDetail({ nursery }) {
                   {/* Nom */}
                   <Link
                     href={`/plant/${offer.plant.id}`}
-                    className="font-headline-lg text-base md:text-lg leading-snug text-primary hover:text-secondary transition-colors line-clamp-1 px-1"
+                    className="font-headline-lg text-sm sm:text-base leading-snug text-primary hover:text-secondary transition-colors line-clamp-1 px-0.5"
                   >
                     {offer.plant.name}
                   </Link>
                   {offer.size && (
-                    <span className="text-xs text-on-surface-variant mb-2 px-1">
+                    <span className="text-[11px] sm:text-xs text-on-surface-variant mb-1.5 px-0.5">
                       {offer.size}
                     </span>
                   )}
 
                   {/* Prix + bouton action rond (style Bloom) */}
-                  <div className="mt-auto flex items-center justify-between gap-2 px-1 pt-1">
+                  <div className="mt-auto flex items-center justify-between gap-2 px-0.5 pt-1">
                     <span className="flex items-baseline gap-1">
-                      <span className="font-display-lg text-xl md:text-2xl leading-none text-primary">
+                      <span className="font-display-lg text-lg sm:text-xl leading-none text-primary">
                         {offer.price}
                       </span>
-                      <span className="text-[10px] uppercase tracking-[0.1em] text-on-surface-variant/70">
+                      <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.1em] text-on-surface-variant/70">
                         {t("currency")}
                       </span>
                     </span>
@@ -351,21 +351,21 @@ export default function NurseryDetail({ nursery }) {
             {/* -- Accessoires -- */}
             {accessories.length > 0 && (
               <>
-                <div className="flex items-baseline justify-between mb-6 mt-14 gap-4">
-                  <h2 className="font-headline-lg text-2xl md:text-[1.75rem] text-primary">
+                <div className="flex items-baseline justify-between mb-5 sm:mb-6 mt-12 sm:mt-14 gap-4">
+                  <h2 className="font-headline-lg text-xl sm:text-2xl md:text-[1.75rem] text-primary">
                     {t("accessories")}
                   </h2>
                   <span className="hidden sm:block h-px flex-grow bg-outline-variant/50" />
                 </div>
 
-                <div className="grid grid-cols-2 xl:grid-cols-3 gap-4 md:gap-5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-4">
                   {accessories.map((acc) => (
                     <div
                       key={acc.id}
-                      className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 rounded-2xl p-3 transition-all hover:shadow-[0_18px_40px_-18px_rgba(5,25,14,0.25)] hover:border-secondary-fixed-dim hover:-translate-y-0.5"
+                      className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 rounded-xl p-2.5 sm:p-3 transition-all hover:shadow-[0_18px_40px_-18px_rgba(5,25,14,0.25)] hover:border-secondary-fixed-dim hover:-translate-y-0.5"
                     >
                       {/* Visuel */}
-                      <div className="relative aspect-square rounded-xl overflow-hidden bg-surface-container-low mb-3 flex items-center justify-center text-on-surface-variant/40">
+                      <div className="relative aspect-square rounded-lg overflow-hidden bg-surface-container-low mb-2.5 flex items-center justify-center text-on-surface-variant/40">
                         {acc.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -374,28 +374,28 @@ export default function NurseryDetail({ nursery }) {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <Package size={30} />
+                          <Package size={26} />
                         )}
-                        <span className="absolute top-2.5 start-2.5">
+                        <span className="absolute top-2 left-2">
                           <StockBadge inStock={acc.inStock} />
                         </span>
                       </div>
 
                       {/* Nom + categorie */}
-                      <span className="font-headline-lg text-base md:text-lg leading-snug text-primary line-clamp-1 px-1">
+                      <span className="font-headline-lg text-sm sm:text-base leading-snug text-primary line-clamp-1 px-0.5">
                         {acc.name}
                       </span>
-                      <span className="text-[10px] uppercase tracking-[0.1em] text-on-surface-variant/70 mb-2 px-1">
+                      <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.1em] text-on-surface-variant/70 mb-1.5 px-0.5">
                         {ACC_LABELS[acc.category] || acc.category}
                       </span>
 
                       {/* Prix + bouton action rond */}
-                      <div className="mt-auto flex items-center justify-between gap-2 px-1 pt-1">
+                      <div className="mt-auto flex items-center justify-between gap-2 px-0.5 pt-1">
                         <span className="flex items-baseline gap-1">
-                          <span className="font-display-lg text-xl md:text-2xl leading-none text-primary">
+                          <span className="font-display-lg text-lg sm:text-xl leading-none text-primary">
                             {acc.price}
                           </span>
-                          <span className="text-[10px] uppercase tracking-[0.1em] text-on-surface-variant/70">
+                          <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.1em] text-on-surface-variant/70">
                             {t("currency")}
                           </span>
                         </span>

@@ -47,7 +47,18 @@ function FacebookIcon() {
     </svg>
   );
 }
-
+function TikTokIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="w-4 h-4"
+      aria-hidden="true"
+    >
+      <path d="M16.6 5.82c-.9-.98-1.4-2.25-1.4-3.57h-3.03v13.9c0 1.55-1.26 2.8-2.8 2.8a2.8 2.8 0 0 1 0-5.6c.28 0 .55.04.8.12V10.5a5.9 5.9 0 0 0-.8-.06 5.85 5.85 0 1 0 5.85 5.85V9.68a8.94 8.94 0 0 0 5.24 1.68V8.34a5.6 5.6 0 0 1-3.86-2.52z" />
+    </svg>
+  );
+}
 /* Liens repris exactement de la Navbar */
 const footerSections = [
   {
@@ -72,7 +83,8 @@ const footerSections = [
 
 const socials = [
   { href: "https://www.instagram.com/verdora.plant", icon: InstagramIcon, label: "Instagram" },
-  { href: "#", icon: FacebookIcon, label: "Facebook" },
+  { href: "https://www.facebook.com/profile.php?id=61591510781985", icon: FacebookIcon, label: "Facebook" },
+ { href: "https://www.tiktok.com/@verdora.tunisie", icon: TikTokIcon, label: "TikTok" },
 ];
 
 const legalLinks = [
