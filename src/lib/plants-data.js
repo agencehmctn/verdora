@@ -20,7 +20,8 @@ export async function getPublishedPlants() {
       "badge": null,
       light,
       watering,
-      care
+      care,
+      "content": { "heroDescription": content.fr.heroDescription }
     }`
   );
 
@@ -47,7 +48,8 @@ export async function getRecentPlants(limit = 8) {
       flowering,
       "image": coalesce(image.asset->originalFilename, imageFileName),
       "imageUrl": image.asset->url,
-      light, watering, care
+      light, watering, care,
+      "content": { "heroDescription": content.fr.heroDescription }
     }`,
     { limit }
   );
@@ -93,7 +95,8 @@ export async function getPlantBySlug(slug) {
       flowering,
       "image": coalesce(image.asset->originalFilename, imageFileName),
       "imageUrl": image.asset->url,
-      light, watering, care
+      light, watering, care,
+      "content": { "heroDescription": content.fr.heroDescription }
     }`,
     { cat: plant.category, slug }
   );

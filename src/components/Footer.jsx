@@ -82,7 +82,7 @@ const footerSections = [
 ];
 
 const socials = [
-  { href: "https://www.instagram.com/verdora.plant", icon: InstagramIcon, label: "Instagram" },
+  { href: "https://www.instagram.com/verdora.tn", icon: InstagramIcon, label: "Instagram" },
   { href: "https://www.facebook.com/profile.php?id=61591510781985", icon: FacebookIcon, label: "Facebook" },
  { href: "https://www.tiktok.com/@verdora.tunisie", icon: TikTokIcon, label: "TikTok" },
 ];

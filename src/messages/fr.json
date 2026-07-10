@@ -91,6 +91,9 @@
     "loadMore": "Voir plus",
 "showLess": "Voir moins"
   },
+  
+ 
+
   "Filter": {
     "categoryLabel": "Catégorie",
     "filter": "Filtrer",
@@ -150,6 +153,8 @@
 },
 
   "Card": {
+      "close": "Fermer",
+    "viewDetails": "Voir la fiche complète",
     "origin": "Origine",
     "light": "Lumière",
     "watering": "Arrosage",
