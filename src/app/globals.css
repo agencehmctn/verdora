@@ -152,3 +152,43 @@ h1,
   background-color: #ff5546;
   color: #ffffff;
 }
+@keyframes leaf-breathe {
+  0%, 100% { transform: scale(1);    opacity: 1;   }
+  50%      { transform: scale(0.82); opacity: 0.55; }
+}
+@keyframes leaf-ping {
+  0%   { transform: scale(1);   opacity: 0.45; }
+  70%  { transform: scale(2.6); opacity: 0;    }
+  100% { transform: scale(2.6); opacity: 0;    }
+}
+.animate-leaf-breathe { animation: leaf-breathe 2.8s ease-in-out infinite; }
+.animate-leaf-ping    { animation: leaf-ping 2.8s cubic-bezier(0,0,.2,1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-leaf-breathe, .animate-leaf-ping { animation: none; }
+}
+/* ── Point de spécimen vivant ── */
+@keyframes spec-breathe {
+  0%, 100% { transform: scale(1);    opacity: 1;   }
+  50%      { transform: scale(0.82); opacity: 0.6;  }
+}
+@keyframes spec-ping {
+  0%   { transform: scale(1);   opacity: 0.5; }
+  70%  { transform: scale(2.6); opacity: 0;   }
+  100% { transform: scale(2.6); opacity: 0;   }
+}
+.animate-spec-breathe { animation: spec-breathe 2.8s ease-in-out infinite; }
+.animate-spec-ping    { animation: spec-ping 2.8s cubic-bezier(0,0,.2,1) infinite; }
+
+/* ── Indice de scroll du hero ── */
+@keyframes scroll-hint {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(200%);  }
+}
+.animate-scroll-hint { animation: scroll-hint 2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spec-breathe,
+  .animate-spec-ping,
+  .animate-scroll-hint { animation: none; }
+}

@@ -9,8 +9,15 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * Wrap any block to fade + slide it in fluidly as it scrolls into view.
+ * Wrap any block to fade + slide it in as it scrolls into view.
  * variant="up" (default) slides up from below, "fade" only fades in.
+ *
+ * Correctifs :
+ * - once:true → l'anim se joue une fois puis libère le trigger.
+ * - ScrollTrigger.refresh() au montage → recalcule les positions une
+ *   fois que le hero et les images sont posés (sinon les blocs déjà
+ *   visibles au chargement restent à opacity:0).
+ * - prefers-reduced-motion respecté (état final immédiat).
  */
 export default function Reveal({
   children,
@@ -23,6 +30,15 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (prefersReduced) {
+      gsap.set(el, { opacity: 1, y: 0 });
+      return;
+    }
 
     const fromY = variant === "up" ? 24 : 0;
 
@@ -37,8 +53,9 @@ export default function Reveal({
         ease: "power3.out",
         scrollTrigger: {
           trigger: el,
-          start: "top 85%",
+          start: "top 88%",
           toggleActions: "play none none none",
+          once: true,
         },
       }
     );
