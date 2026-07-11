@@ -1423,6 +1423,8 @@
     "today": "السقي اليوم",
     "inDays": "بعد {count} يوم"
   },
+  "lastWateredLabel": "تسقيت نهار",
+"nextWateringLabel": "الجاي:",
   "emptyTitle": "حديقتك فارغة",
   "emptyText": "أضف نباتات من صفحاتها لمتابعة سقيها وعدم نسيانها أبداً.",
   "browseCollection": "تصفح المجموعة"

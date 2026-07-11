@@ -1529,6 +1529,9 @@
     "today": "À arroser aujourd'hui",
     "inDays": "Dans {count} j"
   },
+ "lastWateredLabel": "Arrosé le",
+"nextWateringLabel": "Prochain :",
+  "overdueSummary": "{count, plural, one {# plante a besoin d'eau} other {# plantes ont besoin d'eau}}",
   "emptyTitle": "Votre jardin est vide",
   "emptyText": "Ajoutez des plantes depuis leur fiche pour suivre leur arrosage et ne plus jamais oublier.",
   "browseCollection": "Parcourir la collection"

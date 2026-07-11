@@ -105,34 +105,31 @@ export function recommendPlants(products, answers) {
 
   const matchLight = (p) => {
     if (!light) return true;
-    // map souple : plusieurs valeurs de fiche tombent dans un même seau
     const lightBuckets = {
       low: ["low", "lowToBright", "moderate", "dappledShade"],
       brightIndirect: ["brightIndirect", "lowToBright", "moderate"],
       fullSun: ["fullSun"],
     };
-    return (lightBuckets[light] || []).includes(p.light);
+    return (lightBuckets[light] || []).includes(p.light.labelKey);
   };
 
   const matchWatering = (p) => {
     if (!watering) return true;
-    return p.watering === watering;
+    return p.watering.labelKey === watering;
   };
 
   const matchCare = (p) => {
     if (!care || care === "any") return true;
-    return p.care === care;
+    return p.care.level === care;
   };
 
   let results = products.filter(
     (p) => matchLight(p) && matchWatering(p) && matchCare(p)
   );
 
-  // Relâche "care" si trop peu de résultats
   if (results.length < 3) {
     results = products.filter((p) => matchLight(p) && matchWatering(p));
   }
-  // Relâche "watering" en dernier recours
   if (results.length < 3) {
     results = products.filter((p) => matchLight(p));
   }

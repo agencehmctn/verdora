@@ -1425,6 +1425,8 @@
     "today": "Water today",
     "inDays": "In {count} d"
   },
+  "lastWateredLabel": "Last watered",
+  "nextWateringLabel": "Next watering",
   "emptyTitle": "Your garden is empty",
   "emptyText": "Add plants from their page to track watering and never forget again.",
   "browseCollection": "Browse the collection"
