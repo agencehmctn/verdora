@@ -40,9 +40,11 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
     ? Math.min(...sellers.map((s) => s.price ?? Infinity))
     : null;
 
+  // Effet parallax souris — désactivé sur écrans tactiles / petits écrans.
   useEffect(() => {
     const el = heroImgRef.current;
     if (!el) return;
+    if (window.matchMedia("(max-width: 767px)").matches) return;
     const onMove = (e) => {
       const x = (e.clientX - window.innerWidth / 2) * 0.008;
       const y = (e.clientY - window.innerHeight / 2) * 0.008;
@@ -74,18 +76,24 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
     { n: "03", title: c.tip3Title, body: c.tip3Body },
   ].filter((tip) => tip.title || tip.body);
 
+  // Taille de titre adaptative selon la longueur du nom.
+  const titleSizeClass =
+    plant.name.length > 16
+      ? "text-3xl sm:text-4xl md:text-5xl"
+      : "text-display-lg-mobile md:text-display-lg";
+
   return (
     <>
       <Navbar favoriteCount={favoriteCount} />
       <main className="pt-24 overflow-x-hidden">
 
         {/* ── Hero ── */}
-        <section className="relative px-6 md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-gutter items-center min-h-[720px]">
-          <div ref={heroTextRef} className="md:col-span-5 order-2 md:order-1 flex flex-col gap-6">
+        <section className="relative px-6 md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-gutter items-center py-12 md:py-0 md:min-h-[720px]">
+          <div ref={heroTextRef} className="md:col-span-5 order-2 md:order-1 flex flex-col gap-5 md:gap-6 relative z-10">
             <button
               data-item
               onClick={() => router.back()}
-              className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors w-fit mb-2"
+              className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors w-fit mb-1 md:mb-2"
             >
               <ArrowLeft size={15} />
               <span className="font-label-sm text-label-sm uppercase tracking-widest">{t("collection")}</span>
@@ -95,7 +103,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               <span className="inline-block font-label-sm text-label-sm uppercase tracking-widest text-white bg-on-tertiary-container px-3 py-1 mb-4">
                 {plant.category === "indoor" ? t("categoryIndoor") : t("categoryOutdoor")}
               </span>
-              <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary mb-4 leading-tight">
+              <h1 className={`font-display-lg ${titleSizeClass} text-primary mb-4 leading-tight break-words hyphens-auto`}>
                 {plant.name}
               </h1>
               {c.heroDescription && (
@@ -113,11 +121,11 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               </div>
             )}
 
-            <div data-item className="mt-2 flex flex-wrap items-center gap-4">
+            <div data-item className="mt-2 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
               <button
                 onClick={() => toggle(plant.id)}
                 className={[
-                  "group flex items-center gap-4 px-12 py-5 font-label-sm text-label-sm uppercase tracking-widest shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all",
+                  "group flex items-center justify-center gap-3 md:gap-4 px-8 md:px-12 py-4 md:py-5 font-label-sm text-label-sm uppercase tracking-widest shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all",
                   favorite ? "bg-primary text-white" : "bg-on-tertiary-container text-white",
                 ].join(" ")}
               >
@@ -130,25 +138,32 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
             </div>
           </div>
 
-          <div className="md:col-span-7 order-1 md:order-2 relative h-[420px] md:h-[560px]">
-            <div className="absolute inset-0 bg-gradient-to-br from-secondary-container/40 via-primary-container/30 to-transparent rounded-full blur-[120px] -z-10 translate-x-20" />
-            <div ref={heroImgRef} className="w-[90%] h-[90%] transition-transform duration-75 ease-out">
-              <Image src={imgSrc(plant)} alt={plant.name} fill priority className="object-contain drop-shadow-2xl" />
+          <div className="md:col-span-7 order-1 md:order-2 relative w-full h-[300px] sm:h-[420px] md:h-[560px]">
+            <div className="absolute inset-0 bg-gradient-to-br from-secondary-container/40 via-primary-container/30 to-transparent rounded-full blur-[80px] md:blur-[120px] -z-10 translate-x-10 md:translate-x-20" />
+            <div ref={heroImgRef} className="w-full md:w-[90%] h-full md:h-[90%] transition-transform duration-75 ease-out">
+              <Image
+                src={imgSrc(plant)}
+                alt={plant.name}
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 55vw"
+                className="object-contain drop-shadow-2xl"
+              />
             </div>
           </div>
         </section>
 
         {/* ── 2e SECTION : Boutiques qui vendent cette plante ── */}
         {sellers.length > 0 && (
-          <section className="relative py-20 md:py-24 bg-gradient-to-b from-primary-container/40 to-background overflow-hidden">
+          <section className="relative py-16 md:py-24 bg-gradient-to-b from-primary-container/40 to-background overflow-hidden">
             <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto relative">
-              <Reveal className="mb-12 flex items-end justify-between flex-wrap gap-4">
+              <Reveal className="mb-10 md:mb-12 flex items-end justify-between flex-wrap gap-4">
                 <div>
                   <span className="inline-flex items-center gap-2 font-label-sm text-[11px] uppercase tracking-[0.22em] text-on-tertiary-container mb-3">
                     <ShoppingBag size={14} />
                     Acheter cette plante
                   </span>
-                  <h2 className="font-display-lg text-[1.6rem] md:text-[2.4rem] font-light tracking-[-0.01em] text-primary">
+                  <h2 className="font-display-lg text-[1.4rem] sm:text-[1.6rem] md:text-[2.4rem] font-light tracking-[-0.01em] text-primary">
                     Disponible chez {sellers.length} pépinière{sellers.length > 1 ? "s" : ""}
                   </h2>
                 </div>
@@ -160,7 +175,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 </Link>
               </Reveal>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
                 {sellers.map((s, i) => {
                   const isBest = s.price === bestPrice;
                   return (
@@ -178,8 +193,8 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                           </span>
                         )}
 
-                        <div className="p-6 flex flex-col flex-grow">
-                          <h3 className="font-headline-md text-[1.2rem] font-light text-primary mb-1.5 pr-20">
+                        <div className="p-5 md:p-6 flex flex-col flex-grow">
+                          <h3 className="font-headline-md text-[1.1rem] md:text-[1.2rem] font-light text-primary mb-1.5 pr-20 break-words">
                             {s.nurseryName}
                           </h3>
 
@@ -227,21 +242,21 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
         )}
 
         {/* ── Care Profile ── */}
-        <section className="bg-surface-container-lowest py-24">
+        <section className="bg-surface-container-lowest py-16 md:py-24">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <Reveal className="mb-16 text-center">
+            <Reveal className="mb-10 md:mb-16 text-center">
               <h2 className="font-headline-lg text-headline-lg text-primary mb-4">{t("careProfileTitle")}</h2>
               <p className="font-body-md text-body-md text-on-surface-variant">{t("careProfileSubtitle")}</p>
             </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-gutter">
               {careCards.map(({ icon: Icon, label, value, color, bg }, i) => (
                 <Reveal key={label} delay={i * 0.1}>
-                  <div className="p-8 bg-background border border-outline-variant/30 hover:shadow-xl hover:-translate-y-1 transition-all group">
-                    <span className={`inline-flex items-center justify-center w-12 h-12 rounded-full ${bg} mb-5`}>
+                  <div className="p-5 md:p-8 h-full bg-background border border-outline-variant/30 hover:shadow-xl hover:-translate-y-1 transition-all group">
+                    <span className={`inline-flex items-center justify-center w-11 h-11 md:w-12 md:h-12 rounded-full ${bg} mb-4 md:mb-5`}>
                       <Icon size={20} className={color} />
                     </span>
                     <h3 className="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant mb-2">{label}</h3>
-                    <p className="font-headline-md text-headline-md text-primary">{value}</p>
+                    <p className="font-headline-md text-[1.05rem] md:text-headline-md text-primary break-words">{value}</p>
                     <div className="h-px w-0 group-hover:w-full bg-on-tertiary-container transition-all duration-500 mt-4" />
                   </div>
                 </Reveal>
@@ -252,20 +267,26 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
 
         {/* ── Story ── */}
         {(c.storyTitle || c.storyParagraph1 || c.storyParagraph2 || c.quote) && (
-          <section className="py-32 px-6 md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
+          <section className="py-16 md:py-32 px-6 md:px-margin-desktop max-w-container-max mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-24 items-center">
             <Reveal>
-              <div className="relative h-[560px] overflow-hidden rounded-sm">
-                <Image src={imgSrc(plant)} alt={`${plant.name} — détail`} fill className="object-cover grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl" />
+              <div className="relative h-[340px] sm:h-[440px] md:h-[560px] overflow-hidden rounded-sm">
+                <Image
+                  src={imgSrc(plant)}
+                  alt={`${plant.name} — détail`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 45vw"
+                  className="object-cover grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl"
+                />
               </div>
             </Reveal>
-            <Reveal delay={0.15} className="flex flex-col gap-8">
-              {c.storyTitle && <h2 className="font-display-lg text-headline-lg text-primary">{c.storyTitle}</h2>}
-              <div className="space-y-6">
+            <Reveal delay={0.15} className="flex flex-col gap-6 md:gap-8">
+              {c.storyTitle && <h2 className="font-display-lg text-[1.6rem] md:text-headline-lg text-primary break-words">{c.storyTitle}</h2>}
+              <div className="space-y-5 md:space-y-6">
                 {c.storyParagraph1 && <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">{c.storyParagraph1}</p>}
                 {c.storyParagraph2 && <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">{c.storyParagraph2}</p>}
               </div>
               {c.quote && (
-                <blockquote className="mt-4 p-8 border-l-4 border-on-tertiary-container bg-gradient-to-r from-primary-container/40 to-transparent italic text-primary font-headline-md">
+                <blockquote className="mt-2 md:mt-4 p-6 md:p-8 border-l-4 border-on-tertiary-container bg-gradient-to-r from-primary-container/40 to-transparent italic text-primary font-headline-md">
                   &quot;{c.quote}&quot;
                 </blockquote>
               )}
@@ -275,16 +296,16 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
 
         {/* ── Styling Tips ── */}
         {stylingTips.length > 0 && (
-          <section className="py-24 bg-gradient-to-br from-primary to-on-tertiary-container text-white">
+          <section className="py-16 md:py-24 bg-gradient-to-br from-primary to-on-tertiary-container text-white">
             <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-16">
                 {stylingTips.map(({ n, title, body }, i) => (
                   <Reveal key={n} delay={i * 0.15}>
-                    <span className="inline-block font-display-lg text-5xl font-light text-white/25 mb-4">{n}</span>
-                    <h4 className="font-label-sm text-label-sm uppercase tracking-[0.2em] text-white/70 mb-4">
+                    <span className="inline-block font-display-lg text-4xl md:text-5xl font-light text-white/25 mb-3 md:mb-4">{n}</span>
+                    <h4 className="font-label-sm text-label-sm uppercase tracking-[0.2em] text-white/70 mb-3 md:mb-4">
                       {t("stylingTipLabel", { n })}
                     </h4>
-                    {title && <p className="font-headline-md text-headline-md mb-4 text-white">{title}</p>}
+                    {title && <p className="font-headline-md text-headline-md mb-3 md:mb-4 text-white">{title}</p>}
                     {body && <p className="text-white/80 font-body-md">{body}</p>}
                   </Reveal>
                 ))}
@@ -294,12 +315,12 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
         )}
 
         {/* ── CTA ── */}
-        <section className="py-40 text-center px-6">
+        <section className="py-20 md:py-40 text-center px-6">
           <Reveal className="max-w-2xl mx-auto">
-            <h2 className="font-display-lg text-headline-lg text-primary mb-8">{t("ctaTitle")}</h2>
+            <h2 className="font-display-lg text-[1.7rem] md:text-headline-lg text-primary mb-6 md:mb-8">{t("ctaTitle")}</h2>
             <button
               onClick={() => toggle(plant.id)}
-              className="group relative inline-flex items-center gap-4 px-16 py-6 bg-on-tertiary-container text-white font-label-sm text-label-sm uppercase tracking-[0.3em] overflow-hidden transition-all"
+              className="group relative inline-flex items-center gap-3 md:gap-4 px-10 md:px-16 py-5 md:py-6 bg-on-tertiary-container text-white font-label-sm text-label-sm uppercase tracking-[0.2em] md:tracking-[0.3em] overflow-hidden transition-all"
             >
               <span className="relative z-10">{favorite ? t("added") : t("ctaAdopt")}</span>
               <Heart size={16} className={`relative z-10 transition-transform group-hover:scale-125 ${favorite ? "fill-white" : ""}`} />
@@ -310,12 +331,12 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
 
         {/* ── Plantes similaires ── */}
         {similar.length > 0 && (
-          <section className="py-24 px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <Reveal className="mb-16 text-center">
+          <section className="py-16 md:py-24 px-6 md:px-margin-desktop max-w-container-max mx-auto">
+            <Reveal className="mb-10 md:mb-16 text-center">
               <h2 className="font-headline-lg text-headline-lg text-primary mb-4">{t("similarTitle")}</h2>
               <p className="font-body-md text-body-md text-on-surface-variant">{t("similarSubtitle")}</p>
             </Reveal>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-16 max-w-3xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 md:gap-x-12 gap-y-12 md:gap-y-16 max-w-3xl mx-auto">
               {similar.map((p) => (
                 <CollectionCard
                   key={p.id}

@@ -1,28 +1,114 @@
 "use client";
 
 // src/app/[locale]/dashboard/collection/AdminPlantsManager.jsx
-// Liste éditable des plantes (admin) : modifier (nom, catégorie, statut,
-// photo), basculer publié/retiré, supprimer. Tout via la route admin.
+// Liste éditable des plantes (admin) : recherche, modifier TOUS les champs
+// (base + entretien + contenu éditorial FR + photo), basculer publié/retiré,
+// supprimer. Tout via la route admin /api/admin/plants/update.
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Trash2, Check, X, Eye, EyeOff, ImagePlus, Loader2 } from "lucide-react";
+import {
+  Pencil, Trash2, Check, X, Eye, EyeOff, ImagePlus, Loader2, Search,
+} from "lucide-react";
 
 const MAX_BYTES = 1 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+
+const ORIGINS = [
+  "west-africa", "central-america", "south-america", "south-africa",
+  "cuba-florida", "southeast-asia", "madagascar", "arabian-peninsula",
+  "brazil", "china", "australia", "mediterranean", "taiwan", "mexico",
+  "east-africa", "tropical-worldwide", "tropical-africa",
+];
+
+const LIGHT_LABELS = [
+  ["brightIndirect", "Lumière vive indirecte"],
+  ["moderate", "Modérée"],
+  ["fullSun", "Plein soleil"],
+  ["dappledShade", "Ombre tachetée"],
+  ["lowToBright", "Faible à vive"],
+];
+const WATERING_LABELS = [
+  ["weekly", "Hebdomadaire"],
+  ["biWeekly", "Bimensuel"],
+  ["mistingOnly", "Brumisation uniquement"],
+  ["rarely", "Rarement"],
+];
+
+const FR_FIELDS = [
+  "heroDescription", "storyTitle", "storyParagraph1", "storyParagraph2",
+  "quote", "tip1Title", "tip1Body", "tip2Title", "tip2Body", "tip3Title", "tip3Body",
+];
 
 function PlantRow({ plant }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Champs de base
   const [name, setName] = useState(plant.name);
   const [category, setCategory] = useState(plant.category || "");
   const [status, setStatus] = useState(plant.status);
+  const [origin, setOrigin] = useState("");
+  const [flowering, setFlowering] = useState(false);
+
+  // Entretien
+  const [lightLevel, setLightLevel] = useState("");
+  const [lightLabelKey, setLightLabelKey] = useState("");
+  const [wateringLevel, setWateringLevel] = useState("");
+  const [wateringLabelKey, setWateringLabelKey] = useState("");
+  const [careLevel, setCareLevel] = useState("");
+
+  // Contenu éditorial FR
+  const [fr, setFr] = useState(() =>
+    Object.fromEntries(FR_FIELDS.map((k) => [k, ""]))
+  );
+
+  // Photo
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(plant.imageUrl || null);
   const fileRef = useRef(null);
+
+  const setFrField = (key) => (e) =>
+    setFr((prev) => ({ ...prev, [key]: e.target.value }));
+
+  // Ouvre l'édition + charge la plante complète depuis l'API.
+  const openEdit = async () => {
+    setEditing(true);
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/plants/get?id=${encodeURIComponent(plant._id)}`);
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || "Chargement impossible."); return; }
+      const p = data.plant || {};
+      setName(p.name || "");
+      setCategory(p.category || "");
+      setStatus(p.status || "pending");
+      setOrigin(p.origin || "");
+      setFlowering(!!p.flowering);
+      setLightLevel(p.light?.level || "");
+      setLightLabelKey(p.light?.labelKey || "");
+      setWateringLevel(p.watering?.level || "");
+      setWateringLabelKey(p.watering?.labelKey || "");
+      setCareLevel(p.care?.level || "");
+      const cfr = p.content?.fr || {};
+      setFr(Object.fromEntries(FR_FIELDS.map((k) => [k, cfr[k] || ""])));
+      if (p.imageUrl) setPreview(p.imageUrl);
+    } catch {
+      setError("Erreur serveur.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const closeEdit = () => {
+    setEditing(false);
+    setError("");
+    setFile(null);
+  };
 
   const pickFile = (e) => {
     const f = e.target.files?.[0];
@@ -45,6 +131,14 @@ function PlantRow({ plant }) {
       fd.append("name", name.trim());
       fd.append("category", category);
       fd.append("status", status);
+      fd.append("origin", origin);
+      fd.append("flowering", String(flowering));
+      if (lightLevel) fd.append("lightLevel", lightLevel);
+      fd.append("lightLabelKey", lightLabelKey);
+      if (wateringLevel) fd.append("wateringLevel", wateringLevel);
+      fd.append("wateringLabelKey", wateringLabelKey);
+      if (careLevel) fd.append("careLevel", careLevel);
+      FR_FIELDS.forEach((k) => fd.append(`content.fr.${k}`, fr[k]));
       if (file) fd.append("file", file);
 
       const res = await fetch("/api/admin/plants/update", { method: "POST", body: fd });
@@ -86,57 +180,186 @@ function PlantRow({ plant }) {
     }
   };
 
+  // ── Mode édition complet ──
   if (editing) {
     return (
-      <div className="px-5 py-4 bg-surface-container-low border-l-2 border-primary">
-        <div className="flex items-start gap-4">
-          {/* Photo */}
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="w-16 h-16 rounded-lg overflow-hidden border border-outline-variant flex items-center justify-center shrink-0 text-on-surface-variant"
-          >
-            {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="" className="w-full h-full object-cover" />
-            ) : <ImagePlus size={18} />}
-          </button>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickFile} className="hidden" />
+      <div className="px-5 py-5 bg-surface-container-low border-l-2 border-primary">
+        {loading ? (
+          <div className="flex items-center gap-2 text-on-surface-variant text-sm py-6">
+            <Loader2 size={16} className="animate-spin" /> Chargement…
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col md:flex-row gap-5">
+              {/* Photo */}
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  className="w-28 h-28 rounded-lg overflow-hidden border border-outline-variant flex items-center justify-center text-on-surface-variant hover:border-primary"
+                >
+                  {preview ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={preview} alt="" className="w-full h-full object-cover" />
+                  ) : <ImagePlus size={20} />}
+                </button>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={pickFile}
+                  className="hidden"
+                />
+              </div>
 
-          <div className="flex-1 flex flex-col gap-2">
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
-              placeholder="Nom"
-            />
-            <div className="flex gap-2">
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
-                <option value="">— Catégorie —</option>
-                <option value="indoor">Intérieur</option>
-                <option value="outdoor">Extérieur</option>
-              </select>
-              <select value={status} onChange={(e) => setStatus(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
-                <option value="published">Publié</option>
-                <option value="pending">Retiré</option>
-              </select>
+              {/* Champs de base */}
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Nom *"
+                  className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">— Catégorie —</option>
+                  <option value="indoor">Intérieur</option>
+                  <option value="outdoor">Extérieur</option>
+                </select>
+
+                <select value={status} onChange={(e) => setStatus(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="published">Publié</option>
+                  <option value="pending">Retiré</option>
+                </select>
+
+                <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">— Origine —</option>
+                  {ORIGINS.map((o) => <option key={o} value={o}>{o}</option>)}
+                </select>
+
+                <label className="flex items-center gap-2 text-sm text-on-surface-variant">
+                  <input type="checkbox" checked={flowering} onChange={(e) => setFlowering(e.target.checked)} />
+                  Plante à fleurs
+                </label>
+
+                {/* Entretien */}
+                <select value={lightLevel} onChange={(e) => setLightLevel(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">Lumière — niveau</option>
+                  <option value="low">Faible</option>
+                  <option value="medium">Moyen</option>
+                  <option value="high">Élevé</option>
+                </select>
+                <select value={lightLabelKey} onChange={(e) => setLightLabelKey(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">Lumière — libellé</option>
+                  {LIGHT_LABELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+
+                <select value={wateringLevel} onChange={(e) => setWateringLevel(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">Arrosage — niveau</option>
+                  <option value="low">Faible</option>
+                  <option value="medium">Moyen</option>
+                  <option value="high">Élevé</option>
+                </select>
+                <select value={wateringLabelKey} onChange={(e) => setWateringLabelKey(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">Arrosage — libellé</option>
+                  {WATERING_LABELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+
+                <select value={careLevel} onChange={(e) => setCareLevel(e.target.value)} className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm bg-white">
+                  <option value="">Entretien</option>
+                  <option value="easy">Facile</option>
+                  <option value="moderate">Modéré</option>
+                  <option value="expert">Expert</option>
+                </select>
+              </div>
             </div>
-            {error && <p className="text-xs text-red-700">{error}</p>}
-          </div>
 
-          <div className="flex gap-2 shrink-0">
-            <button type="button" disabled={busy} onClick={save} className="inline-flex items-center gap-1 px-3 py-2 bg-primary text-white text-[11px] uppercase tracking-wide disabled:opacity-50">
-              {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Enregistrer
-            </button>
-            <button type="button" disabled={busy} onClick={() => { setEditing(false); setError(""); }} className="inline-flex items-center justify-center w-8 h-8 border border-outline-variant text-on-surface-variant">
-              <X size={14} />
-            </button>
-          </div>
-        </div>
+            {/* Contenu éditorial FR */}
+            <div className="mt-5 border-t border-outline-variant/50 pt-4">
+              <p className="text-[10px] uppercase tracking-wide text-on-surface-variant mb-3">
+                Contenu éditorial (FR)
+              </p>
+              <div className="grid grid-cols-1 gap-3">
+                <textarea
+                  value={fr.heroDescription}
+                  onChange={setFrField("heroDescription")}
+                  placeholder="Description héro"
+                  rows={2}
+                  className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+                />
+                <input
+                  value={fr.storyTitle}
+                  onChange={setFrField("storyTitle")}
+                  placeholder="Titre de l'histoire"
+                  className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+                <textarea
+                  value={fr.storyParagraph1}
+                  onChange={setFrField("storyParagraph1")}
+                  placeholder="Paragraphe 1"
+                  rows={2}
+                  className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+                />
+                <textarea
+                  value={fr.storyParagraph2}
+                  onChange={setFrField("storyParagraph2")}
+                  placeholder="Paragraphe 2"
+                  rows={2}
+                  className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+                />
+                <input
+                  value={fr.quote}
+                  onChange={setFrField("quote")}
+                  placeholder="Citation"
+                  className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input
+                      value={fr[`tip${n}Title`]}
+                      onChange={setFrField(`tip${n}Title`)}
+                      placeholder={`Astuce ${n} — titre`}
+                      className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    />
+                    <textarea
+                      value={fr[`tip${n}Body`]}
+                      onChange={setFrField(`tip${n}Body`)}
+                      placeholder={`Astuce ${n} — texte`}
+                      rows={2}
+                      className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {error && <p className="text-xs text-red-700 mt-3">{error}</p>}
+
+            <div className="flex gap-2 mt-5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={save}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary text-white text-[11px] uppercase tracking-wide disabled:opacity-50"
+              >
+                {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} Enregistrer
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={closeEdit}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-outline-variant text-on-surface-variant text-[11px] uppercase tracking-wide"
+              >
+                <X size={13} /> Annuler
+              </button>
+            </div>
+          </>
+        )}
       </div>
     );
   }
 
+  // ── Ligne compacte ──
   return (
     <div className="flex items-center justify-between gap-4 px-5 py-4">
       <div className="flex items-center gap-3 min-w-0">
@@ -163,7 +386,7 @@ function PlantRow({ plant }) {
         <button type="button" disabled={busy} onClick={quickToggleStatus} title={plant.status === "published" ? "Retirer du public" : "Publier"} className="inline-flex items-center justify-center w-9 h-9 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50">
           {plant.status === "published" ? <Eye size={15} /> : <EyeOff size={15} />}
         </button>
-        <button type="button" onClick={() => setEditing(true)} title="Modifier" className="inline-flex items-center justify-center w-9 h-9 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low">
+        <button type="button" onClick={openEdit} title="Modifier" className="inline-flex items-center justify-center w-9 h-9 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low">
           <Pencil size={14} />
         </button>
         <ConfirmDelete onConfirm={remove} busy={busy} />
@@ -193,14 +416,43 @@ function ConfirmDelete({ onConfirm, busy }) {
 }
 
 export default function AdminPlantsManager({ plants }) {
-  if (!plants || plants.length === 0) {
-    return <p className="text-on-surface-variant py-12">Aucune plante.</p>;
-  }
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return plants || [];
+    return (plants || []).filter((p) =>
+      p.name?.toLowerCase().includes(q) ||
+      p.slug?.toLowerCase().includes(q) ||
+      p.category?.toLowerCase().includes(q)
+    );
+  }, [plants, query]);
+
   return (
-    <div className="border border-outline-variant bg-white divide-y divide-outline-variant/50">
-      {plants.map((p) => (
-        <PlantRow key={p._id} plant={p} />
-      ))}
+    <div>
+      {/* Barre de recherche */}
+      <div className="relative mb-5">
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Rechercher une plante (nom, slug, catégorie)…"
+          className="w-full pl-10 pr-4 py-3 border border-outline-variant bg-white text-sm focus:outline-none focus:border-primary"
+        />
+      </div>
+
+      {!filtered.length ? (
+        <p className="text-on-surface-variant py-12">
+          {query ? "Aucune plante ne correspond." : "Aucune plante."}
+        </p>
+      ) : (
+        <div className="border border-outline-variant bg-white divide-y divide-outline-variant/50">
+          {filtered.map((p) => (
+            <PlantRow key={p._id} plant={p} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

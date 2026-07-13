@@ -1,10 +1,8 @@
 // src/app/api/admin/plants/update/route.js
-// Admin : modifier une plante (nom, catégorie, statut) OU sa photo,
-// OU la supprimer. Reçoit un FormData (pour permettre l'upload photo).
-//
-//   action "update" : met à jour name / category / status (+ photo option.)
-//   action "delete" : supprime la plante
-//
+// Admin : créer / modifier / supprimer une plante (+ photo).
+//   action "create" : nouvelle plante (toutes infos + contenu FR + photo)
+//   action "update" : met à jour tous les champs (+ contenu FR + photo)
+//   action "delete" : supprime la plante (+ ses offres)
 // Sécurité : requireAdmin.
 
 import { NextResponse } from "next/server";
@@ -13,6 +11,44 @@ import { sanityWrite, sanityReadFresh } from "@/lib/sanity";
 
 const MAX_BYTES = 1 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+const LEVELS = ["low", "medium", "high"];
+const CARE_LEVELS = ["easy", "moderate", "expert"];
+const ORIGINS = [
+  "west-africa", "central-america", "south-america", "south-africa",
+  "cuba-florida", "southeast-asia", "madagascar", "arabian-peninsula",
+  "brazil", "china", "australia", "mediterranean", "taiwan", "mexico",
+  "east-africa", "tropical-worldwide", "tropical-africa",
+];
+
+// Champs de contenu éditorial FR.
+const FR_FIELDS = [
+  "heroDescription", "storyTitle", "storyParagraph1", "storyParagraph2",
+  "quote", "tip1Title", "tip1Body", "tip2Title", "tip2Body", "tip3Title", "tip3Body",
+];
+
+function slugify(str) {
+  return str
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+// Upload d'une image de FormData → renvoie une référence d'asset Sanity.
+async function uploadImage(file, fallbackName) {
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    throw { status: 400, message: "Format : JPG, PNG ou WebP." };
+  }
+  if (file.size > MAX_BYTES) {
+    throw { status: 400, message: "Image trop lourde : 1 Mo max." };
+  }
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const asset = await sanityWrite.assets.upload("image", buffer, {
+    filename: file.name || fallbackName || "plant",
+    contentType: file.type,
+  });
+  return { _type: "image", asset: { _type: "reference", _ref: asset._id } };
+}
 
 export async function POST(req) {
   try {
@@ -29,6 +65,71 @@ export async function POST(req) {
   }
 
   const action = formData.get("action");
+
+  // ── Création ── (avant la vérification plantId, car il n'y en a pas)
+  if (action === "create") {
+    const name = (formData.get("name") || "").toString().trim();
+    if (!name) {
+      return NextResponse.json({ error: "Le nom est requis." }, { status: 400 });
+    }
+
+    const category = (formData.get("category") || "indoor").toString();
+    const status = (formData.get("status") || "published").toString();
+    const origin = (formData.get("origin") || "").toString();
+    const flowering = formData.get("flowering") === "true";
+
+    const lightLevel = (formData.get("lightLevel") || "medium").toString();
+    const lightLabelKey = (formData.get("lightLabelKey") || "").toString();
+    const wateringLevel = (formData.get("wateringLevel") || "medium").toString();
+    const wateringLabelKey = (formData.get("wateringLabelKey") || "").toString();
+    const careLevel = (formData.get("careLevel") || "easy").toString();
+
+    // Contenu éditorial FR — TOUS les champs.
+    const fr = {};
+    for (const key of FR_FIELDS) {
+      const val = (formData.get(key) || "").toString().trim();
+      if (val) fr[key] = val;
+    }
+
+    const doc = {
+      _type: "plant",
+      name,
+      slug: { _type: "slug", current: slugify(name) },
+      category: ["indoor", "outdoor"].includes(category) ? category : "indoor",
+      status: ["published", "pending"].includes(status) ? status : "published",
+      flowering,
+      light: {
+        level: LEVELS.includes(lightLevel) ? lightLevel : "medium",
+        ...(lightLabelKey && { labelKey: lightLabelKey }),
+      },
+      watering: {
+        level: LEVELS.includes(wateringLevel) ? wateringLevel : "medium",
+        ...(wateringLabelKey && { labelKey: wateringLabelKey }),
+      },
+      care: { level: CARE_LEVELS.includes(careLevel) ? careLevel : "easy" },
+      ...(ORIGINS.includes(origin) && { origin }),
+      ...(Object.keys(fr).length && { content: { fr } }),
+    };
+
+    // Photo optionnelle.
+    const file = formData.get("file");
+    if (file && typeof file.arrayBuffer === "function" && file.size > 0) {
+      try {
+        doc.image = await uploadImage(file, slugify(name));
+      } catch (e) {
+        return NextResponse.json({ error: e.message }, { status: e.status || 500 });
+      }
+    }
+
+    try {
+      const created = await sanityWrite.create(doc);
+      return NextResponse.json({ ok: true, action: "created", id: created._id });
+    } catch {
+      return NextResponse.json({ error: "Échec de la création." }, { status: 500 });
+    }
+  }
+
+  // ── À partir d'ici : update / delete, qui exigent un plantId ──
   const plantId = formData.get("plantId");
 
   if (!plantId) {
@@ -46,8 +147,6 @@ export async function POST(req) {
 
   // ── Suppression ──
   if (action === "delete") {
-    // On supprime aussi les offres qui pointent vers cette plante
-    // (sinon elles deviennent orphelines).
     const offerIds = await sanityReadFresh.fetch(
       `*[_type == "offer" && plant._ref == $id]._id`,
       { id: plantId }
@@ -65,37 +164,55 @@ export async function POST(req) {
 
   // ── Mise à jour ──
   if (action === "update") {
+    const patch = {};
+
     const name = (formData.get("name") || "").toString().trim();
     const category = (formData.get("category") || "").toString().trim();
     const status = (formData.get("status") || "").toString().trim();
-    const file = formData.get("file"); // optionnel
+    const origin = (formData.get("origin") || "").toString().trim();
 
-    const patch = {};
     if (name) patch.name = name;
     if (["indoor", "outdoor"].includes(category)) patch.category = category;
     if (["published", "pending"].includes(status)) patch.status = status;
+    if (ORIGINS.includes(origin)) patch.origin = origin;
+    if (formData.has("flowering")) patch.flowering = formData.get("flowering") === "true";
+
+    // Niveaux + labelKey
+    const lightLevel = (formData.get("lightLevel") || "").toString();
+    const lightLabelKey = (formData.get("lightLabelKey") || "").toString();
+    const wateringLevel = (formData.get("wateringLevel") || "").toString();
+    const wateringLabelKey = (formData.get("wateringLabelKey") || "").toString();
+    const careLevel = (formData.get("careLevel") || "").toString();
+
+    if (LEVELS.includes(lightLevel)) {
+      patch.light = { level: lightLevel, ...(lightLabelKey && { labelKey: lightLabelKey }) };
+    }
+    if (LEVELS.includes(wateringLevel)) {
+      patch.watering = { level: wateringLevel, ...(wateringLabelKey && { labelKey: wateringLabelKey }) };
+    }
+    if (CARE_LEVELS.includes(careLevel)) {
+      patch.care = { level: careLevel };
+    }
+
+    // Contenu éditorial FR — on met à jour uniquement les clés envoyées.
+    for (const key of FR_FIELDS) {
+      if (formData.has(`content.fr.${key}`)) {
+        patch[`content.fr.${key}`] = (formData.get(`content.fr.${key}`) || "").toString();
+      }
+    }
 
     // Photo optionnelle.
-    if (file && typeof file.arrayBuffer === "function") {
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        return NextResponse.json({ error: "Format : JPG, PNG ou WebP." }, { status: 400 });
+    const file = formData.get("file");
+    if (file && typeof file.arrayBuffer === "function" && file.size > 0) {
+      try {
+        patch.image = await uploadImage(file, "plant");
+      } catch (e) {
+        return NextResponse.json({ error: e.message }, { status: e.status || 500 });
       }
-      if (file.size > MAX_BYTES) {
-        return NextResponse.json({ error: "Image trop lourde : 1 Mo max." }, { status: 400 });
-      }
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const asset = await sanityWrite.assets.upload("image", buffer, {
-        filename: file.name || "plant",
-        contentType: file.type,
-      });
-      patch.image = { _type: "image", asset: { _type: "reference", _ref: asset._id } };
     }
 
     if (Object.keys(patch).length === 0) {
       return NextResponse.json({ error: "Rien à mettre à jour." }, { status: 400 });
-    }
-    if ("name" in patch && !patch.name) {
-      return NextResponse.json({ error: "Le nom ne peut pas être vide." }, { status: 400 });
     }
 
     await sanityWrite.patch(plantId).set(patch).commit();

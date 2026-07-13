@@ -1,12 +1,11 @@
 "use client";
 import Image from "next/image";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Search, Heart, Menu, X, User, ChevronDown, Sprout } from "lucide-react";
 import { gsap } from "gsap";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { plants } from "@/lib/collection";
 import CartIndicator from "@/components/CartIndicator";
 import { useGarden } from "@/hooks/useGarden";
 import { getWateringStatus } from "@/lib/garden-storage";
@@ -66,6 +65,7 @@ export default function Navbar({ favoriteCount = 0 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mobileResourcesOpen, setMobileResourcesOpen] = useState(false);
@@ -80,11 +80,8 @@ export default function Navbar({ favoriteCount = 0 }) {
   // Mode couleur de la navbar selon la page
   // Seules les pages listées ci-dessous possèdent un grand hero
   // sombre qui justifie une navbar transparente (texte blanc).
-  // Sur toutes les autres pages (fond clair), la navbar démarre
-  // directement en mode opaque (texte foncé) pour rester lisible.
-  // NB : avec next-intl, `pathname` est déjà délocalisé ("/" et non "/fr").
   // ────────────────────────────────────────────────────────────
-  const darkHeroRoutes = ["/"]; // ← ajoutez ici les autres pages à hero sombre
+  const darkHeroRoutes = ["/"];
   const hasDarkHero = darkHeroRoutes.includes(pathname);
 
   // Nombre de plantes à arroser (aujourd'hui + en retard)
@@ -132,11 +129,31 @@ export default function Navbar({ favoriteCount = 0 }) {
     return () => ctx.revert();
   }, [mobileOpen]);
 
-  // Filtrage des plantes
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return plants.filter((p) => p.name.toLowerCase().includes(q));
+  // Recherche des plantes via l'API Sanity (débouncée).
+  useEffect(() => {
+    const q = query.trim();
+    if (!q) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setResults([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/plants/search?q=${encodeURIComponent(q)}`, {
+          signal: ctrl.signal,
+        });
+        const data = await res.json();
+        setResults(data.plants || []);
+        setActiveIndex(-1);
+      } catch {
+        // requête annulée : on ignore
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [query]);
 
   // Ouvre la recherche
@@ -148,12 +165,12 @@ export default function Navbar({ favoriteCount = 0 }) {
   const closeSearch = () => {
     setSearchOpen(false);
     setQuery("");
+    setResults([]);
     setActiveIndex(-1);
   };
 
   useEffect(() => {
     if (searchOpen) {
-      // focus après le rendu (desktop ou mobile selon le viewport)
       requestAnimationFrame(() => {
         const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
         if (isDesktop) {
@@ -172,7 +189,7 @@ export default function Navbar({ favoriteCount = 0 }) {
     }
   }, [searchOpen]);
 
-  // Fermer au clic extérieur (prend en compte desktop ET mobile)
+  // Fermer au clic extérieur (desktop ET mobile)
   useEffect(() => {
     if (!searchOpen) return;
     const onClickOutside = (e) => {
@@ -212,6 +229,7 @@ export default function Navbar({ favoriteCount = 0 }) {
 
   // Ferme le dropdown au changement de page
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setResourcesOpen(false);
   }, [pathname]);
 
@@ -252,11 +270,6 @@ export default function Navbar({ favoriteCount = 0 }) {
 
   const resourcesActive = resourceLinks.some((l) => pathname === l.href);
 
-  // ────────────────────────────────────────────────────────────
-  // État visuel réel de la navbar.
-  //   isTransparent → navbar transparente, texte blanc (hero sombre en haut)
-  //   solid         → navbar opaque, texte foncé (par scroll OU page claire)
-  // ────────────────────────────────────────────────────────────
   const isTransparent = hasDarkHero && !scrolled;
   const solid = !isTransparent;
 
@@ -272,8 +285,11 @@ export default function Navbar({ favoriteCount = 0 }) {
       ].join(" ")}
     >
       <span className="w-10 h-10 rounded-md overflow-hidden bg-surface-container-low shrink-0 relative">
-        <Image
-          src={`/images/${plant.image}.webp`}
+      <Image
+          src={
+            plant.imageUrl ||
+            `/images/${encodeURIComponent(plant.name)}.webp`
+          }
           alt={plant.name}
           fill
           sizes="40px"
@@ -432,10 +448,7 @@ export default function Navbar({ favoriteCount = 0 }) {
                     ref={searchInputRef}
                     type="text"
                     value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setActiveIndex(-1);
-                    }}
+                    onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={onSearchKeyDown}
                     placeholder={t("searchPlaceholder")}
                     className="flex-grow bg-transparent border-none outline-none text-sm text-primary placeholder:text-on-surface-variant"
@@ -546,7 +559,6 @@ export default function Navbar({ favoriteCount = 0 }) {
             }`}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-            {/* Pastille : des tâches jardin sont dues */}
             {!mobileOpen && dueCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 bg-on-tertiary-container w-2.5 h-2.5 rounded-full" />
             )}
@@ -563,10 +575,7 @@ export default function Navbar({ favoriteCount = 0 }) {
               ref={mobileSearchInputRef}
               type="text"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActiveIndex(-1);
-              }}
+              onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onSearchKeyDown}
               placeholder={t("searchPlaceholder")}
               className="flex-grow bg-transparent border-none outline-none text-sm text-primary placeholder:text-on-surface-variant"
@@ -594,10 +603,10 @@ export default function Navbar({ favoriteCount = 0 }) {
 
       {/* Mobile menu (< lg) */}
       {mobileOpen && (
-      <div
-  ref={mobileMenuRef}
-  className="lg:hidden bg-background/98 backdrop-blur-md border-t border-outline-variant/30 px-6 pt-6 pb-10 flex flex-col max-h-[calc(100vh-5rem)] overflow-y-auto"
->
+        <div
+          ref={mobileMenuRef}
+          className="lg:hidden bg-background/98 backdrop-blur-md border-t border-outline-variant/30 px-6 pt-6 pb-10 flex flex-col max-h-[calc(100vh-5rem)] overflow-y-auto"
+        >
           {/* Liens simples */}
           <div className="flex flex-col">
             {links.map(({ href, label }, i) => {
@@ -738,7 +747,7 @@ export default function Navbar({ favoriteCount = 0 }) {
           {/* Actions */}
           <div data-menu-item className="mt-8 pt-6 border-t border-outline-variant/20 flex flex-col gap-6">
             <div className="flex items-center justify-between gap-4">
-            <LanguageSwitcher variant="dark" inline  />
+              <LanguageSwitcher variant="dark" inline />
             </div>
             <Link
               href="/login"

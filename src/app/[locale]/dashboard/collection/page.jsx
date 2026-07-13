@@ -1,5 +1,5 @@
 // src/app/[locale]/dashboard/collection/page.jsx
-// Admin : gérer les plantes (modifier, retirer/publier, supprimer).
+// Admin : gérer les plantes (créer, modifier, retirer/publier, supprimer).
 // Affiche TOUTES les plantes (published + pending) pour pouvoir agir.
 
 import { redirect } from "next/navigation";
@@ -9,6 +9,7 @@ import { sanityReadFresh } from "@/lib/sanity";
 import { Link } from "@/i18n/navigation";
 import { ArrowLeft } from "lucide-react";
 import AdminPlantsManager from "./AdminPlantsManager";
+import AdminPlantCreate from "./AdminPlantCreate";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Collection" };
@@ -56,6 +57,7 @@ export default async function AdminCollectionPage({ params }) {
           </p>
         </header>
 
+        <AdminPlantCreate />
         <AdminPlantsManager plants={plants} />
       </div>
     </main>
