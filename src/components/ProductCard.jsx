@@ -12,8 +12,8 @@ export default function ProductCard({ product, isFavorite, onToggleFavorite, Fav
     (product.image ? `/images/${product.image}.webp` : "/images/placeholder.webp");
 
   return (
-    <div className="group">
-      <div className="relative aspect-[3/4] overflow-hidden mb-6 bg-surface-container-low">
+    <div className="group flex flex-col h-full">
+      <div className="relative aspect-[3/4] overflow-hidden mb-5 bg-surface-container-low">
         <Image
           src={imgSrc}
           alt={t("imageAlt", { name: product.name })}
@@ -36,13 +36,25 @@ export default function ProductCard({ product, isFavorite, onToggleFavorite, Fav
           />
         </div>
       </div>
-      <h3 className="font-headline-md text-[20px] text-primary">
+
+      {/* Titre — 2 lignes max, hauteur réservée, casse les noms longs */}
+      <h3
+        title={product.name}
+        className="font-headline-md text-base md:text-[19px] leading-snug text-primary
+                   line-clamp-2 min-h-[2.6em]
+                   [overflow-wrap:anywhere] hyphens-auto
+                   transition-colors group-hover:text-secondary"
+      >
         {product.name}
       </h3>
-      <div className="flex justify-between items-center mt-2">
-        <span className="font-label-sm text-[10px] uppercase tracking-widest bg-secondary-container text-on-secondary-container px-2 py-0.5">
-          {product.tag}
-        </span>
+
+      {/* Pied de carte — toujours collé en bas */}
+      <div className="mt-auto pt-3 flex justify-between items-center">
+        {product.tag && (
+          <span className="font-label-sm text-[10px] uppercase tracking-widest bg-secondary-container text-on-secondary-container px-2 py-0.5">
+            {product.tag}
+          </span>
+        )}
       </div>
     </div>
   );
