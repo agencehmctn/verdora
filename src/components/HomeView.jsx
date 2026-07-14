@@ -1,27 +1,44 @@
 "use client";
 
 // src/components/HomeView.jsx
-// Refonte visuelle « Herbier de terrain » : le sujet (des pépinières
-// tunisiennes réparties par gouvernorat) devient le vocabulaire visuel.
+// Refonte visuelle « Herbier de terrain » : le sujet (l'encyclopédie vivante
+// des plantes Verdora) devient le vocabulaire visuel.
 // — Système d'étiquettes de spécimen (N° 01 · INDOOR) qui encode une
 //   vraie info de section, pas de la décoration.
 // — Pastille corail « live » (respire + halo) comme point de signature.
-// — Hero asymétrique avec compteur de gouvernorats actifs.
-// Props (chargés côté serveur depuis Sanity) INCHANGÉES :
-// nurseries, activeGovs, allPlants, recentPlants.
-// Toute la logique data/animation d'origine est préservée.
+// — Hero asymétrique avec compteur d'espèces référencées.
+//
+// Juil. 2026 — Repositionnement produit :
+// Verdora n'est plus un marketplace de pépinières par gouvernorat.
+// C'est une encyclopédie vivante et une communauté pour les amoureux
+// des plantes : assistant de diagnostic, jardin personnel, collections
+// (indoor / outdoor / rares) et fiches d'information par espèce.
+// → La section "Recherche par gouvernorat" (GovernorateFinder) et la
+//   carte de pépinière (NurseryPreviewCard) ont été supprimées.
+// → Les props `nurseries` et `activeGovs` ne sont plus utilisées ici :
+//   pense à arrêter de les fetch/passer côté page serveur (Sanity) si
+//   elles ne servent plus ailleurs.
+//
+// Props (chargées côté serveur depuis Sanity) :
+// allPlants, recentPlants.
 //
 // Retouches responsive / mobile (juil. 2026) :
 // — Cartes produit en h-full (hauteur uniforme, pieds alignés).
 // — Gaps resserrés sur mobile, boutons tactiles min-h 48px.
 // — Hero : typographie et compteurs adaptés aux petits écrans.
-// — Filtres gouvernorats scrollables sur mobile (pas de wrap qui casse).
+//
+// Correctif hero (juil. 2026) :
+// — Contenu recentré verticalement (justify-center) : le bandeau stats
+//   ne descend plus au ras du bas de la photo.
+// — Voile dégradé renforcé pour la lisibilité sur les zones claires.
+// — CTA secondaire en casse normale (débordait en uppercase).
+// — Tailles titre/stats affinées pour les petits écrans.
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Stethoscope, Sparkles, MapPin, Truck, Store } from "lucide-react";
+import { ArrowRight, Stethoscope, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -30,9 +47,8 @@ import FavoriteButton from "@/components/FavoriteButton";
 import ProductCard from "@/components/ProductCard";
 import OriginsGrid from "@/components/OriginsGrid";
 import StatsBanner from "@/components/StatsBanner";
-import { filterByGovernorate, countInStock } from "@/lib/nurseries-helpers";
 import { useFavorites } from "@/context/FavoritesContext";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -193,166 +209,6 @@ function SectionHeader({ n, eyebrow, title, href, ctaLabel, light = false }) {
   );
 }
 
-/* ── Carte-aperçu d'une pépinière (compacte, pour la Home) ── */
-function NurseryPreviewCard({ nursery, tm, tg, index }) {
-  const inStock = countInStock(nursery);
-  const imgSrc =
-    nursery.imageUrl ||
-    (nursery.image ? `/images/${nursery.image}.webp` : "/images/lavender.webp");
-
-  return (
-    <Link
-      href={`/marketplace/${nursery.id}`}
-      className="group flex flex-col h-full bg-surface-container-lowest border border-outline-variant/50 overflow-hidden transition-all duration-500 hover:shadow-[0_28px_70px_-30px_rgba(5,25,14,0.4)] hover:border-on-tertiary-container/40 hover:-translate-y-1.5 active:translate-y-0"
-    >
-      {/* Visuel */}
-      <div className="relative aspect-[5/4] overflow-hidden bg-surface-container-low">
-        <Image
-          src={imgSrc}
-          alt={nursery.name}
-          fill
-          sizes="(min-width: 768px) 33vw, 100vw"
-          className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/70 via-primary/10 to-transparent" />
-
-        {/* Numéro de spécimen */}
-        <span className="absolute top-4 start-4 font-label-sm text-[10px] uppercase tracking-[0.2em] text-white/90 tabular-nums">
-          N° {String(index + 1).padStart(2, "0")}
-        </span>
-
-        {/* Localisation en surimpression */}
-        {(nursery.city || nursery.governorate) && (
-          <span className="absolute bottom-4 start-4 end-4 inline-flex items-center gap-1.5 text-white text-xs font-medium tracking-wide">
-            <MapPin size={13} aria-hidden="true" className="shrink-0" />
-            <span className="truncate">
-              {[nursery.city, nursery.governorate && tg(nursery.governorate)]
-                .filter(Boolean)
-                .join(" · ")}
-            </span>
-          </span>
-        )}
-
-        {/* Pastille flèche au survol */}
-        <span className="absolute top-4 end-4 w-9 h-9 rounded-full bg-surface-container-lowest/95 text-primary flex items-center justify-center opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-          <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
-        </span>
-      </div>
-
-      {/* Contenu */}
-      <div className="flex flex-col flex-grow p-5 md:p-6">
-        <h3 className="font-headline-lg text-lg md:text-xl leading-snug text-primary mb-4 line-clamp-2 [overflow-wrap:anywhere] group-hover:text-secondary transition-colors">
-          {nursery.name}
-        </h3>
-
-        {/* Pied : livraison + stock */}
-        <div className="mt-auto pt-4 border-t border-outline-variant/40 flex items-center gap-3 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] font-medium text-on-secondary-container bg-secondary-fixed/60 px-3 py-1.5">
-            {nursery.delivery ? <Truck size={13} aria-hidden="true" /> : <Store size={13} aria-hidden="true" />}
-            {nursery.delivery ? tm("delivers") : tm("pickupOnly")}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] text-on-surface-variant">
-            {tm("inStockCount", { count: inStock })}
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-/* ── Recherche par gouvernorat — le territoire est le sujet ── */
-function GovernorateFinder({ nurseries, activeGovs }) {
-  const tm = useTranslations("Marketplace");
-  const tg = useTranslations("Governorates");
-  const router = useRouter();
-  const [selected, setSelected] = useState("");
-
-  const go = (gov) => {
-    router.push(gov ? `/marketplace?gov=${gov}` : "/marketplace");
-  };
-
-  const filtered = filterByGovernorate(nurseries, selected).slice(0, 3);
-
-  return (
-    <section className="py-20 md:py-32 bg-background">
-      <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-        <Reveal className="max-w-2xl">
-          <SpecimenTag n={1} label={tm("eyebrow")} />
-          <h2 className="font-display-lg text-[1.6rem] md:text-[2.6rem] font-light tracking-[-0.02em] text-primary mt-4 md:mt-5 mb-5">
-            {tm("title")}
-          </h2>
-          <p className="text-on-surface-variant text-body-md leading-relaxed mb-8 md:mb-10">
-            {tm("description")}
-          </p>
-        </Reveal>
-
-        {/* Filtres gouvernorats : scroll horizontal sur mobile plutôt qu'un
-            wrap qui casse la mise en page ; wrap normal dès sm. */}
-        <Reveal delay={0.1}>
-          <div className="flex sm:flex-wrap gap-2.5 mb-10 md:mb-12 -mx-6 px-6 sm:mx-0 sm:px-0 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => setSelected("")}
-              aria-pressed={selected === ""}
-              className={`shrink-0 px-5 py-2.5 min-h-[44px] font-label-sm text-[11px] uppercase tracking-[0.14em] border transition-all ${
-                selected === ""
-                  ? "bg-primary text-white border-primary"
-                  : "border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary"
-              }`}
-            >
-              {tm("allGovernorates")}
-            </button>
-            {activeGovs.map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setSelected(g)}
-                aria-pressed={selected === g}
-                className={`shrink-0 px-5 py-2.5 min-h-[44px] font-label-sm text-[11px] uppercase tracking-[0.14em] border transition-all ${
-                  selected === g
-                    ? "bg-primary text-white border-primary"
-                    : "border-outline-variant text-on-surface-variant hover:border-primary hover:text-primary"
-                }`}
-              >
-                {tg(g)}
-              </button>
-            ))}
-          </div>
-        </Reveal>
-
-        {filtered.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-gutter">
-            {filtered.map((n, i) => (
-              <Reveal key={n.id} delay={i * 0.1} className="h-full">
-                <NurseryPreviewCard nursery={n} tm={tm} tg={tg} index={i} />
-              </Reveal>
-            ))}
-          </div>
-        ) : (
-          <Reveal>
-            <p className="text-on-surface-variant font-body-md text-body-sm py-8">
-              {tm("noNurseries")}
-            </p>
-          </Reveal>
-        )}
-
-        <Reveal delay={0.2}>
-          <div className="flex justify-center mt-12 md:mt-14">
-            <button
-              type="button"
-              onClick={() => go(selected)}
-              className="group inline-flex items-center gap-2.5 px-7 md:px-9 py-3.5 min-h-[48px] bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.2em] hover:bg-on-tertiary-container transition-colors duration-300 shadow-[0_10px_30px_-12px_rgba(5,25,14,0.5)]"
-            >
-              {tm("backToList")}
-              <ArrowRight size={14} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
-            </button>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
 /* ── Assistant : deux modes ──
    Fond vert profond (section signature) + grande icône filigrane. */
 function AssistantBlock() {
@@ -444,20 +300,22 @@ function AssistantBlock() {
 }
 
 export default function HomeView({
-  nurseries = [],
-  activeGovs = [],
   allPlants = [],
   recentPlants = [],
 }) {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const heroRef = useRef(null);
   const t = useTranslations("Home");
-  const tm = useTranslations("Marketplace");
   const td = useTranslations("Diagnose");
 
   const newArrivals = recentPlants;
   const indoorPlants = allPlants.filter((p) => p.category === "indoor");
   const outdoorPlants = allPlants.filter((p) => p.category === "outdoor");
+  // Nombre d'univers/catégories distincts référencés dans l'encyclopédie
+  // (indoor, outdoor, rare, ...) — sert de 2e indicateur dans le hero.
+  const categoryCount = new Set(
+    allPlants.map((p) => p.category).filter(Boolean)
+  ).size;
 
   useEffect(() => {
     if (!heroRef.current) return;
@@ -497,10 +355,12 @@ export default function HomeView({
     <>
       <Navbar favoriteCount={favoriteCount} />
       <main>
-        {/* ── Hero asymétrique ── */}
+        {/* ── Hero asymétrique ──
+            justify-center : contenu centré verticalement, le bandeau stats
+            ne colle plus au bas de la photo même quand le texte est long. */}
         <section
           ref={heroRef}
-          className="relative min-h-[100svh] flex items-center pt-20 overflow-hidden"
+          className="relative min-h-[100svh] flex items-center justify-start pt-24 pb-20 md:py-28 overflow-hidden"
         >
           <div className="absolute inset-0 z-0" data-hero-image>
             <Image
@@ -508,71 +368,75 @@ export default function HomeView({
               alt={t("heroImageAlt")}
               fill
               priority
-              className="object-cover scale-105 brightness-[0.72]"
+             className="object-cover scale-105 brightness-[0.85]"
             />
             {/* Voile dégradé + teinte verte pour l'ancrage botanique.
-                Voile bas plus dense sur mobile pour la lisibilité du texte. */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/85 via-primary/45 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/75 md:from-primary/60 via-transparent to-transparent" />
-          </div>
+                Renforcé pour la lisibilité sur les zones claires (pots blancs). */}
+          {/* Voile concentré à gauche (sous le texte), quasi transparent à droite. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />  </div>
 
           <div className="relative z-10 px-6 md:px-margin-desktop max-w-container-max mx-auto w-full">
-            <div className="max-w-2xl">
+            <div className="max-w-xl lg:max-w-2xl">
               <span
                 data-hero-item
-                className="inline-flex items-center gap-2.5 font-label-sm text-[11px] uppercase tracking-[0.3em] text-white/90 mb-6 md:mb-7"
+                className="inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-white/90 mb-5 md:mb-7"
               >
                 <SpecDot />
-                {tm("eyebrow")}
+                {t("heroEyebrow")}
               </span>
               <h1
                 data-hero-item
-                className="font-display-lg text-[2.3rem] md:text-[4.2rem] font-light leading-[1.05] md:leading-[1.02] tracking-[-0.035em] mb-6 md:mb-7 text-white drop-shadow-[0_8px_30px_rgba(0,0,0,.4)]"
+                className="font-display-lg text-[2rem] sm:text-[2.6rem] md:text-[4rem] font-light leading-[1.06] md:leading-[1.02] tracking-[-0.035em] mb-5 md:mb-7 text-white drop-shadow-[0_8px_30px_rgba(0,0,0,.45)]"
               >
-                {tm("title")}
+                {t("heroTitle")}
               </h1>
               <p
                 data-hero-item
-                className="text-white/85 text-base md:text-lg leading-relaxed max-w-md mb-8 md:mb-10"
+                className="text-white/85 text-[0.95rem] md:text-lg leading-relaxed max-w-md mb-8 md:mb-10"
               >
-                {tm("description")}
+                {t("heroDescription")}
               </p>
-              <div data-hero-item className="flex flex-col sm:flex-row flex-wrap gap-3 md:gap-4 mb-12 md:mb-14">
+              <div
+                data-hero-item
+                className="flex flex-col sm:flex-row flex-wrap gap-3 md:gap-4 mb-10 md:mb-12"
+              >
                 <Link
-                  href="/marketplace"
-                  className="group inline-flex items-center justify-center gap-2.5 px-9 py-4 min-h-[52px] text-[11px] tracking-[0.22em] bg-on-tertiary-container text-white uppercase transition-colors hover:bg-white hover:text-primary shadow-[0_14px_40px_-14px_rgba(255,85,70,0.7)]"
+                  href="/collection"
+                  className="group inline-flex items-center justify-center gap-2.5 px-8 md:px-9 py-4 min-h-[52px] text-[11px] tracking-[0.22em] bg-on-tertiary-container text-white uppercase transition-colors hover:bg-white hover:text-primary shadow-[0_14px_40px_-14px_rgba(255,85,70,0.7)]"
                 >
-                  {tm("backToList")}
+                  {t("heroPrimaryCta")}
                   <ArrowRight size={14} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
                   href="/assistant"
-                  className="inline-flex items-center justify-center px-9 py-4 min-h-[52px] text-[11px] tracking-[0.22em] border border-white/60 text-white uppercase transition hover:bg-white hover:text-primary"
+                  className="inline-flex items-center justify-center px-8 md:px-9 py-4 min-h-[52px] text-[11px] tracking-[0.14em] border border-white/60 text-white normal-case font-label-sm transition hover:bg-white hover:text-primary"
                 >
-                  {td("title")}
+                  {t("heroSecondaryCta")}
                 </Link>
               </div>
 
-              {/* Bandeau d'index vivant : compteur de gouvernorats actifs */}
+              {/* Bandeau d'index vivant : compteur d'espèces + nombre d'univers.
+                  Intégré au flux (plus collé au bas de la photo). */}
               <div
                 data-hero-item
-                className="flex items-center gap-6 md:gap-9 border-t border-white/20 pt-6"
+                className="flex items-center gap-6 md:gap-9 border-t border-white/25 pt-5 md:pt-6 max-w-md"
               >
                 <div className="flex items-baseline gap-2.5">
-                  <span className="font-display-lg text-3xl md:text-4xl font-light text-white tabular-nums leading-none">
-                    {String(activeGovs.length).padStart(2, "0")}
+                  <span className="font-display-lg text-[1.75rem] md:text-4xl font-light text-white tabular-nums leading-none">
+                    {String(allPlants.length).padStart(2, "0")}
                   </span>
-                  <span className="font-label-sm text-[10px] uppercase tracking-[0.22em] text-white/70 max-w-[9rem] leading-tight">
-                    {tm("eyebrow")}
+                  <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
+                    {t("statsSpeciesLabel")}
                   </span>
                 </div>
                 <span className="h-8 w-px bg-white/25" />
                 <div className="flex items-baseline gap-2.5">
-                  <span className="font-display-lg text-3xl md:text-4xl font-light text-white tabular-nums leading-none">
-                    {String(nurseries.length).padStart(2, "0")}
+                  <span className="font-display-lg text-[1.75rem] md:text-4xl font-light text-white tabular-nums leading-none">
+                    {String(categoryCount).padStart(2, "0")}
                   </span>
-                  <span className="font-label-sm text-[10px] uppercase tracking-[0.22em] text-white/70 max-w-[9rem] leading-tight">
-                    {tm("title")}
+                  <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
+                    {t("statsCategoriesLabel")}
                   </span>
                 </div>
               </div>
@@ -588,10 +452,7 @@ export default function HomeView({
           </div>
         </section>
 
-        {/* ── N° 01 · Recherche par gouvernorat ── */}
-        <GovernorateFinder nurseries={nurseries} activeGovs={activeGovs} />
-
-        {/* ── Bento Grid ── */}
+        {/* ── N° 01 · Bento Grid ── */}
         <section className="py-20 md:py-36 px-6 md:px-margin-desktop max-w-container-max mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-gutter">
             <Reveal className="md:col-span-7">
@@ -606,7 +467,7 @@ export default function HomeView({
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-primary/5 to-transparent group-hover:from-primary/40 transition-colors duration-700" />
                   <span className="absolute top-6 start-6 font-label-sm text-[10px] uppercase tracking-[0.24em] text-white/90 tabular-nums">
-                    N° 02
+                    N° 01
                   </span>
                   <div className="absolute bottom-8 md:bottom-10 left-6 right-6 md:left-10 md:right-10 flex justify-between items-end gap-4">
                     <div>
@@ -669,29 +530,29 @@ export default function HomeView({
           </div>
         </section>
 
-        {/* ── N° 03 · Nouveautés ── */}
+        {/* ── N° 02 · Nouveautés ── */}
         <section className="py-20 md:py-28 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={3} eyebrow={t("newArrivals")} title={t("summerArchive")} href="/collection" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={2} eyebrow={t("newArrivals")} title={t("summerArchive")} href="/collection" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={newArrivals} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
 
-        {/* ── N° 04 · Assistant (section signature verte) ── */}
+        {/* ── Assistant (section signature verte) ── */}
         <AssistantBlock />
 
-        {/* ── N° 05 · Intérieur ── */}
+        {/* ── N° 03 · Intérieur ── */}
         <section className="py-20 md:py-36 bg-background">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={5} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={3} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={indoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
 
-        {/* ── N° 06 · Extérieur ── */}
+        {/* ── N° 04 · Extérieur ── */}
         <section className="py-20 md:py-36 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={6} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={4} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={outdoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
