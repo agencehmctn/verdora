@@ -38,7 +38,8 @@
   "loadMore": "Load more",
   "showLess": "Show less",
   "originsEyebrow": "Botanical journey",
-  "originsTitle": "By origin"
+  "originsTitle": "By origin",
+  "viewCalendar": "View calendar"
 },
   "Quiz": {
   "eyebrow": "Find your plant",
@@ -1154,7 +1155,75 @@
   "description": "Curating Greenery for the Modern Sanctuary"
 },
 
- 
+"Calendar": {
+  "eyebrow": "Planting calendar",
+  "title": "What to plant in Tunisia, month by month",
+  "description": "A guide adapted to the Tunisian climate. Choose your region and the month, and discover the sowing, planting and pruning of the moment.",
+  "zoneLabel": "Your region",
+  "zones": { "littoral": "Coastal", "interieur": "Inland", "sud": "South" },
+  "zoneDesc": {
+    "littoral": "Mediterranean coast: mild winters, hot summers tempered by the sea. Little risk of frost.",
+    "interieur": "Continental climate: hot summers, colder winters with possible frost.",
+    "sud": "Arid climate: intense heat, mild winters, high evaporation. Favour shade and watering."
+  },
+  "months": {
+    "1": "January", "2": "February", "3": "March", "4": "April",
+    "5": "May", "6": "June", "7": "July", "8": "August",
+    "9": "September", "10": "October", "11": "November", "12": "December"
+  },
+  "actions": {
+    "semis": "Sowing", "plantation": "Planting", "taille": "Pruning", "recolte": "Harvest"
+  },
+  "viewPlant": "View plant",
+  "empty": "No recommendations for this month in this region.",
+  "ctaTitle": "Ready to plant? Find your plants near you.",
+  "ctaButton": "Browse nurseries",
+  "crops": {
+    "broad-beans": { "name": "Broad beans", "tip": "Sow directly in the ground, in cool soil. Harvest in spring." },
+    "rosemary": { "name": "Rosemary", "tip": "Plant in well-drained soil in full sun. Establishes easily." },
+    "citrus": { "name": "Citrus", "tip": "Ideal for planting in the south: mild winters favour rooting." },
+    "bare-root-trees": { "name": "Bare-root trees", "tip": "Ideal time to plant dormant fruit and ornamental trees." },
+    "tomato-seedbed": { "name": "Tomatoes (sowing)", "tip": "Sow in a sheltered seedbed for transplanting in spring." },
+    "lavender": { "name": "Lavender", "tip": "Plant in poor, well-drained soil in full sun. Drought-resistant." },
+    "date-palm": { "name": "Date palm", "tip": "Plant offshoots in the south, before the intense heat." },
+    "rose-pruning": { "name": "Roses (pruning)", "tip": "Prune before growth restarts to stimulate flowering." },
+    "pepper": { "name": "Peppers & chillies", "tip": "Sow under warmth; transplant once all frost risk has passed." },
+    "geranium": { "name": "Geranium", "tip": "Plant in a pot or window box in the sun. Long flowering until autumn." },
+    "potato": { "name": "Potatoes", "tip": "Plant the tubers in warmed soil, in ridges." },
+    "bougainvillea": { "name": "Bougainvillea", "tip": "Plant in the sun against a wall. Copes well with the southern heat." },
+    "tomato-transplant": { "name": "Tomatoes (transplanting)", "tip": "Transplant into open ground and stake right at planting." },
+    "hibiscus": { "name": "Hibiscus", "tip": "Plant in a warm, sunny spot for generous summer flowering." },
+    "zucchini": { "name": "Courgettes", "tip": "Sow in place in warm, rich soil. Fast growing." },
+    "callistemon": { "name": "Callistemon", "tip": "Plant in full sun; a hardy shrub once established." },
+    "basil": { "name": "Basil", "tip": "Sow in warmth; it dislikes cold. Pinch out to bush up." },
+    "petunia": { "name": "Petunia", "tip": "Plant in a hanging basket or window box in the sun for a cascade of flowers." },
+    "melon": { "name": "Melon", "tip": "Sow in warm, rich soil in a sunny position." },
+    "plumeria": { "name": "Frangipani", "tip": "Plant at the height of the heat; protect from cold in winter." },
+    "gazania": { "name": "Gazania", "tip": "Plant in full sun; ideal as a drought-resistant ground cover." },
+    "sunflower": { "name": "Sunflower", "tip": "Sow in place in the sun. Fast summer growth." },
+    "duranta": { "name": "Duranta", "tip": "Plant in the sun; continuous blue flowering and golden berries." },
+    "agapanthus": { "name": "Agapanthus", "tip": "Plant in a bed or large pot in the sun for summer flowering." },
+    "russelia": { "name": "Russelia", "tip": "Plant high up or in a hanging basket; a coral cascade that loves heat." },
+    "leek": { "name": "Leeks", "tip": "Sow in a seedbed for transplanting in late summer." },
+    "watering-focus": { "name": "Watering priority", "tip": "In the heart of the arid summer, focus on evening watering and mulching." },
+    "autumn-tomato": { "name": "Autumn tomatoes", "tip": "Sow for a late harvest on the mild coast." },
+    "strawberry": { "name": "Strawberries", "tip": "Plant runners for a harvest the following spring." },
+    "solanum": { "name": "Solanum", "tip": "Plant in the sun; blue flowers cascading over a trellis." },
+    "lettuce": { "name": "Lettuce", "tip": "Sow for autumn; falling temperatures suit them." },
+    "vitex": { "name": "Vitex", "tip": "Plant in the sun; a drought-resistant shrub loved by bees." },
+    "spinach": { "name": "Spinach", "tip": "Sow in place; enjoys the cool of autumn." },
+    "polygala": { "name": "Polygala", "tip": "Plant in the sun; near-continuous purple flowering." },
+    "garlic": { "name": "Garlic", "tip": "Plant the cloves in well-drained soil for a harvest the following summer." },
+    "star-jasmine": { "name": "Star jasmine", "tip": "Plant against a support; establishes before the mild coastal winter." },
+    "spring-bulbs": { "name": "Spring bulbs", "tip": "Plant tulips and daffodils before the first cold spells." },
+    "viburnum": { "name": "Viburnum tinus", "tip": "Plant as a hedge or specimen; flowers in midwinter." },
+    "olive-tree": { "name": "Olive trees", "tip": "A good planting period before the rains, in well-drained soil." },
+    "ligustrum": { "name": "Japanese privet", "tip": "Plant as a hedge; dense evergreen foliage all year round." },
+    "fruit-trees": { "name": "Fruit trees", "tip": "Plant bare-root during winter dormancy." },
+    "winter-pruning": { "name": "Winter pruning", "tip": "Prune deciduous trees and shrubs while dormant." },
+    "peas": { "name": "Peas", "tip": "Sow in place; the mild southern winters suit them." }
+  }
+},
   "Care": {
     "eyebrow": "Care & Advice",
     "title": "Caring for your plants, day after day",

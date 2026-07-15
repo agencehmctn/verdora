@@ -293,9 +293,7 @@ const tc = useTranslations("Card");
           <Reveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <div className="max-w-2xl">
-                <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-4 block">
-                  {t("season")}
-                </span>
+             
                 <h1 className="font-display-lg text-display-lg-mobile md:text-display-lg text-primary leading-tight">
                   {t("title")}
                 </h1>

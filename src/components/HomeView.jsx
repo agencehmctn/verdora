@@ -13,32 +13,25 @@
 // C'est une encyclopédie vivante et une communauté pour les amoureux
 // des plantes : assistant de diagnostic, jardin personnel, collections
 // (indoor / outdoor / rares) et fiches d'information par espèce.
-// → La section "Recherche par gouvernorat" (GovernorateFinder) et la
-//   carte de pépinière (NurseryPreviewCard) ont été supprimées.
-// → Les props `nurseries` et `activeGovs` ne sont plus utilisées ici :
-//   pense à arrêter de les fetch/passer côté page serveur (Sanity) si
-//   elles ne servent plus ailleurs.
 //
-// Props (chargées côté serveur depuis Sanity) :
-// allPlants, recentPlants.
-//
-// Retouches responsive / mobile (juil. 2026) :
-// — Cartes produit en h-full (hauteur uniforme, pieds alignés).
-// — Gaps resserrés sur mobile, boutons tactiles min-h 48px.
-// — Hero : typographie et compteurs adaptés aux petits écrans.
-//
-// Correctif hero (juil. 2026) :
-// — Contenu recentré verticalement (justify-center) : le bandeau stats
-//   ne descend plus au ras du bas de la photo.
-// — Voile dégradé renforcé pour la lisibilité sur les zones claires.
-// — CTA secondaire en casse normale (débordait en uppercase).
-// — Tailles titre/stats affinées pour les petits écrans.
+// Juil. 2026 — Ajout du bloc « Calendrier de plantation » (CalendarHint) :
+// aperçu statique du mois courant (zone littoral par défaut) qui renvoie
+// vers /calendar. Les sections produits suivantes sont renumérotées.
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Stethoscope, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Stethoscope,
+  Sparkles,
+  CalendarDays,
+  Sprout,
+  Flower2,
+  Scissors,
+  Package,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -49,6 +42,7 @@ import OriginsGrid from "@/components/OriginsGrid";
 import StatsBanner from "@/components/StatsBanner";
 import { useFavorites } from "@/context/FavoritesContext";
 import { Link } from "@/i18n/navigation";
+import { CLIMATE_ZONES, getCalendarFor } from "@/lib/planting-calendar";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -57,12 +51,16 @@ if (typeof window !== "undefined") {
 const PAGE_DESKTOP = 4;
 const PAGE_MOBILE = 4;
 
+/* Icônes d'action — mêmes correspondances que PlantingCalendarView */
+const ACTION_ICON = {
+  semis: Sprout,
+  plantation: Flower2,
+  taille: Scissors,
+  recolte: Package,
+};
+
 /* ──────────────────────────────────────────────────────────────
    Point de signature : pastille corail vivante.
-   « respire » (scale + fade lent) + halo qui se propage.
-   Remplace l'ancien LeafGlyph partout où on veut un marqueur.
-   Respecte prefers-reduced-motion via les classes globales.
-   → Ajoute les keyframes .animate-spec-* dans globals.css (voir note).
    ────────────────────────────────────────────────────────────── */
 function SpecDot({ className = "", tone = "coral" }) {
   const color =
@@ -79,8 +77,7 @@ function SpecDot({ className = "", tone = "coral" }) {
   );
 }
 
-/* Étiquette de spécimen : N° 01 · LABEL.
-   Le numéro encode l'ordre réel de la section (info, pas déco). */
+/* Étiquette de spécimen : N° 01 · LABEL. */
 function SpecimenTag({ n, label, tone = "coral", light = false }) {
   return (
     <span
@@ -100,7 +97,7 @@ function SpecimenTag({ n, label, tone = "coral", light = false }) {
   );
 }
 
-/* Galerie paginée réutilisable (logique inchangée) */
+/* Galerie paginée réutilisable */
 function ProductGallery({ items, favorites, toggle, t }) {
   const [pageSize, setPageSize] = useState(PAGE_DESKTOP);
   const [visibleCount, setVisibleCount] = useState(PAGE_DESKTOP);
@@ -123,8 +120,6 @@ function ProductGallery({ items, favorites, toggle, t }) {
 
   return (
     <>
-      {/* gap-y resserré sur mobile ; les cartes portent h-full pour un
-          alignement parfait des pieds quel que soit le nom du plant */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 md:gap-x-gutter gap-y-10 md:gap-y-14">
         {shown.map((product, index) => (
           <Reveal key={product.id} delay={index * 0.08} className="h-full">
@@ -172,12 +167,8 @@ function ProductGallery({ items, favorites, toggle, t }) {
   );
 }
 
-/* En-tête de section produits — planche d'herbier :
-   étiquette numérotée à gauche, filet + CTA à droite. */
+/* En-tête de section produits — planche d'herbier */
 function SectionHeader({ n, eyebrow, title, href, ctaLabel, light = false }) {
-  // Un seul Reveal, sans Reveal enfant : le bloc entier (étiquette +
-  // titre + CTA + filet) apparaît d'un bloc. Les galeries qui suivent
-  // ont leurs propres Reveal, mais elles sont SŒURS, pas imbriquées.
   return (
     <Reveal className="mb-10 md:mb-14">
       <div className="flex items-end justify-between gap-5 md:gap-6 flex-wrap">
@@ -203,14 +194,12 @@ function SectionHeader({ n, eyebrow, title, href, ctaLabel, light = false }) {
           <ArrowRight size={13} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
-      {/* Filet fin façon planche */}
       <div className={`mt-5 md:mt-6 h-px w-full ${light ? "bg-on-primary-container/20" : "bg-outline-variant/60"}`} />
     </Reveal>
   );
 }
 
-/* ── Assistant : deux modes ──
-   Fond vert profond (section signature) + grande icône filigrane. */
+/* ── Assistant : deux modes ── */
 function AssistantBlock() {
   const t = useTranslations("Diagnose");
   const modes = [
@@ -238,7 +227,6 @@ function AssistantBlock() {
 
   return (
     <section className="relative py-24 md:py-36 bg-primary overflow-hidden">
-      {/* Texture d'ambiance discrète */}
       <div
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.04]"
@@ -299,6 +287,72 @@ function AssistantBlock() {
   );
 }
 
+/* ── Calendrier de plantation (aperçu) ──
+   Reprend le vocabulaire de /calendar : mois courant, zone littoral par
+   défaut, et les 3 premières entrées du mois. Aucun état : simple lien
+   vers la page complète où l'utilisateur choisit sa zone et son mois. */
+/* ── Calendrier de plantation (aperçu compact) ──
+   Bandeau horizontal : mois courant + 3 entrées de la zone littoral,
+   en simples pastilles. Renvoie vers /calendar pour le détail. */
+/* ── Calendrier de plantation (bandeau pleine largeur) ──
+   Bord corail en haut + contenu horizontal, sans carte interne :
+   la section elle-même occupe toute la largeur de la page. */
+function CalendarHint() {
+  const t = useTranslations("Calendar");
+  const th = useTranslations("Home");
+  const month = new Date().getMonth() + 1;
+  const zone = CLIMATE_ZONES[0];
+  const preview = getCalendarFor(zone, month).slice(0, 3);
+
+  return (
+    <section className="border-y-2 border-on-tertiary-container bg-surface-container-lowest">
+      <Link
+        href="/calendrier"
+        className="group block px-6 md:px-margin-desktop py-8 md:py-10 transition-colors duration-500 hover:bg-background"
+      >
+        <div className="max-w-container-max mx-auto flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
+          <span className="shrink-0 inline-flex items-center gap-2 self-start px-3.5 py-2 bg-on-tertiary-container text-white font-label-sm text-[10px] uppercase tracking-[0.14em]">
+            <CalendarDays size={13} aria-hidden="true" />
+            {t(`months.${month}`)}
+          </span>
+
+          <div className="flex-grow min-w-0">
+            <div className="flex items-center gap-2.5 mb-2">
+              <SpecDot />
+              <span className="font-label-sm text-[10px] uppercase tracking-[0.28em] text-secondary">
+                {t("eyebrow")}
+              </span>
+            </div>
+            <h2 className="font-headline-md text-[1.15rem] md:text-[1.5rem] font-light tracking-[-0.02em] text-primary mb-3">
+              {t("title")}
+            </h2>
+            {preview.length > 0 && (
+              <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                {preview.map((entry, i) => {
+                  const Icon = ACTION_ICON[entry.action] || Sprout;
+                  return (
+                    <li
+                      key={`${entry.key}-${i}`}
+                      className="inline-flex items-center gap-2 text-on-surface-variant font-body-md text-body-sm"
+                    >
+                      <Icon size={14} aria-hidden="true" className="text-on-tertiary-container shrink-0" />
+                      {t(`crops.${entry.key}.name`)}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <span className="shrink-0 inline-flex items-center gap-2 self-start lg:self-center font-label-sm text-[10px] uppercase tracking-[0.2em] text-primary border-b border-primary pb-1 group-hover:gap-3 transition-all">
+            {th("viewCalendar")}
+            <ArrowRight size={13} aria-hidden="true" className="rtl:-scale-x-100" />
+          </span>
+        </div>
+      </Link>
+    </section>
+  );
+}
 export default function HomeView({
   allPlants = [],
   recentPlants = [],
@@ -306,13 +360,10 @@ export default function HomeView({
   const { favorites, toggle, favoriteCount } = useFavorites();
   const heroRef = useRef(null);
   const t = useTranslations("Home");
-  const td = useTranslations("Diagnose");
 
   const newArrivals = recentPlants;
   const indoorPlants = allPlants.filter((p) => p.category === "indoor");
   const outdoorPlants = allPlants.filter((p) => p.category === "outdoor");
-  // Nombre d'univers/catégories distincts référencés dans l'encyclopédie
-  // (indoor, outdoor, rare, ...) — sert de 2e indicateur dans le hero.
   const categoryCount = new Set(
     allPlants.map((p) => p.category).filter(Boolean)
   ).size;
@@ -335,11 +386,6 @@ export default function HomeView({
       0
     );
 
-    // ── Refresh global unique ──
-    // Les sections déjà visibles au chargement (sous le hero) doivent
-    // recalculer leurs triggers une fois le layout stabilisé, sinon
-    // leurs Reveal restent à opacity:0. On rafraîchit après le prochain
-    // frame, puis à nouveau quand toutes les images/polices sont chargées.
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
     const onLoad = () => ScrollTrigger.refresh();
     window.addEventListener("load", onLoad);
@@ -355,9 +401,7 @@ export default function HomeView({
     <>
       <Navbar favoriteCount={favoriteCount} />
       <main>
-        {/* ── Hero asymétrique ──
-            justify-center : contenu centré verticalement, le bandeau stats
-            ne colle plus au bas de la photo même quand le texte est long. */}
+        {/* ── Hero asymétrique ── */}
         <section
           ref={heroRef}
           className="relative min-h-[100svh] flex items-center justify-start pt-24 pb-20 md:py-28 overflow-hidden"
@@ -368,13 +412,11 @@ export default function HomeView({
               alt={t("heroImageAlt")}
               fill
               priority
-             className="object-cover scale-105 brightness-[0.85]"
+              className="object-cover scale-105 brightness-[0.85]"
             />
-            {/* Voile dégradé + teinte verte pour l'ancrage botanique.
-                Renforcé pour la lisibilité sur les zones claires (pots blancs). */}
-          {/* Voile concentré à gauche (sous le texte), quasi transparent à droite. */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/35 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />  </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
+          </div>
 
           <div className="relative z-10 px-6 md:px-margin-desktop max-w-container-max mx-auto w-full">
             <div className="max-w-xl lg:max-w-2xl">
@@ -416,8 +458,6 @@ export default function HomeView({
                 </Link>
               </div>
 
-              {/* Bandeau d'index vivant : compteur d'espèces + nombre d'univers.
-                  Intégré au flux (plus collé au bas de la photo). */}
               <div
                 data-hero-item
                 className="flex items-center gap-6 md:gap-9 border-t border-white/25 pt-5 md:pt-6 max-w-md"
@@ -443,7 +483,6 @@ export default function HomeView({
             </div>
           </div>
 
-          {/* Indice de scroll discret — masqué sur mobile (peu utile, encombre) */}
           <div className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-white/50">
             <span className="font-label-sm text-[9px] uppercase tracking-[0.3em]">01</span>
             <span className="h-10 w-px bg-white/30 overflow-hidden relative">
@@ -541,23 +580,26 @@ export default function HomeView({
         {/* ── Assistant (section signature verte) ── */}
         <AssistantBlock />
 
-        {/* ── N° 03 · Intérieur ── */}
+        {/* ── N° 03 · Calendrier de plantation ── */}
+        <CalendarHint />
+
+        {/* ── N° 04 · Intérieur ── */}
         <section className="py-20 md:py-36 bg-background">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={3} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={4} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={indoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
 
-        {/* ── N° 04 · Extérieur ── */}
+        {/* ── N° 05 · Extérieur ── */}
         <section className="py-20 md:py-36 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={4} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={5} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={outdoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
 
-        {/* ── Citation philosophie (fond vert profond) ── */}
+        {/* ── Citation philosophie ── */}
         <section className="relative py-24 md:py-40 bg-primary text-center overflow-hidden">
           <div
             aria-hidden="true"
