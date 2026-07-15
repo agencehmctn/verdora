@@ -34,7 +34,7 @@ function VerdoraIcon({ className = "" }) {
   );
 }
 
-function CalendarLeafIcon({ className = "" }) {
+export function CalendarLeafIcon({ className = "" }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -60,7 +60,18 @@ function CalendarLeafIcon({ className = "" }) {
   );
 }
 
-export default function Navbar({ favoriteCount = 0 }) {
+/**
+ * Navbar
+ *
+ * @param {number}  favoriteCount
+ * @param {boolean} embedded  — true : la navbar est rendue à l'intérieur du
+ *                              panneau de verre du hero (HomeView). Elle perd
+ *                              son `fixed`, son fond et son ombre, et reste
+ *                              toujours en mode « light » (texte blanc).
+ * @param {boolean} floating  — true : instance collante qui apparaît après le
+ *                              hero sur la home. Toujours en mode « solid ».
+ */
+export default function Navbar({ favoriteCount = 0, embedded = false, floating = false }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -80,8 +91,10 @@ export default function Navbar({ favoriteCount = 0 }) {
   // Mode couleur de la navbar selon la page
   // Seules les pages listées ci-dessous possèdent un grand hero
   // sombre qui justifie une navbar transparente (texte blanc).
+  // La home est désormais gérée par `embedded` : la navbar y vit
+  // dans le panneau de verre et reste toujours en mode clair.
   // ────────────────────────────────────────────────────────────
-  const darkHeroRoutes = ["/"];
+  const darkHeroRoutes = [];
   const hasDarkHero = darkHeroRoutes.includes(pathname);
 
   // Nombre de plantes à arroser (aujourd'hui + en retard)
@@ -100,19 +113,24 @@ export default function Navbar({ favoriteCount = 0 }) {
   const resourcesRef = useRef(null);
 
   useEffect(() => {
+    if (embedded) return;
     const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
+    // L'apparition est déjà animée par le panneau de verre (embedded)
+    // ou par le conteneur flottant (floating).
+    if (embedded || floating) return;
     if (!navRef.current) return;
     gsap.fromTo(
       navRef.current,
       { opacity: 0, y: -12 },
       { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", delay: 0.1 }
     );
-  }, []);
+  }, [embedded, floating]);
 
   // Animation menu mobile : conteneur + liens en cascade
   useEffect(() => {
@@ -270,8 +288,27 @@ export default function Navbar({ favoriteCount = 0 }) {
 
   const resourcesActive = resourceLinks.some((l) => pathname === l.href);
 
-  const isTransparent = hasDarkHero && !scrolled;
+  // Dans le verre : toujours transparent (texte blanc).
+  // Flottante : toujours solide.
+  // Sinon : comportement historique lié au scroll.
+  const isTransparent = embedded || (hasDarkHero && !scrolled && !floating);
   const solid = !isTransparent;
+
+  // Classes du conteneur racine selon le mode de rendu
+  const rootClass = embedded
+    ? "relative w-full"
+    : [
+        "fixed top-0 inset-x-0 z-50 transition-all duration-500",
+        solid
+          ? "bg-white/80 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,.09)] border-b border-black/5"
+          : "bg-gradient-to-b from-black/35 via-black/10 to-transparent",
+      ].join(" ");
+
+  // Dans le verre, le panneau gère déjà la largeur max et les marges :
+  // on suit son padding interne plutôt que de recentrer.
+  const innerClass = embedded
+    ? "w-full px-6 md:px-12 lg:px-16 h-[72px] flex items-center justify-between gap-4 lg:gap-6"
+    : "max-w-container-max mx-auto px-6 md:px-margin-desktop h-20 flex items-center justify-between gap-4 lg:gap-6";
 
   // Vignette de résultat réutilisable (desktop + mobile)
   const ResultItem = ({ plant, index }) => (
@@ -307,16 +344,8 @@ export default function Navbar({ favoriteCount = 0 }) {
   );
 
   return (
-    <nav
-      ref={navRef}
-      className={[
-        "fixed top-0 inset-x-0 z-50 transition-all duration-500",
-        solid
-          ? "bg-white/80 backdrop-blur-xl shadow-[0_18px_40px_rgba(0,0,0,.09)] border-b border-black/5"
-          : "bg-gradient-to-b from-black/35 via-black/10 to-transparent",
-      ].join(" ")}
-    >
-      <div className="max-w-container-max mx-auto px-6 md:px-margin-desktop h-20 flex items-center justify-between gap-4 lg:gap-6">
+    <nav ref={navRef} className={rootClass}>
+      <div className={innerClass}>
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
           <VerdoraIcon
@@ -440,7 +469,7 @@ export default function Navbar({ favoriteCount = 0 }) {
             {searchOpen && (
               <div
                 ref={searchPanelRef}
-                className="absolute right-0 rtl:right-auto rtl:left-0 top-12 w-[360px] bg-white rounded-xl shadow-[0_24px_60px_rgba(0,0,0,.16)] border border-black/5 overflow-hidden"
+                className="absolute right-0 rtl:right-auto rtl:left-0 top-12 w-[360px] bg-white rounded-xl shadow-[0_24px_60px_rgba(0,0,0,.16)] border border-black/5 overflow-hidden z-50"
               >
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-black/5">
                   <Search size={16} className="text-on-surface-variant shrink-0" />
@@ -520,7 +549,7 @@ export default function Navbar({ favoriteCount = 0 }) {
             )}
           </Link>
 
-          <span className="w-px h-5 bg-outline-variant/40" />
+          <span className={`w-px h-5 ${solid ? "bg-outline-variant/40" : "bg-white/30"}`} />
           <CartIndicator variant={solid ? "dark" : "light"} />
 
           <LanguageSwitcher variant={solid ? "dark" : "light"} />
@@ -568,7 +597,12 @@ export default function Navbar({ favoriteCount = 0 }) {
 
       {/* Panneau de recherche mobile (< lg) */}
       {searchOpen && (
-        <div ref={mobileSearchRef} className="lg:hidden bg-white border-t border-black/5 px-6 py-4">
+        <div
+          ref={mobileSearchRef}
+          className={`lg:hidden bg-white px-6 py-4 ${
+            embedded ? "border-t border-black/5 rounded-b-[24px]" : "border-t border-black/5"
+          }`}
+        >
           <div className="flex items-center gap-2 px-3 py-2.5 bg-surface-container-low rounded-lg">
             <Search size={16} className="text-on-surface-variant shrink-0" />
             <input
@@ -605,7 +639,10 @@ export default function Navbar({ favoriteCount = 0 }) {
       {mobileOpen && (
         <div
           ref={mobileMenuRef}
-          className="lg:hidden bg-background/98 backdrop-blur-md border-t border-outline-variant/30 px-6 pt-6 pb-10 flex flex-col max-h-[calc(100vh-5rem)] overflow-y-auto"
+          className={[
+            "lg:hidden bg-background/98 backdrop-blur-md border-t border-outline-variant/30 px-6 pt-6 pb-10 flex flex-col overflow-y-auto",
+            embedded ? "max-h-[60vh] rounded-b-[24px]" : "max-h-[calc(100vh-5rem)]",
+          ].join(" ")}
         >
           {/* Liens simples */}
           <div className="flex flex-col">

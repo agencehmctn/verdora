@@ -6,7 +6,13 @@
 // — Système d'étiquettes de spécimen (N° 01 · INDOOR) qui encode une
 //   vraie info de section, pas de la décoration.
 // — Pastille corail « live » (respire + halo) comme point de signature.
-// — Hero asymétrique avec compteur d'espèces référencées.
+//
+// Juil. 2026 — Hero glassmorphisme :
+// Image plein cadre nette + panneau de verre flottant qui contient la
+// Navbar (prop `embedded`) et le contenu du hero. Une seconde Navbar en
+// `fixed` (prop `floating`) prend le relais dès que le hero sort du champ.
+// Ce montage est propre à la home ; les autres pages rendent la Navbar
+// normalement dans leur layout.
 //
 // Juil. 2026 — Repositionnement produit :
 // Verdora n'est plus un marketplace de pépinières par gouvernorat.
@@ -16,7 +22,7 @@
 //
 // Juil. 2026 — Ajout du bloc « Calendrier de plantation » (CalendarHint) :
 // aperçu statique du mois courant (zone littoral par défaut) qui renvoie
-// vers /calendar. Les sections produits suivantes sont renumérotées.
+// vers /calendrier. Les sections produits suivantes sont renumérotées.
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -33,7 +39,7 @@ import {
   Package,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Navbar from "@/components/Navbar";
+import Navbar, { CalendarLeafIcon } from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -287,16 +293,10 @@ function AssistantBlock() {
   );
 }
 
-/* ── Calendrier de plantation (aperçu) ──
-   Reprend le vocabulaire de /calendar : mois courant, zone littoral par
-   défaut, et les 3 premières entrées du mois. Aucun état : simple lien
-   vers la page complète où l'utilisateur choisit sa zone et son mois. */
-/* ── Calendrier de plantation (aperçu compact) ──
-   Bandeau horizontal : mois courant + 3 entrées de la zone littoral,
-   en simples pastilles. Renvoie vers /calendar pour le détail. */
 /* ── Calendrier de plantation (bandeau pleine largeur) ──
    Bord corail en haut + contenu horizontal, sans carte interne :
-   la section elle-même occupe toute la largeur de la page. */
+   la section elle-même occupe toute la largeur de la page.
+   Mois courant + 3 entrées de la zone littoral. Renvoie vers /calendrier. */
 function CalendarHint() {
   const t = useTranslations("Calendar");
   const th = useTranslations("Home");
@@ -353,13 +353,18 @@ function CalendarHint() {
     </section>
   );
 }
-export default function HomeView({
-  allPlants = [],
-  recentPlants = [],
-}) {
+
+export default function HomeView({ allPlants = [], recentPlants = [] }) {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const heroRef = useRef(null);
   const t = useTranslations("Home");
+  const tc = useTranslations("Calendar");   // ← nouveau
+  const td = useTranslations("Diagnose");   // ← nouveau
+  const currentMonth = new Date().getMonth() + 1;  // ← nouveau
+  // …
+
+  // Navbar collante : apparaît quand le hero quitte le champ.
+  const [pastHero, setPastHero] = useState(false);
 
   const newArrivals = recentPlants;
   const indoorPlants = allPlants.filter((p) => p.category === "indoor");
@@ -381,8 +386,8 @@ export default function HomeView({
     );
     tl.fromTo(
       heroRef.current.querySelector("[data-hero-image]"),
-      { opacity: 0, scale: 1.06 },
-      { opacity: 1, scale: 1, duration: 1.8, ease: "power1.out" },
+      { opacity: 0, scale: 1.12 },
+      { opacity: 1, scale: 1.05, duration: 1.8, ease: "power1.out" },
       0
     );
 
@@ -397,29 +402,76 @@ export default function HomeView({
     };
   }, []);
 
+  // Bascule vers la navbar flottante une fois le hero dépassé.
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setPastHero(!entry.isIntersecting),
+      { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <>
-      <Navbar favoriteCount={favoriteCount} />
+      {/* Navbar collante — hors du verre, uniquement après le hero */}
+      <div
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+          pastHero ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+        }`}
+      >
+        <Navbar favoriteCount={favoriteCount} floating />
+      </div>
+
       <main>
-        {/* ── Hero asymétrique ── */}
+        {/* ── Hero glassmorphisme (Navbar incluse dans le verre) ── */}
         <section
           ref={heroRef}
-          className="relative min-h-[100svh] flex items-center justify-start pt-24 pb-20 md:py-28 overflow-hidden"
+         className="relative min-h-[100svh] flex items-center justify-center px-4 md:px-6 py-3 md:py-5 overflow-hidden"
         >
+          {/* Image plein cadre, nette */}
           <div className="absolute inset-0 z-0" data-hero-image>
             <Image
               src="/images/heropicture.jpg"
               alt={t("heroImageAlt")}
               fill
               priority
-              className="object-cover scale-105 brightness-[0.85]"
+              className="object-cover scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/35 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-primary/20" />
           </div>
 
-          <div className="relative z-10 px-6 md:px-margin-desktop max-w-container-max mx-auto w-full">
-            <div className="max-w-xl lg:max-w-2xl">
+          {/* Panneau de verre */}
+          <div
+            data-hero-item
+        className="relative z-10 w-full max-w-[1600px] min-h-[88svh]
+           rounded-[12px] md:rounded-[24px]
+           border border-white/20
+           bg-black/[0.06] backdrop-blur-2xl backdrop-saturate-120
+           shadow-[0_40px_120px_-30px_rgba(5,25,14,0.6)]
+           overflow-hidden transform-gpu
+           flex flex-col"
+          >
+            {/* Reflet supérieur */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-white/15 to-transparent"
+            />
+            {/* Voile léger pour la lisibilité */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/25 via-primary/10 to-transparent"
+            />
+
+            {/* Navbar dans le verre */}
+            <div className="relative z-20 border-b border-white/15">
+              <Navbar favoriteCount={favoriteCount} embedded />
+            </div>
+
+            {/* Contenu du hero */}
+          <div className="relative flex-grow flex flex-col justify-center px-6 py-10 md:px-12 md:py-14 lg:px-16 lg:py-16">
               <span
                 data-hero-item
                 className="inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-white/90 mb-5 md:mb-7"
@@ -427,67 +479,127 @@ export default function HomeView({
                 <SpecDot />
                 {t("heroEyebrow")}
               </span>
-              <h1
-                data-hero-item
-                className="font-display-lg text-[2rem] sm:text-[2.6rem] md:text-[4rem] font-light leading-[1.06] md:leading-[1.02] tracking-[-0.035em] mb-5 md:mb-7 text-white drop-shadow-[0_8px_30px_rgba(0,0,0,.45)]"
-              >
-                {t("heroTitle")}
-              </h1>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-end">
+                <h1
+                  data-hero-item
+                  className="font-display-lg text-[2rem] sm:text-[2.6rem] md:text-[3.4rem] lg:text-[4rem] font-light leading-[1.05] tracking-[-0.035em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,.45)]"
+                >
+                  {t("heroTitle")}
+                </h1>
+
+                <div>
               <p
-                data-hero-item
-                className="text-white/85 text-[0.95rem] md:text-lg leading-relaxed max-w-md mb-8 md:mb-10"
-              >
-                {t("heroDescription")}
-              </p>
-              <div
-                data-hero-item
-                className="flex flex-col sm:flex-row flex-wrap gap-3 md:gap-4 mb-10 md:mb-12"
-              >
-                <Link
-                  href="/collection"
-                  className="group inline-flex items-center justify-center gap-2.5 px-8 md:px-9 py-4 min-h-[52px] text-[11px] tracking-[0.22em] bg-on-tertiary-container text-white uppercase transition-colors hover:bg-white hover:text-primary shadow-[0_14px_40px_-14px_rgba(255,85,70,0.7)]"
-                >
-                  {t("heroPrimaryCta")}
-                  <ArrowRight size={14} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  href="/assistant"
-                  className="inline-flex items-center justify-center px-8 md:px-9 py-4 min-h-[52px] text-[11px] tracking-[0.14em] border border-white/60 text-white normal-case font-label-sm transition hover:bg-white hover:text-primary"
-                >
-                  {t("heroSecondaryCta")}
-                </Link>
+  data-hero-item
+  className="text-white/85 font-display-lg text-[1rem] md:text-[1.15rem] font-light leading-relaxed tracking-[-0.01em] mb-6 md:mb-8"
+>
+  {t("heroDescription")}
+</p>
+                  <div data-hero-item className="flex flex-col sm:flex-row flex-wrap gap-3">
+                    <Link
+                      href="/collection"
+                      className="group inline-flex items-center justify-center gap-2.5 px-7 md:px-8 py-3.5 min-h-[48px] rounded-full text-[11px] tracking-[0.22em] bg-white/90 text-primary uppercase backdrop-blur-sm transition-colors hover:bg-on-tertiary-container hover:text-white shadow-[0_14px_40px_-14px_rgba(0,0,0,0.5)]"
+                    >
+                      {t("heroPrimaryCta")}
+                      <ArrowRight size={14} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
+                    </Link>
+                  <Link
+  href="/assistant"
+  className="inline-flex items-center justify-center px-7 md:px-8 py-3.5 min-h-[48px] rounded-full text-[11px] tracking-[0.14em] bg-on-tertiary-container text-white normal-case font-label-sm transition-colors hover:bg-on-tertiary-container/85 shadow-[0_14px_40px_-14px_rgba(255,85,70,0.6)]"
+>
+  {t("heroSecondaryCta")}
+</Link>
+                  </div>
+                </div>
               </div>
 
-              <div
-                data-hero-item
-                className="flex items-center gap-6 md:gap-9 border-t border-white/25 pt-5 md:pt-6 max-w-md"
-              >
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-display-lg text-[1.75rem] md:text-4xl font-light text-white tabular-nums leading-none">
-                    {String(allPlants.length).padStart(2, "0")}
-                  </span>
-                  <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
-                    {t("statsSpeciesLabel")}
-                  </span>
-                </div>
-                <span className="h-8 w-px bg-white/25" />
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-display-lg text-[1.75rem] md:text-4xl font-light text-white tabular-nums leading-none">
-                    {String(categoryCount).padStart(2, "0")}
-                  </span>
-                  <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
-                    {t("statsCategoriesLabel")}
-                  </span>
-                </div>
-              </div>
+              {/* Compteurs — pleine largeur du panneau */}
+            {/* Compteurs + raccourcis */}
+<div
+  data-hero-item
+  className="flex flex-wrap items-center gap-x-8 md:gap-x-10 gap-y-6 border-t border-white/20 pt-5 mt-10 md:mt-12"
+>
+  {/* Espèces référencées */}
+  <div className="flex items-baseline gap-2.5">
+    <span className="font-display-lg text-[1.6rem] md:text-3xl font-light text-white tabular-nums leading-none">
+      {String(allPlants.length).padStart(2, "0")}
+    </span>
+    <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
+      {t("statsSpeciesLabel")}
+    </span>
+  </div>
+
+  <span className="h-8 w-px bg-white/25" />
+
+  {/* Univers explorés */}
+  <div className="flex items-baseline gap-2.5">
+    <span className="font-display-lg text-[1.6rem] md:text-3xl font-light text-white tabular-nums leading-none">
+      {String(categoryCount).padStart(2, "0")}
+    </span>
+    <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
+      {t("statsCategoriesLabel")}
+    </span>
+  </div>
+
+  <span className="hidden md:block h-8 w-px bg-white/25" />
+
+  {/* Raccourci — Calendrier de semis (mois courant) */}
+  <Link
+    href="/calendrier"
+    className="group flex items-center gap-3 text-white/80 hover:text-white transition-colors"
+  >
+    <span className="relative shrink-0 w-11 h-11 rounded-full border border-white/25 bg-white/[0.06] flex items-center justify-center overflow-hidden transition-all duration-500 group-hover:border-on-tertiary-container group-hover:bg-on-tertiary-container/20">
+      <CalendarLeafIcon className="h-5 w-auto text-white" />
+      {/* Pastille du mois en cours */}
+      <span className="absolute -bottom-px inset-x-0 h-3.5 bg-on-tertiary-container flex items-center justify-center">
+        <span className="font-label-sm text-[7px] font-bold text-white tabular-nums leading-none">
+          {String(currentMonth).padStart(2, "0")}
+        </span>
+      </span>
+    </span>
+    <span className="flex flex-col leading-tight">
+      <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/55">
+        {tc("eyebrow")}
+      </span>
+      <span className="font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+        {tc(`months.${currentMonth}`)}
+        <ArrowRight
+          size={11}
+          aria-hidden="true"
+          className="rtl:-scale-x-100 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
+        />
+      </span>
+    </span>
+  </Link>
+
+  {/* Raccourci — Assistant (diagnostic) */}
+  <Link
+    href="/assistant?mode=problem"
+    className="group flex items-center gap-3 text-white/80 hover:text-white transition-colors"
+  >
+    <span className="relative shrink-0 w-11 h-11 rounded-full border border-white/25 bg-white/[0.06] flex items-center justify-center transition-all duration-500 group-hover:border-on-tertiary-container group-hover:bg-on-tertiary-container/20">
+      <Stethoscope size={17} aria-hidden="true" className="text-white" />
+      {/* Pastille « live » : l'assistant est toujours disponible */}
+      <span className="absolute top-0 right-0">
+        <SpecDot />
+      </span>
+    </span>
+    <span className="flex flex-col leading-tight">
+      <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/55">
+        {td("eyebrow")}
+      </span>
+      <span className="font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+        {td("problemStep")}
+        <ArrowRight
+          size={11}
+          aria-hidden="true"
+          className="rtl:-scale-x-100 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
+        />
+      </span>
+    </span>
+  </Link>
+</div>
             </div>
-          </div>
-
-          <div className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-white/50">
-            <span className="font-label-sm text-[9px] uppercase tracking-[0.3em]">01</span>
-            <span className="h-10 w-px bg-white/30 overflow-hidden relative">
-              <span className="absolute top-0 left-0 w-full h-1/2 bg-white/80 animate-scroll-hint" />
-            </span>
           </div>
         </section>
 
