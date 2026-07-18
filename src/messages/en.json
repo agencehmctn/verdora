@@ -147,7 +147,8 @@
       "moderate": "Moderate",
       "fullSun": "Full sun",
       "dappledShade": "Dappled shade",
-      "lowToBright": "Low to bright"
+      "lowToBright": "Low to bright",
+      "fullSunToPartialShade": "Full sun to partial shade"
     },
     "wateringValue": {
       "weekly": "Weekly",

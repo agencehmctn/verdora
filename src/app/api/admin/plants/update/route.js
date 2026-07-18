@@ -1,9 +1,13 @@
 // src/app/api/admin/plants/update/route.js
 // Admin : créer / modifier / supprimer une plante (+ photo).
-//   action "create" : nouvelle plante (toutes infos + contenu FR + photo)
-//   action "update" : met à jour tous les champs (+ contenu FR + photo)
+//   action "create" : nouvelle plante (base + entretien + contenu FR/AR/EN + photo)
+//   action "update" : met à jour tous les champs (+ contenu FR/AR/EN + photo)
 //   action "delete" : supprime la plante (+ ses offres)
 // Sécurité : requireAdmin.
+//
+// Contenu éditorial : envoyé par le formulaire sous forme de clés plates
+//   content.<lang>.<champ>  (ex : content.ar.heroDescription)
+// FR requis à la création (au moins le nom) ; AR et EN optionnels.
 
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/authorize";
@@ -21,8 +25,9 @@ const ORIGINS = [
   "east-africa", "tropical-worldwide", "tropical-africa",
 ];
 
-// Champs de contenu éditorial FR.
-const FR_FIELDS = [
+// Langues gérées et champs de contenu éditorial (identiques pour chaque langue).
+const LANGS = ["fr", "ar", "en"];
+const CONTENT_FIELDS = [
   "heroDescription", "storyTitle", "storyParagraph1", "storyParagraph2",
   "quote", "tip1Title", "tip1Body", "tip2Title", "tip2Body", "tip3Title", "tip3Body",
 ];
@@ -32,6 +37,22 @@ function slugify(str) {
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+// Lit le contenu localisé depuis le FormData → { fr: {...}, ar: {...}, en: {...} }
+// Ne conserve que les langues ayant au moins un champ non vide,
+// et au sein d'une langue, que les champs renseignés.
+function readLocalizedContent(formData) {
+  const content = {};
+  for (const lang of LANGS) {
+    const block = {};
+    for (const key of CONTENT_FIELDS) {
+      const val = (formData.get(`content.${lang}.${key}`) || "").toString().trim();
+      if (val) block[key] = val;
+    }
+    if (Object.keys(block).length) content[lang] = block;
+  }
+  return content;
 }
 
 // Upload d'une image de FormData → renvoie une référence d'asset Sanity.
@@ -84,12 +105,8 @@ export async function POST(req) {
     const wateringLabelKey = (formData.get("wateringLabelKey") || "").toString();
     const careLevel = (formData.get("careLevel") || "easy").toString();
 
-    // Contenu éditorial FR — TOUS les champs.
-    const fr = {};
-    for (const key of FR_FIELDS) {
-      const val = (formData.get(key) || "").toString().trim();
-      if (val) fr[key] = val;
-    }
+    // Contenu éditorial multilingue (FR requis côté UI ; AR/EN optionnels).
+    const content = readLocalizedContent(formData);
 
     const doc = {
       _type: "plant",
@@ -108,7 +125,7 @@ export async function POST(req) {
       },
       care: { level: CARE_LEVELS.includes(careLevel) ? careLevel : "easy" },
       ...(ORIGINS.includes(origin) && { origin }),
-      ...(Object.keys(fr).length && { content: { fr } }),
+      ...(Object.keys(content).length && { content }),
     };
 
     // Photo optionnelle.
@@ -194,10 +211,15 @@ export async function POST(req) {
       patch.care = { level: careLevel };
     }
 
-    // Contenu éditorial FR — on met à jour uniquement les clés envoyées.
-    for (const key of FR_FIELDS) {
-      if (formData.has(`content.fr.${key}`)) {
-        patch[`content.fr.${key}`] = (formData.get(`content.fr.${key}`) || "").toString();
+    // Contenu éditorial multilingue — mise à jour ciblée, clé par clé.
+    // On ne touche qu'aux champs effectivement envoyés (patch partiel),
+    // pour les trois langues.
+    for (const lang of LANGS) {
+      for (const key of CONTENT_FIELDS) {
+        const field = `content.${lang}.${key}`;
+        if (formData.has(field)) {
+          patch[field] = (formData.get(field) || "").toString();
+        }
       }
     }
 

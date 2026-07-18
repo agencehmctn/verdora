@@ -59,30 +59,38 @@
   --radius-xl: 0.75rem;
   --radius-full: 9999px;
 
-  /* Spacing tokens (px-margin-desktop, max-w-container-max, gap-gutter, ...) */
+  /* Spacing tokens */
   --spacing-unit: 8px;
   --spacing-margin-desktop: 64px;
   --spacing-container-max: 1280px;
   --spacing-gutter: 24px;
   --spacing-margin-mobile: 20px;
 
-  /* Font families
-     Latin font first, Arabic font as fallback — the browser automatically
-     uses the Arabic glyphs for Arabic text and the Latin font for the rest.
-     Variables are injected by next/font in app/[locale]/layout.jsx:
-       --font-display     -> Fraunces (latin titles)
-       --font-display-ar  -> Amiri (arabic titles)
-       --font-body        -> Inter (latin body)
-       --font-body-ar     -> IBM Plex Sans Arabic (arabic body) */
-  --font-headline-lg: var(--font-display), var(--font-display-ar), serif;
-  --font-label-sm: var(--font-body), var(--font-body-ar), sans-serif;
-  --font-body-lg: var(--font-body), var(--font-body-ar), sans-serif;
-  --font-headline-md: var(--font-display), var(--font-display-ar), serif;
-  --font-body-md: var(--font-body), var(--font-body-ar), sans-serif;
-  --font-display-lg: var(--font-display), var(--font-display-ar), serif;
-  --font-display-lg-mobile: var(--font-display), var(--font-display-ar), serif;
+  /* ─────────────────────────────────────────────
+     Font families
+     Variables injected by next/font in layout.jsx:
+       --font-display   -> Fraunces      (latin titles)
+       --font-body      -> Inter         (latin UI / navbar / body)
+       --font-subtitle  -> Nunito Sans   (latin subtitles / accroches)
+       --font-ar        -> Tajawal       (ALL arabic)
+     ───────────────────────────────────────────── */
 
-  /* Font sizes (with matching line-height / weight / letter-spacing) */
+  /* Titres : Fraunces (latin) → Tajawal (arabe) */
+  --font-headline-lg: var(--font-display), var(--font-ar), serif;
+  --font-headline-md: var(--font-display), var(--font-ar), serif;
+  --font-display-lg: var(--font-display), var(--font-ar), serif;
+  --font-display-lg-mobile: var(--font-display), var(--font-ar), serif;
+
+  /* UI + corps : Inter (latin) → Tajawal (arabe) */
+  --font-ui: var(--font-body), var(--font-ar), sans-serif;
+  --font-label-sm: var(--font-body), var(--font-ar), sans-serif;
+  --font-body-lg: var(--font-body), var(--font-ar), sans-serif;
+  --font-body-md: var(--font-body), var(--font-ar), sans-serif;
+
+  /* Accroche / sous-titre : Nunito Sans (latin) → Tajawal (arabe) */
+  --font-subtitle-lg: var(--font-subtitle), var(--font-ar), sans-serif;
+
+  /* Font sizes */
   --text-headline-lg: 32px;
   --text-headline-lg--line-height: 1.3;
   --text-headline-lg--font-weight: 600;
@@ -104,14 +112,14 @@
   --text-body-md--line-height: 1.6;
   --text-body-md--font-weight: 400;
 
-  --text-display-lg: 64px;
-  --text-display-lg--line-height: 1.1;
-  --text-display-lg--letter-spacing: -0.02em;
-  --text-display-lg--font-weight: 700;
+  --text-display-lg: 60px;
+  --text-display-lg--line-height: 1.15;
+  --text-display-lg--letter-spacing: -0.01em;
+  --text-display-lg--font-weight: 500;
 
-  --text-display-lg-mobile: 40px;
+  --text-display-lg-mobile: 38px;
   --text-display-lg-mobile--line-height: 1.2;
-  --text-display-lg-mobile--font-weight: 700;
+  --text-display-lg-mobile--font-weight: 500;
 }
 
 html {
@@ -121,7 +129,7 @@ html {
 body {
   background-color: #f8faf8;
   color: #191c1b;
-  font-family: var(--font-body), var(--font-body-ar), sans-serif;
+  font-family: var(--font-body), var(--font-ar), sans-serif;
 }
 
 /* Raw heading tags (without a Tailwind font class) inherit the display font */
@@ -129,7 +137,7 @@ h1,
 h2,
 h3,
 .logo {
-  font-family: var(--font-display), var(--font-display-ar), serif;
+  font-family: var(--font-display), var(--font-ar), serif;
 }
 
 /* Fraunces looks more dramatic at large sizes with optical sizing on */
@@ -138,6 +146,103 @@ h1,
 .font-display-lg-mobile {
   font-optical-sizing: auto;
 }
+
+/* ══════════════════════════════════════════════
+   TITRE + ACCROCHE de section (latin élégant)
+   ══════════════════════════════════════════════ */
+
+.section-title {
+  font-family: var(--font-display), serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--color-primary);
+}
+
+.section-title-italic {
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Accroche / sous-titre délicat (Nunito Sans) */
+.section-subtitle {
+  font-family: var(--font-subtitle), sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--color-on-surface-variant);
+  max-width: 48ch;
+  margin-top: 20px;
+}
+
+/* ══════════════════════════════════════════════
+   ARABE (RTL) — tout en Tajawal, lisible partout
+   ══════════════════════════════════════════════ */
+
+/* L'arabe ne prend JAMAIS de letter-spacing (casse les liaisons) */
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+
+/* Force Tajawal sur TOUT le contenu arabe */
+[dir="rtl"],
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] p,
+[dir="rtl"] a,
+[dir="rtl"] span,
+[dir="rtl"] li,
+[dir="rtl"] button,
+[dir="rtl"] input,
+[dir="rtl"] label,
+[dir="rtl"] .logo,
+[dir="rtl"] .section-title,
+[dir="rtl"] .section-subtitle,
+[dir="rtl"] .font-display-lg,
+[dir="rtl"] .font-display-lg-mobile,
+[dir="rtl"] .font-headline-lg,
+[dir="rtl"] .font-headline-md,
+[dir="rtl"] .font-body-lg,
+[dir="rtl"] .font-body-md,
+[dir="rtl"] .font-label-sm {
+  font-family: var(--font-ar), sans-serif !important;
+}
+
+/* Titres arabes : poids fort mais interligne aéré */
+[dir="rtl"] h1,
+[dir="rtl"] .section-title,
+[dir="rtl"] .font-display-lg,
+[dir="rtl"] .font-display-lg-mobile {
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .font-headline-lg,
+[dir="rtl"] .font-headline-md {
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Corps + accroche en arabe : interligne généreux */
+[dir="rtl"] p,
+[dir="rtl"] .section-subtitle,
+[dir="rtl"] .font-body-md,
+[dir="rtl"] .font-body-lg {
+  font-weight: 400;
+  line-height: 1.9;
+}
+
+/* Navbar / labels courts */
+[dir="rtl"] nav a,
+[dir="rtl"] .font-label-sm {
+  font-weight: 500;
+}
+
+/* ══════════════════════════════════════════════ */
 
 .glass-header {
   backdrop-filter: blur(12px);
@@ -152,6 +257,7 @@ h1,
   background-color: #ff5546;
   color: #ffffff;
 }
+
 @keyframes leaf-breathe {
   0%, 100% { transform: scale(1);    opacity: 1;   }
   50%      { transform: scale(0.82); opacity: 0.55; }
@@ -167,6 +273,7 @@ h1,
 @media (prefers-reduced-motion: reduce) {
   .animate-leaf-breathe, .animate-leaf-ping { animation: none; }
 }
+
 /* ── Point de spécimen vivant ── */
 @keyframes spec-breathe {
   0%, 100% { transform: scale(1);    opacity: 1;   }

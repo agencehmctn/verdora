@@ -4,8 +4,31 @@
 //
 // ASYNC, serveur uniquement (client avec token). À appeler depuis un
 // Server Component qui passe ensuite la liste en props au composant client.
+//
+// Contenu éditorial multilingue : stocké dans content.fr / content.ar / content.en.
+// getPlantBySlug(slug, locale) renvoie content déjà APLATI dans la langue
+// demandée, avec repli sur le français pour tout champ non traduit.
 
 import { sanityRead } from "./sanity";
+
+// Langues gérées + langue de repli.
+const LOCALES = ["fr", "ar", "en"];
+const FALLBACK = "fr";
+
+// Fusionne la branche traduite avec le français :
+// chaque champ vide/absent dans la traduction retombe sur le FR.
+// fr et loc sont des objets { heroDescription, storyTitle, ... }.
+function mergeContent(fr, loc) {
+  const base = fr || {};
+  const over = loc || {};
+  const out = { ...base };
+  for (const [k, v] of Object.entries(over)) {
+    if (typeof v === "string" ? v.trim() : v != null && v !== "") {
+      out[k] = v;
+    }
+  }
+  return out;
+}
 
 export async function getPublishedPlants() {
   const rows = await sanityRead.fetch(
@@ -61,9 +84,14 @@ export async function getRecentPlants(limit = 8) {
   }));
 }
 
-// Une plante par son slug, avec contenu FR + plantes similaires.
-// Le contenu éditorial est lu UNIQUEMENT en français (content.fr).
-export async function getPlantBySlug(slug) {
+// Une plante par son slug, avec contenu éditorial dans la langue demandée
+// (repli FR par champ) + plantes similaires.
+//
+// locale : "fr" | "ar" | "en" (défaut "fr"). La carte de contenu renvoyée
+// est déjà aplatie : le composant lit plant.content.heroDescription, etc.
+export async function getPlantBySlug(slug, locale = FALLBACK) {
+  const lang = LOCALES.includes(locale) ? locale : FALLBACK;
+
   const plant = await sanityRead.fetch(
     `*[_type == "plant" && slug.current == $slug && status == "published"][0]{
       "id": slug.current,
@@ -74,18 +102,24 @@ export async function getPlantBySlug(slug) {
       "image": coalesce(image.asset->originalFilename, imageFileName),
       "imageUrl": image.asset->url,
       light, watering, care,
-      "content": content.fr
+      "contentFr": content.fr,
+      "contentLoc": content[$lang]
     }`,
-    { slug }
+    { slug, lang }
   );
   if (!plant) return null;
 
   plant.light = plant.light || { level: "medium", labelKey: "" };
   plant.watering = plant.watering || { level: "medium", labelKey: "" };
   plant.care = plant.care || { level: "easy" };
-  plant.content = plant.content || {};
+
+  // Fusion : traduction prioritaire, FR pour tout champ vide ou manquant.
+  plant.content = mergeContent(plant.contentFr, plant.contentLoc);
+  delete plant.contentFr;
+  delete plant.contentLoc;
 
   // 2 plantes similaires (même catégorie, publiées, hors plante courante).
+  // On aplatit aussi leur heroDescription dans la langue demandée (repli FR).
   const similar = await sanityRead.fetch(
     `*[_type == "plant" && status == "published" && category == $cat && slug.current != $slug][0...2]{
       "id": slug.current,
@@ -96,17 +130,23 @@ export async function getPlantBySlug(slug) {
       "image": coalesce(image.asset->originalFilename, imageFileName),
       "imageUrl": image.asset->url,
       light, watering, care,
-      "content": { "heroDescription": content.fr.heroDescription }
+      "heroFr": content.fr.heroDescription,
+      "heroLoc": content[$lang].heroDescription
     }`,
-    { cat: plant.category, slug }
+    { cat: plant.category, slug, lang }
   );
-  plant.similar = (similar || []).map((p) => ({
-    ...p,
-    light: p.light || { level: "medium", labelKey: "" },
-    watering: p.watering || { level: "medium", labelKey: "" },
-    care: p.care || { level: "easy" },
-  }));
-
+  plant.similar = (similar || []).map((p) => {
+    const hero =
+      (typeof p.heroLoc === "string" && p.heroLoc.trim()) ? p.heroLoc : p.heroFr || "";
+    const { heroFr, heroLoc, ...rest } = p;
+    return {
+      ...rest,
+      light: p.light || { level: "medium", labelKey: "" },
+      watering: p.watering || { level: "medium", labelKey: "" },
+      care: p.care || { level: "easy" },
+      content: { heroDescription: hero },
+    };
+  });
 
   // Boutiques (pépinières) qui vendent cette plante.
   plant.sellers = await sanityRead.fetch(

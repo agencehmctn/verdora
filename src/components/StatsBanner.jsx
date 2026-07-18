@@ -161,7 +161,7 @@ export default function StatsBanner() {
         <div className="flex flex-col md:flex-row items-center justify-center md:divide-x-0 gap-0">
           <Stat
             prefix="+"
-            value={60}
+            value={100}
             label={t("stat1Label")}
             sublabel={t("stat1Sub")}
             active={active}

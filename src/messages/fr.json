@@ -180,7 +180,8 @@
       "moderate": "Modérée",
       "fullSun": "Plein soleil",
       "dappledShade": "Ombre tachetée",
-       "lowToBright": "Faible à vive"
+       "lowToBright": "Faible à vive",
+       "fullSunToPartialShade": "Plein soleil à mi-ombre"
     },
     "wateringValue": {
       "weekly": "Hebdomadaire",

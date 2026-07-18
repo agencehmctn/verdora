@@ -6,10 +6,11 @@ import { FavoritesProvider } from "@/context/FavoritesContext";
 import { CartProvider } from "@/context/CartContext";
 import AuthProvider from "@/app/providers";
 import "../globals.css";
-import { Fraunces, Inter, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Fraunces, Inter, Nunito_Sans, Tajawal } from "next/font/google";
 import CookieConsent from "@/components/CookieConsent";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
 
+/* ── Latin : titres display ── */
 const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -18,23 +19,26 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+/* ── Latin : UI / navbar / corps ── */
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-const amiri = Amiri({
-  subsets: ["arabic"],
-  weight: ["400", "700"],
-  variable: "--font-display-ar",
+/* ── Latin : accroche / sous-titres élégants ── */
+const nunitoSans = Nunito_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-subtitle",
   display: "swap",
 });
 
-const plexArabic = IBM_Plex_Sans_Arabic({
+/* ── Arabe : une seule famille lisible partout ── */
+const tajawal = Tajawal({
   subsets: ["arabic"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-body-ar",
+  weight: ["400", "500", "700", "800"],
+  variable: "--font-ar",
   display: "swap",
 });
 
@@ -43,11 +47,11 @@ export async function generateMetadata({ params }) {
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return {
-    metadataBase: new URL("https://verdora.tn"), // ton vrai domaine
-   title: {
-  template: "%s | Verdora",
-  default: "Verdora",
-},
+    metadataBase: new URL("https://verdora.tn"),
+    title: {
+      template: "%s | Verdora",
+      default: "Verdora",
+    },
     description: t("description"),
     alternates: {
       canonical: `/${locale}`,
@@ -90,7 +94,7 @@ export default async function RootLayout({ children, params }) {
     <html
       lang={locale}
       dir={dir}
-      className={`scroll-smooth ${fraunces.variable} ${inter.variable} ${amiri.variable} ${plexArabic.variable}`}
+      className={`scroll-smooth ${fraunces.variable} ${inter.variable} ${nunitoSans.variable} ${tajawal.variable}`}
     >
       <body className="bg-background text-on-surface font-body-md selection:bg-on-tertiary-container selection:text-white">
         <NextIntlClientProvider messages={messages}>

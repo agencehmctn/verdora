@@ -61,6 +61,12 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
   const t = useTranslations("Card");
   const tFilter = useTranslations("Filter"); // pour les niveaux partagés (care, flowering)
 
+  // Traduction sûre : si la clé i18n manque (donnée Sanity introduite hors
+  // formulaire, ancien import…), on renvoie un repli au lieu de crasher la page.
+  // t.has() et tFilter.has() sont fournis par next-intl.
+  const tSafe = (key, fallback = "—") => (t.has(key) ? t(key) : fallback);
+  const tFilterSafe = (key, fallback = "—") => (tFilter.has(key) ? tFilter(key) : fallback);
+
   const badge = plant.badge ? BADGE[plant.badge] : null;
 
   // Fallbacks : les plantes créées par une pépinière peuvent ne pas avoir
@@ -87,7 +93,7 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
 
     {badge && (
       <span className={`absolute top-4 left-4 ${badge.className} font-label-sm text-[9px] uppercase tracking-[0.18em] px-3 py-1`}>
-        {t(`badge.${plant.badge}`)}
+        {tSafe(`badge.${plant.badge}`, plant.badge)}
       </span>
     )}
 
@@ -123,22 +129,22 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       <div className="grid grid-cols-2 gap-1.5">
         <MetaPill
           label={t("origin")}
-          value={plant.origin ? t(`origins.${plant.origin}`) : "—"}
+          value={plant.origin ? tSafe(`origins.${plant.origin}`, plant.origin) : "—"}
           iconEl={<MapPin size={11} className="text-primary/40 shrink-0" />}
         />
         <MetaPill
           label={t("light")}
-          value={plant.light?.labelKey ? t(`lightValue.${plant.light.labelKey}`) : "—"}
+          value={plant.light?.labelKey ? tSafe(`lightValue.${plant.light.labelKey}`) : "—"}
           iconEl={<light.icon size={11} className={`${light.className} shrink-0`} />}
         />
         <MetaPill
           label={t("watering")}
-          value={plant.watering?.labelKey ? t(`wateringValue.${plant.watering.labelKey}`) : "—"}
+          value={plant.watering?.labelKey ? tSafe(`wateringValue.${plant.watering.labelKey}`) : "—"}
           iconEl={<water.icon size={11} className={`${water.className} shrink-0`} />}
         />
         <MetaPill
           label={t("care")}
-          value={plant.care?.level ? tFilter(`level.${plant.care.level}`) : "—"}
+          value={plant.care?.level ? tFilterSafe(`level.${plant.care.level}`) : "—"}
           iconEl={<care.icon size={11} className={`${care.className} shrink-0`} />}
         />
       </div>
@@ -147,7 +153,7 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       <div className="grid grid-cols-1 gap-1.5 mt-1.5">
         <MetaPill
           label={t("flowering")}
-          value={tFilter(`flowering.${plant.flowering ? "flowering" : "foliage"}`)}
+          value={tFilterSafe(`flowering.${plant.flowering ? "flowering" : "foliage"}`)}
           iconEl={<flowering.icon size={11} className={`${flowering.className} shrink-0`} />}
         />
       </div>

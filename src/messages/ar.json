@@ -150,7 +150,8 @@
       "moderate": "إضاءة معتدلة",
       "fullSun": "شمس مباشرة",
       "dappledShade": "ظل خفيف",
-      "lowToBright": "من منخفضة إلى ساطعة"
+      "lowToBright": "من منخفضة إلى ساطعة",
+      "fullSunToPartialShade": "شمس كاملة إلى ظل جزئي"
     },
     "wateringValue": {
       "weekly": "أسبوعياً",

@@ -2,8 +2,9 @@
 
 // src/app/[locale]/dashboard/collection/AdminPlantCreate.jsx
 // Formulaire de création d'une nouvelle plante (admin).
-// Toutes les infos (base + entretien + contenu éditorial FR) + photo,
-// envoyées à la route admin (action "create").
+// Base + entretien + contenu éditorial trilingue (FR / AR / EN) + photo,
+// envoyés à la route admin (action "create").
+// FR requis ; AR et EN optionnels (complétables plus tard à l'édition).
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,15 @@ import { Plus, ImagePlus, Loader2, Check, X } from "lucide-react";
 
 const MAX_BYTES = 1 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+
+// Les 11 champs éditoriaux, présents pour chaque langue.
+const CONTENT_FIELDS = [
+  "heroDescription", "storyTitle", "storyParagraph1", "storyParagraph2",
+  "quote", "tip1Title", "tip1Body", "tip2Title", "tip2Body", "tip3Title", "tip3Body",
+];
+
+const emptyContent = () =>
+  CONTENT_FIELDS.reduce((acc, k) => ({ ...acc, [k]: "" }), {});
 
 const emptyForm = {
   // ── Base ──
@@ -25,19 +35,19 @@ const emptyForm = {
   wateringLevel: "medium",
   wateringLabelKey: "",
   careLevel: "easy",
-  // ── Contenu éditorial FR ──
-  heroDescription: "",
-  storyTitle: "",
-  storyParagraph1: "",
-  storyParagraph2: "",
-  quote: "",
-  tip1Title: "",
-  tip1Body: "",
-  tip2Title: "",
-  tip2Body: "",
-  tip3Title: "",
-  tip3Body: "",
+  // ── Contenu éditorial trilingue ──
+  content: {
+    fr: emptyContent(),
+    ar: emptyContent(),
+    en: emptyContent(),
+  },
 };
+
+const LANGS = [
+  { code: "fr", label: "Français", dir: "ltr" },
+  { code: "ar", label: "العربية", dir: "rtl" },
+  { code: "en", label: "English", dir: "ltr" },
+];
 
 const ORIGINS = [
   "west-africa", "central-america", "south-america", "south-africa",
@@ -52,13 +62,24 @@ export default function AdminPlantCreate() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState(emptyForm);
+  const [lang, setLang] = useState("fr");
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const fileRef = useRef(null);
 
+  // Setter pour les champs de base (non localisés).
   const set = (k) => (e) => {
     const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [k]: v }));
+  };
+
+  // Setter pour un champ de contenu dans une langue donnée.
+  const setContent = (code, k) => (e) => {
+    const v = e.target.value;
+    setForm((f) => ({
+      ...f,
+      content: { ...f.content, [code]: { ...f.content[code], [k]: v } },
+    }));
   };
 
   const pickFile = (e) => {
@@ -73,6 +94,7 @@ export default function AdminPlantCreate() {
 
   const reset = () => {
     setForm(emptyForm);
+    setLang("fr");
     setFile(null);
     setPreview(null);
     setError("");
@@ -85,7 +107,21 @@ export default function AdminPlantCreate() {
     try {
       const fd = new FormData();
       fd.append("action", "create");
-      Object.entries(form).forEach(([k, v]) => fd.append(k, String(v)));
+
+      // Champs de base (tout sauf l'objet content).
+      const { content, ...base } = form;
+      Object.entries(base).forEach(([k, v]) => fd.append(k, String(v)));
+
+      // Contenu localisé : on n'envoie que les champs non vides,
+      // préfixés content.<lang>.<champ>.
+      for (const { code } of LANGS) {
+        const block = content[code] || {};
+        for (const key of CONTENT_FIELDS) {
+          const val = (block[key] || "").trim();
+          if (val) fd.append(`content.${code}.${key}`, val);
+        }
+      }
+
       if (file) fd.append("file", file);
 
       const res = await fetch("/api/admin/plants/update", { method: "POST", body: fd });
@@ -112,6 +148,13 @@ export default function AdminPlantCreate() {
       </button>
     );
   }
+
+  const activeLang = LANGS.find((l) => l.code === lang);
+  const c = form.content[lang];
+
+  // Compte des champs remplis par langue, pour le badge des onglets.
+  const filledCount = (code) =>
+    CONTENT_FIELDS.filter((k) => (form.content[code][k] || "").trim()).length;
 
   return (
     <div className="border border-primary bg-surface-container-low p-6 mb-8">
@@ -146,7 +189,7 @@ export default function AdminPlantCreate() {
           <p className="text-[10px] text-on-surface-variant mt-2 text-center">Max 1 Mo</p>
         </div>
 
-        {/* Champs */}
+        {/* Champs de base */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
           <input
             value={form.name}
@@ -226,64 +269,107 @@ export default function AdminPlantCreate() {
             </select>
           </Field>
 
-          {/* ── Contenu éditorial FR ── */}
+          {/* ── Contenu éditorial trilingue ── */}
           <div className="md:col-span-2 border-t border-outline-variant/50 pt-4 mt-2">
             <p className="text-[10px] uppercase tracking-wide text-on-surface-variant mb-3">
-              Contenu éditorial (FR)
+              Contenu éditorial
             </p>
+
+            {/* Onglets de langue */}
+            <div className="flex gap-1 mb-4" role="tablist" aria-label="Langue du contenu">
+              {LANGS.map(({ code, label }) => {
+                const isActive = code === lang;
+                const count = filledCount(code);
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setLang(code)}
+                    className={
+                      "inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-wide border transition-colors " +
+                      (isActive
+                        ? "bg-primary text-white border-primary"
+                        : "bg-transparent text-on-surface-variant border-outline-variant hover:border-primary")
+                    }
+                  >
+                    {label}
+                    {code !== "fr" && (
+                      <span
+                        className={
+                          "text-[9px] normal-case tracking-normal px-1.5 rounded-full " +
+                          (isActive ? "bg-white/25" : "bg-outline-variant/40")
+                        }
+                      >
+                        {count === 0 ? "vide" : `${count}/11`}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {lang !== "fr" && (
+              <p className="text-[10px] text-on-surface-variant mb-3">
+                Traduction optionnelle — laissez vide pour compléter plus tard.
+              </p>
+            )}
           </div>
 
-          <textarea
-            value={form.heroDescription}
-            onChange={set("heroDescription")}
-            placeholder="Description héro"
-            rows={2}
-            className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
-          />
-          <input
-            value={form.storyTitle}
-            onChange={set("storyTitle")}
-            placeholder="Titre de l'histoire"
-            className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
-          />
-          <textarea
-            value={form.storyParagraph1}
-            onChange={set("storyParagraph1")}
-            placeholder="Paragraphe 1"
-            rows={2}
-            className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
-          />
-          <textarea
-            value={form.storyParagraph2}
-            onChange={set("storyParagraph2")}
-            placeholder="Paragraphe 2"
-            rows={2}
-            className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
-          />
-          <input
-            value={form.quote}
-            onChange={set("quote")}
-            placeholder="Citation"
-            className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
-          />
+          {/* Champs de contenu pour la langue active */}
+          <div className="md:col-span-2 grid grid-cols-1 gap-3" dir={activeLang.dir}>
+            <textarea
+              value={c.heroDescription}
+              onChange={setContent(lang, "heroDescription")}
+              placeholder="Description héro"
+              rows={2}
+              className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+            />
+            <input
+              value={c.storyTitle}
+              onChange={setContent(lang, "storyTitle")}
+              placeholder="Titre de l'histoire"
+              className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+            />
+            <textarea
+              value={c.storyParagraph1}
+              onChange={setContent(lang, "storyParagraph1")}
+              placeholder="Paragraphe 1"
+              rows={2}
+              className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+            />
+            <textarea
+              value={c.storyParagraph2}
+              onChange={setContent(lang, "storyParagraph2")}
+              placeholder="Paragraphe 2"
+              rows={2}
+              className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+            />
+            <input
+              value={c.quote}
+              onChange={setContent(lang, "quote")}
+              placeholder="Citation"
+              className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+            />
 
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input
-                value={form[`tip${n}Title`]}
-                onChange={set(`tip${n}Title`)}
-                placeholder={`Astuce ${n} — titre`}
-                className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
-              />
-              <textarea
-                value={form[`tip${n}Body`]}
-                onChange={set(`tip${n}Body`)}
-                placeholder={`Astuce ${n} — texte`}
-                rows={2}
-                className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
-              />
-            </div>
-          ))}
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <input
+                  value={c[`tip${n}Title`]}
+                  onChange={setContent(lang, `tip${n}Title`)}
+                  placeholder={`Conseil ${n} — titre`}
+                  className="border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                />
+                <textarea
+                  value={c[`tip${n}Body`]}
+                  onChange={setContent(lang, `tip${n}Body`)}
+                  placeholder={`Conseil ${n} — texte`}
+                  rows={2}
+                  className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary resize-none"
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
