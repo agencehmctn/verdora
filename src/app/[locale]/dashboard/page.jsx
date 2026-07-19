@@ -32,13 +32,14 @@ export default async function DashboardPage({ params }) {
   let counts = {};
 
   if (role === "admin") {
-    const [pendingPlants, newOrders, pendingRequests] = await Promise.all([
-      // ⚠️ À CONFIRMER : condition d'une plante non validée (voir note).
-      sanityReadFresh.fetch(`count(*[_type == "plant" && status == "pending"])`),
-      sanityReadFresh.fetch(`count(*[_type == "order" && (${orderPending})])`),
-      sanityReadFresh.fetch(`count(*[_type == "joinRequest" && status == "pending"])`),
-    ]);
-    counts = { pendingPlants, newOrders, pendingRequests };
+    const [pendingPlants, newOrders, pendingRequests, pendingCommunity] =
+      await Promise.all([
+        sanityReadFresh.fetch(`count(*[_type == "plant" && status == "pending"])`),
+        sanityReadFresh.fetch(`count(*[_type == "order" && (${orderPending})])`),
+        sanityReadFresh.fetch(`count(*[_type == "joinRequest" && status == "pending"])`),
+        sanityReadFresh.fetch(`count(*[_type == "communityPost" && status == "pending"])`),
+      ]);
+    counts = { pendingPlants, newOrders, pendingRequests, pendingCommunity };
   } else {
     // Pépinière : uniquement ses commandes non traitées.
     const newOrders = await sanityReadFresh.fetch(

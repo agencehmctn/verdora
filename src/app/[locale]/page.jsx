@@ -1,28 +1,28 @@
 // src/app/[locale]/page.jsx
-// Page d'accueil — version serveur. Charge depuis Sanity : pépinières,
-// gouvernorats actifs, et plantes (récentes + toutes publiées pour les
-// galeries intérieur/extérieur), puis passe tout au composant client.
+// Page d'accueil — version serveur.
 
 import HomeView from "@/components/HomeView";
-import { getAllNurseries, getActiveGovernorates } from "@/lib/nurseries-data";
 import { getPublishedPlants, getRecentPlants } from "@/lib/plants-data";
+import { getRecentCommunityPosts } from "@/lib/community-data";
 
 export const dynamic = "force-dynamic";
 
+// HomeView consomme allPlants, recentPlants et communityPosts.
+// (Les anciens fetch pépinières/gouvernorats étaient passés en props mais
+// jamais lus par HomeView — retirés. Si OriginsGrid/StatsBanner en ont
+// besoin, ils font leur propre fetch ou repasse-les ici.)
 export default async function HomePage() {
-  const [nurseries, activeGovs, allPlants, recentPlants] = await Promise.all([
-    getAllNurseries(),
-    getActiveGovernorates(),
+  const [allPlants, recentPlants, communityPosts] = await Promise.all([
     getPublishedPlants(),
     getRecentPlants(8),
+    getRecentCommunityPosts(4),
   ]);
 
   return (
     <HomeView
-      nurseries={nurseries}
-      activeGovs={activeGovs}
       allPlants={allPlants}
       recentPlants={recentPlants}
+      communityPosts={communityPosts}
     />
   );
 }

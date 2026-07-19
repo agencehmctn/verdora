@@ -1,21 +1,41 @@
 // lib/auth.js
-// Configuration NextAuth (v4) avec login email + mot de passe.
+// Configuration NextAuth (v4) : login email/mot de passe (pro) +
+// connexions sociales Google / Facebook (membres communauté).
 //
-// Sécurité :
-//  • Les mots de passe ne sont jamais stockés en clair : on compare
-//    le mot de passe saisi au HASH bcrypt stocké dans account.passwordHash.
-//  • La session embarque le rôle (admin / nursery) et l'id du compte,
-//    pour que les routes serveur puissent décider des droits.
-//  • bcrypt fait la comparaison en temps constant (résistant au timing).
+// Sécurité (inchangée pour le pro) :
+//  • Mots de passe jamais en clair : compare bcrypt contre passwordHash.
+//  • Session porte role (admin / nursery / member) + accountId.
+//  • Compare bidon anti-énumération conservé.
+//
+// Social (nouveau) :
+//  • Une première connexion Google/Facebook crée un `account` Sanity
+//    avec role "member" (upsert par email). Les connexions suivantes le
+//    retrouvent. Un member a un accountId (pour lier ses posts) mais
+//    AUCUN accès au dashboard pro — les gardes existantes le renvoient.
+//  • On ne touche jamais aux comptes admin/nursery : si un email social
+//    correspond déjà à un compte pro, on NE downgrade PAS son rôle.
 
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import FacebookProvider from "next-auth/providers/facebook";
 import bcrypt from "bcryptjs";
-import { sanityRead } from "./sanity";
+import { sanityRead, sanityWrite } from "./sanity";
+
+// Retrouve un compte par email (lecture fraîche via sanityRead).
+async function findAccountByEmail(email) {
+  if (!email) return null;
+  return sanityRead.fetch(
+    `*[_type == "account" && email == $email][0]{
+      _id, email, role, displayName, image
+    }`,
+    { email: email.toLowerCase().trim() }
+  );
+}
 
 export const authOptions = {
   session: { strategy: "jwt" },
   pages: {
-    signIn: "/login", // notre page de connexion custom
+    signIn: "/login",
   },
   providers: [
     CredentialsProvider({
@@ -29,7 +49,6 @@ export const authOptions = {
 
         const email = credentials.email.toLowerCase().trim();
 
-        // On récupère le compte par email.
         const account = await sanityRead.fetch(
           `*[_type == "account" && email == $email][0]{
             _id, email, role, displayName, passwordHash
@@ -37,9 +56,6 @@ export const authOptions = {
           { email }
         );
 
-        // Compte introuvable OU sans hash → échec.
-        // On lance quand même un compare bidon pour ne pas révéler par le
-        // temps de réponse si l'email existe (anti-énumération).
         if (!account?.passwordHash) {
           await bcrypt.compare(
             credentials.password,
@@ -54,7 +70,6 @@ export const authOptions = {
         );
         if (!ok) return null;
 
-        // Ce qui est renvoyé ici alimente le token JWT (callback jwt).
         return {
           id: account._id,
           email: account.email,
@@ -63,17 +78,77 @@ export const authOptions = {
         };
       },
     }),
+
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      // On force la sélection de compte pour éviter la connexion muette.
+      authorization: { params: { prompt: "select_account" } },
+    }),
+
+    FacebookProvider({
+      clientId: process.env.FACEBOOK_CLIENT_ID,
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+    }),
   ],
+
   callbacks: {
-    // On copie role + id dans le token à la connexion.
-    async jwt({ token, user }) {
-      if (user) {
+    // Connexions sociales : on garantit qu'un `account` existe.
+    // Credentials : rien à faire ici (authorize a déjà tout validé).
+    async signIn({ account, profile, user }) {
+      if (!account || account.provider === "credentials") return true;
+
+      const email = (user?.email || profile?.email || "").toLowerCase().trim();
+      // Sans email vérifiable, on refuse : on ne peut pas rattacher le compte.
+      if (!email) return false;
+
+      const existing = await findAccountByEmail(email);
+
+      // Compte déjà présent (member OU pro) → on le laisse tel quel.
+      // Important : on ne downgrade jamais un admin/nursery en member.
+      if (existing) return true;
+
+      // Première connexion sociale → création d'un compte member.
+      try {
+        await sanityWrite.create({
+          _type: "account",
+          email,
+          role: "member",
+          displayName: user?.name || profile?.name || "Membre Verdora",
+          image: user?.image || null,
+          provider: account.provider,
+          createdAt: new Date().toISOString(),
+        });
+      } catch {
+        // Si la création échoue (course, doublon), on ne bloque pas la
+        // connexion : le jwt retentera de résoudre le compte par email.
+      }
+      return true;
+    },
+
+    async jwt({ token, user, account }) {
+      // Connexion credentials : user porte déjà role + id.
+      if (user && account?.provider === "credentials") {
         token.role = user.role;
         token.accountId = user.id;
+        return token;
+      }
+
+      // Connexion sociale (ou refresh) : on résout role + accountId
+      // depuis Sanity via l'email du token.
+      if (!token.accountId && token.email) {
+        const acc = await findAccountByEmail(token.email);
+        if (acc) {
+          token.role = acc.role;
+          token.accountId = acc._id;
+        } else {
+          // Compte pas encore propagé : rôle member par défaut, sans id.
+          token.role = token.role || "member";
+        }
       }
       return token;
     },
-    // On expose role + accountId dans la session côté app.
+
     async session({ session, token }) {
       if (session.user) {
         session.user.role = token.role;
@@ -82,5 +157,6 @@ export const authOptions = {
       return session;
     },
   },
+
   secret: process.env.NEXTAUTH_SECRET,
 };

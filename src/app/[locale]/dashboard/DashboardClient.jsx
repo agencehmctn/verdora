@@ -12,13 +12,14 @@ export default function DashboardClient({
   name,
   email,
   role,
-  counts = {}, // { pendingPlants, newOrders, pendingRequests }
+  counts = {}, // { pendingPlants, newOrders, pendingRequests, pendingCommunity }
 }) {
   const isAdmin = role === "admin";
   const {
     pendingPlants = 0,
     newOrders = 0,
     pendingRequests = 0,
+    pendingCommunity = 0,
   } = counts;
 
   return (
@@ -99,6 +100,13 @@ export default function DashboardClient({
               text="Les pépinières qui souhaitent rejoindre Verdora. À examiner et approuver."
               cta="Voir les demandes"
               badge={pendingRequests}
+            />
+            <LinkCard
+              href="/dashboard/communaute"
+              title="Mur communauté"
+              text="Les photos partagées par les membres. À vérifier avant publication sur le site."
+              cta="Modérer les publications"
+              badge={pendingCommunity}
             />
           </section>
         ) : (

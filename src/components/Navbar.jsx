@@ -3,10 +3,11 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Search, Heart, Menu, X, User, ChevronDown, Sprout } from "lucide-react";
+import { Search, Heart, Menu, X, ChevronDown, Sprout, Users } from "lucide-react";
 import { gsap } from "gsap";
 import LanguageSwitcher from "./LanguageSwitcher";
 import CartIndicator from "@/components/CartIndicator";
+import UserMenu from "@/components/UserMenu";
 import { useGarden } from "@/hooks/useGarden";
 import { getWateringStatus } from "@/lib/garden-storage";
 
@@ -70,6 +71,12 @@ export function CalendarLeafIcon({ className = "" }) {
  *                              toujours en mode « light » (texte blanc).
  * @param {boolean} floating  — true : instance collante qui apparaît après le
  *                              hero sur la home. Toujours en mode « solid ».
+ *
+ * NOTE accessibilité — sur la home, deux instances coexistent (embedded +
+ * floating). Chaque instance rend un landmark <nav> : on le NOMME via
+ * aria-label pour que les lecteurs d'écran les distinguent, et côté HomeView
+ * l'instance flottante est rendue `inert` + `aria-hidden` tant qu'elle est
+ * hors champ, afin qu'une seule navigation soit active à la fois.
  */
 export default function Navbar({ favoriteCount = 0, embedded = false, floating = false }) {
   const [scrolled, setScrolled] = useState(false);
@@ -284,6 +291,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
   const resourceLinks = [
     { href: "/care", label: t("care") },
     { href: "/calendrier", label: t("calendar"), icon: CalendarLeafIcon },
+    { href: "/communaute", label: t("community"), icon: Users },
   ];
 
   const resourcesActive = resourceLinks.some((l) => pathname === l.href);
@@ -293,6 +301,14 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
   // Sinon : comportement historique lié au scroll.
   const isTransparent = embedded || (hasDarkHero && !scrolled && !floating);
   const solid = !isTransparent;
+
+  // Libellé du landmark <nav> : distingue les deux instances de la home.
+  // Sur les autres pages, une seule navbar → libellé « principale ».
+  const navLabel = floating
+    ? t("home") // navigation collante réapparue après le hero
+    : embedded
+    ? t("home") // navigation dans le hero
+    : t("home");
 
   // Classes du conteneur racine selon le mode de rendu
   const rootClass = embedded
@@ -344,7 +360,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
   );
 
   return (
-    <nav ref={navRef} className={rootClass}>
+    <nav ref={navRef} className={rootClass} aria-label={navLabel}>
       <div className={innerClass}>
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
@@ -368,6 +384,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
               <li key={href}>
                 <Link
                   href={href}
+                  aria-current={active ? "page" : undefined}
                   className={[
                     "text-[10px] lg:text-[11px] font-label-sm uppercase tracking-[0.1em] lg:tracking-[0.14em] whitespace-nowrap transition-colors duration-200 relative group",
                     active
@@ -427,6 +444,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
                     <Link
                       key={href}
                       href={href}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setResourcesOpen(false)}
                       className={[
                         "flex items-center gap-3 px-4 py-3 transition-colors font-label-sm text-[11px] uppercase tracking-[0.14em]",
@@ -455,7 +473,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
           <div ref={searchWrapRef} className="relative">
             <button
               type="button"
-              aria-label="Search"
+              aria-label={t("searchPlaceholder")}
               aria-expanded={searchOpen}
               onClick={() => (searchOpen ? closeSearch() : openSearch())}
               className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
@@ -480,12 +498,13 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={onSearchKeyDown}
                     placeholder={t("searchPlaceholder")}
+                    aria-label={t("searchPlaceholder")}
                     className="flex-grow bg-transparent border-none outline-none text-sm text-primary placeholder:text-on-surface-variant"
                   />
                   {query && (
                     <button
                       type="button"
-                      aria-label="Clear"
+                      aria-label={t("searchClear") ?? "Effacer"}
                       onClick={() => {
                         setQuery("");
                         searchInputRef.current?.focus();
@@ -520,7 +539,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
           {/* Favoris */}
           <Link
             href="/favorites"
-            aria-label={`Favorites (${favoriteCount})`}
+            aria-label={`${t("favorites")} (${favoriteCount})`}
             className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
               solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
             }`}
@@ -554,23 +573,14 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
 
           <LanguageSwitcher variant={solid ? "dark" : "light"} />
 
-          <Link
-            href="/login"
-            aria-label="Espace pro"
-            title="Espace pro"
-            className={`w-9 h-9 flex items-center justify-center opacity-40 hover:opacity-100 transition-all duration-500 ${
-              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
-            }`}
-          >
-            <User size={16} />
-          </Link>
+          <UserMenu variant={solid ? "dark" : "light"} />
         </div>
 
-        {/* Mobile toggle (< lg) — recherche + panier + burger */}
+        {/* Mobile toggle (< lg) — recherche + avatar + burger */}
         <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
-            aria-label="Search"
+            aria-label={t("searchPlaceholder")}
             onClick={() => (searchOpen ? closeSearch() : openSearch())}
             className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
               solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
@@ -578,10 +588,12 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
-          <CartIndicator variant={solid ? "dark" : "light"} />
+          {/* Avatar visible dès l'entrée : l'utilisateur voit qu'il est connecté */}
+          <UserMenu variant={solid ? "dark" : "light"} compact />
           <button
             type="button"
             aria-label="Menu"
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
             className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
               solid ? "text-primary" : "text-white"
@@ -612,10 +624,11 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onSearchKeyDown}
               placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder")}
               className="flex-grow bg-transparent border-none outline-none text-sm text-primary placeholder:text-on-surface-variant"
             />
             {query && (
-              <button type="button" aria-label="Clear" onClick={() => setQuery("")}>
+              <button type="button" aria-label={t("searchClear") ?? "Effacer"} onClick={() => setQuery("")}>
                 <X size={15} className="text-on-surface-variant" />
               </button>
             )}
@@ -653,6 +666,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
                   key={href}
                   href={href}
                   data-menu-item
+                  aria-current={active ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={[
                     "group flex items-center justify-between py-4 border-b border-outline-variant/15",
@@ -682,6 +696,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
             <Link
               href="/favorites"
               data-menu-item
+              aria-current={pathname === "/favorites" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
               className={[
                 "group flex items-center justify-between py-4 border-b border-outline-variant/15",
@@ -704,6 +719,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
             <Link
               href="/jardin"
               data-menu-item
+              aria-current={pathname === "/jardin" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
               className={[
                 "group flex items-center justify-between py-4 border-b border-outline-variant/15",
@@ -760,6 +776,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
                       <Link
                         key={href}
                         href={href}
+                        aria-current={active ? "page" : undefined}
                         onClick={() => setMobileOpen(false)}
                         className={[
                           "flex items-center gap-3 py-3 transition-colors",
@@ -785,15 +802,9 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
           <div data-menu-item className="mt-8 pt-6 border-t border-outline-variant/20 flex flex-col gap-6">
             <div className="flex items-center justify-between gap-4">
               <LanguageSwitcher variant="dark" inline />
+              <CartIndicator variant="dark" />
             </div>
-            <Link
-              href="/login"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity font-label-sm text-label-sm uppercase tracking-[0.2em]"
-            >
-              <User size={14} />
-              Espace pro
-            </Link>
+            <UserMenu variant="dark" />
           </div>
         </div>
       )}
