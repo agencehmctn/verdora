@@ -105,6 +105,50 @@ export async function getCommunityStats() {
   return { published: published || 0, members: authors || 0 };
 }
 
+/**
+ * Posts d'un membre donné — pour son espace perso.
+ * On renvoie tous ses posts quel que soit le statut, avec le statut
+ * visible, pour qu'il voie où en est chaque publication
+ * (en attente / publié / rejeté).
+ * @param {string} authorKey  identifiant stable du membre (session.user.accountId)
+ */
+export async function getPostsByAuthor(authorKey) {
+  if (!authorKey) return [];
+  return sanityReadFresh.fetch(
+    `*[_type == "communityPost" && authorKey == $authorKey]
+      | order(createdAt desc) {
+        "id": _id,
+        caption,
+        status,
+        createdAt,
+        "imageUrl": image.asset->url,
+        "plant": plant->{ "id": _id, name, category },
+        "likeCount": count(coalesce(likes, [])),
+        "commentCount": count(coalesce(comments, []))
+      }`,
+    { authorKey }
+  );
+}
+
+/**
+ * Petites stats perso du membre pour l'en-tête de son espace.
+ * @param {string} authorKey
+ */
+export async function getAuthorStats(authorKey) {
+  if (!authorKey) return { published: 0, pending: 0 };
+  const [published, pending] = await Promise.all([
+    sanityReadFresh.fetch(
+      `count(*[_type == "communityPost" && authorKey == $authorKey && status == "published"])`,
+      { authorKey }
+    ),
+    sanityReadFresh.fetch(
+      `count(*[_type == "communityPost" && authorKey == $authorKey && status == "pending"])`,
+      { authorKey }
+    ),
+  ]);
+  return { published: published || 0, pending: pending || 0 };
+}
+
 // ────────────────────────────────────────────────────────────────
 // NOTE écriture / modération
 // ────────────────────────────────────────────────────────────────
@@ -115,7 +159,3 @@ export async function getCommunityStats() {
 //
 //   POST /api/community/create   — membre connecté, crée en `pending`
 //   POST /api/community/moderate  — admin, passe published / rejected
-//
-// Je te les livre une fois que tu m'as confirmé le nom de ton client
-// d'écriture dans @/lib/sanity (par ex. `sanityWrite`) et la présence
-// d'un token serveur (SANITY_API_WRITE_TOKEN).

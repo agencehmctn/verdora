@@ -3,8 +3,10 @@
 // src/components/UserMenu.jsx
 // Indicateur de session pour la navbar.
 //  • Déconnecté → lien discret « Espace pro » (comportement d'origine).
-//  • Connecté   → avatar + nom, menu déroulant (mon jardin, dashboard
-//    si pro, déconnexion).
+//  • Connecté   → avatar + nom, menu déroulant :
+//      - membre (plant lover) → « Mon espace »
+//      - pro (admin / nursery) → « Tableau de bord »
+//      - + « Mon jardin » et « Déconnexion » pour tous.
 //
 // `variant` : "dark" (texte sombre sur fond clair) ou "light" (texte
 // blanc sur fond sombre / hero), pour suivre le mode de la navbar.
@@ -12,7 +14,14 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
-import { User, LogOut, LayoutDashboard, Sprout, ChevronDown } from "lucide-react";
+import {
+  User,
+  LogOut,
+  LayoutDashboard,
+  Sprout,
+  Heart,
+  ChevronDown,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 
 function initials(name = "") {
@@ -75,6 +84,7 @@ export default function UserMenu({ variant = "dark", compact = false }) {
   // ── Connecté ──
   const user = session.user;
   const isPro = user.role === "admin" || user.role === "nursery";
+  const isMember = user.role === "member";
 
   return (
     <div ref={ref} className="relative">
@@ -137,6 +147,17 @@ export default function UserMenu({ variant = "dark", compact = false }) {
 
           {/* Liens */}
           <div className="py-1.5">
+            {isMember && (
+              <Link
+                href="/mon-espace"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 px-4 py-2.5 font-label-sm text-[12px] uppercase tracking-[0.1em] text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors"
+              >
+                <Heart size={15} aria-hidden="true" />
+                Mon espace
+              </Link>
+            )}
+
             <Link
               href="/jardin"
               onClick={() => setOpen(false)}
