@@ -1,18 +1,16 @@
 "use client";
 
 // src/components/community/CommunityWall.jsx
-// Mur adaptatif : mosaïque masonry qui reste belle même avec 1-2 posts.
-// Astuce : les colonnes ont une LARGEUR FIXE (via column-width) plutôt
-// qu'un NOMBRE fixe de colonnes. Résultat : 1 post = 1 colonne de belle
-// taille (pas une carte étriquée à gauche), et le nombre de colonnes
-// grandit avec le contenu et la largeur d'écran.
-// Clic sur une carte → lightbox de détail.
+// Mur communauté éditorial : 1re carte en VEDETTE pleine largeur (la plus
+// aimée, sinon la plus récente), le reste en grille 3 colonnes.
+// En mode `imageOnly`, les cartes n'affichent que la photo du post.
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Camera, ArrowRight, Sprout } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import CommunityCard from "./CommunityCard";
+import CommunityFeaturedCard from "./CommunityFeaturedCard";
 import CommunityLightbox from "./CommunityLightbox";
 import ShareModal from "./ShareModal";
 
@@ -20,6 +18,7 @@ export default function CommunityWall({
   initialPosts = [],
   plants = [],
   preview = false,
+  imageOnly = false,
   total = 0,
 }) {
   const t = useTranslations("Community");
@@ -27,9 +26,21 @@ export default function CommunityWall({
   const [offset, setOffset] = useState(initialPosts.length);
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [active, setActive] = useState(null); // post ouvert en lightbox
+  const [active, setActive] = useState(null);
 
   const hasMore = !preview && posts.length < total;
+
+  // Vedette = plus de likes, puis plus récent. Le reste passe en grille.
+  const { featured, rest } = useMemo(() => {
+    if (preview || posts.length === 0) return { featured: null, rest: posts };
+    const sorted = [...posts].sort((a, b) => {
+      const la = a.likeCount ?? 0, lb = b.likeCount ?? 0;
+      if (lb !== la) return lb - la;
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    });
+    const [first, ...others] = sorted;
+    return { featured: first, rest: others };
+  }, [posts, preview]);
 
   const loadMore = async () => {
     setLoading(true);
@@ -39,7 +50,7 @@ export default function CommunityWall({
       setPosts((prev) => [...prev, ...(data.posts || [])]);
       setOffset((o) => o + (data.posts?.length || 0));
     } catch {
-      // silencieux
+      /* silencieux */
     } finally {
       setLoading(false);
     }
@@ -69,26 +80,35 @@ export default function CommunityWall({
         )}
       </div>
 
-      {/* Flex centré : chaque carte a une largeur bornée, l'ensemble se
-          centre. 1 post = 1 carte centrée (pas étirée), 4+ = ligne pleine. */}
       {posts.length > 0 ? (
-        <div className="flex flex-wrap justify-center gap-4 md:gap-gutter">
-          {posts.map((post) => (
-            <div
-              key={post.id}
-              className="w-[calc(50%-0.5rem)] sm:w-[240px] md:w-[260px]"
-            >
-              <CommunityCard
-                post={post}
-                onOpen={setActive}
-                onNeedAuth={() => setModalOpen(true)}
-              />
+        <div className="flex flex-col gap-8 md:gap-10">
+          {/* Vedette pleine largeur */}
+          {featured && (
+            <CommunityFeaturedCard
+              post={featured}
+              onOpen={setActive}
+              onNeedAuth={() => setModalOpen(true)}
+            />
+          )}
+
+          {/* Reste en grille */}
+          {rest.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-gutter">
+              {rest.map((post) => (
+                <CommunityCard
+                  key={post.id}
+                  post={post}
+                  imageOnly={imageOnly}
+                  onOpen={setActive}
+                  onNeedAuth={() => setModalOpen(true)}
+                />
+              ))}
             </div>
-          ))}
+          )}
         </div>
       ) : (
-        /* État vide — invitation riche */
-        <div className="relative border-t-2 border-on-tertiary-container bg-surface-container-lowest overflow-hidden">
+        /* État vide */
+        <div className="relative border-t-2 border-on-tertiary-container bg-surface-container-lowest rounded-b-xl overflow-hidden">
           <div
             aria-hidden="true"
             className="absolute inset-0 opacity-[0.5]"
@@ -126,14 +146,13 @@ export default function CommunityWall({
             type="button"
             onClick={loadMore}
             disabled={loading}
-            className="px-8 py-3.5 min-h-[48px] border border-outline-variant text-on-surface-variant font-label-sm text-[11px] uppercase tracking-[0.2em] hover:border-primary hover:text-primary transition-all disabled:opacity-50"
+            className="px-8 py-3.5 min-h-[48px] rounded-full border border-outline-variant text-on-surface-variant font-label-sm text-[11px] uppercase tracking-[0.2em] hover:border-primary hover:text-primary transition-all disabled:opacity-50"
           >
             {loading ? t("loading") : t("loadMore")}
           </button>
         </div>
       )}
 
-      {/* Lightbox de détail */}
       {active && (
         <CommunityLightbox
           post={active}
@@ -142,7 +161,6 @@ export default function CommunityWall({
         />
       )}
 
-      {/* Modal de publication */}
       <ShareModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

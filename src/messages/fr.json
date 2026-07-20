@@ -89,7 +89,9 @@
   "commentPlaceholder": "Ajouter un commentaire…",
   "send": "Envoyer",
   "delete": "Supprimer",
-  "commentError": "Impossible d'envoyer."
+  "commentError": "Impossible d'envoyer.",
+   "featured": "À la une",
+  "readMore": "Lire la suite"
 },
   "Quiz": {
   "eyebrow": "Trouvez votre plante",

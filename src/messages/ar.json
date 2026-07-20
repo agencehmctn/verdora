@@ -43,7 +43,7 @@
 },
 "Community": {
   "eyebrow": "يوميات محبي النباتات",
-  "wallTitle": "جدار المجتمع",
+  "wallTitle": "جدار محبي النبات",
   "wallDescription": "نباتاتك، نجاحاتك، وتحدياتك. شارك صورة وألهم محبي النباتات الآخرين.",
   "homeTitle": "ما يزرعه المجتمع",
   "share": "شارك نبتتي",
@@ -88,7 +88,9 @@
   "commentPlaceholder": "أضف تعليقًا…",
   "send": "إرسال",
   "delete": "حذف",
-  "commentError": "تعذّر الإرسال."
+  "commentError": "تعذّر الإرسال.",
+    "featured": "المميّز",
+  "readMore": "اقرأ المزيد"
 },
   "Quiz": {
     "eyebrow": "اعثر على نبتتك",

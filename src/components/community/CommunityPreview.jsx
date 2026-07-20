@@ -2,7 +2,8 @@
 
 // src/components/community/CommunityPreview.jsx
 // Aperçu du mur pour la home — même grammaire visuelle que la page
-// complète (filigrane, pastille live, mosaïque). Textes via next-intl.
+// complète (filigrane, pastille live, mosaïque). En mode aperçu, les cartes
+// n'affichent que l'image (imageOnly). Textes via next-intl.
 
 import { useTranslations } from "next-intl";
 import CommunityWall from "./CommunityWall";
@@ -45,7 +46,7 @@ export default function CommunityPreview({ posts = [], plants = [] }) {
           <div className="h-0.5 flex-grow min-w-[60px] bg-gradient-to-r from-on-tertiary-container/60 to-transparent rtl:bg-gradient-to-l hidden md:block mb-3" />
         </div>
 
-        <CommunityWall initialPosts={posts} plants={plants} preview />
+        <CommunityWall initialPosts={posts} plants={plants} preview imageOnly />
       </div>
     </section>
   );

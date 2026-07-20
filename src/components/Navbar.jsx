@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Search, Heart, Menu, X, ChevronDown, Sprout, Users } from "lucide-react";
+import { Search, Heart, Menu, X, ChevronDown, Sprout, Users, Sparkles, HeartPulse } from "lucide-react";
 import { gsap } from "gsap";
 import LanguageSwitcher from "./LanguageSwitcher";
 import CartIndicator from "@/components/CartIndicator";
@@ -283,16 +283,16 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
   const links = [
     { href: "/", label: t("home") },
     { href: "/marketplace", label: t("marketplace") },
-    { href: "/assistant", label: t("assistant") },
+    { href: "/communaute", label: t("community") },
     { href: "/collection", label: t("collection") },
   ];
 
   // Liens regroupés sous « Ressources »
-  const resourceLinks = [
-    { href: "/care", label: t("care") },
-    { href: "/calendrier", label: t("calendar"), icon: CalendarLeafIcon },
-    { href: "/communaute", label: t("community"), icon: Users },
-  ];
+const resourceLinks = [
+  { href: "/assistant", label: t("assistant"), icon: Sparkles },
+  { href: "/care", label: t("care"), icon: HeartPulse },
+  { href: "/calendrier", label: t("calendar"), icon: CalendarLeafIcon },
+];
 
   const resourcesActive = resourceLinks.some((l) => pathname === l.href);
 
