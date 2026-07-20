@@ -126,7 +126,7 @@ export const authOptions = {
       return true;
     },
 
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, trigger, session }) {
       // Connexion credentials : user porte déjà role + id.
       if (user && account?.provider === "credentials") {
         token.role = user.role;
@@ -141,11 +141,22 @@ export const authOptions = {
         if (acc) {
           token.role = acc.role;
           token.accountId = acc._id;
+          // Amorce le nom/avatar dans le token au premier passage.
+          if (acc.displayName) token.name = acc.displayName;
+          if (acc.image !== undefined) token.picture = acc.image;
         } else {
           // Compte pas encore propagé : rôle member par défaut, sans id.
           token.role = token.role || "member";
         }
       }
+
+      // Rafraîchissement déclenché par update() côté client
+      // (après édition du profil dans l'espace perso).
+      if (trigger === "update" && session) {
+        if (session.name) token.name = session.name;
+        if (session.image !== undefined) token.picture = session.image;
+      }
+
       return token;
     },
 
@@ -153,6 +164,9 @@ export const authOptions = {
       if (session.user) {
         session.user.role = token.role;
         session.user.accountId = token.accountId;
+        // Remonter le nom/avatar (mis à jour via update() ou au login).
+        if (token.name) session.user.name = token.name;
+        if (token.picture !== undefined) session.user.image = token.picture;
       }
       return session;
     },

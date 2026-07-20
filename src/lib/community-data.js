@@ -107,15 +107,15 @@ export async function getCommunityStats() {
 
 /**
  * Posts d'un membre donné — pour son espace perso.
- * On renvoie tous ses posts quel que soit le statut, avec le statut
- * visible, pour qu'il voie où en est chaque publication
+ * On renvoie tous ses posts SAUF les archivés, avec le statut visible,
+ * pour qu'il voie où en est chaque publication
  * (en attente / publié / rejeté).
  * @param {string} authorKey  identifiant stable du membre (session.user.accountId)
  */
 export async function getPostsByAuthor(authorKey) {
   if (!authorKey) return [];
   return sanityReadFresh.fetch(
-    `*[_type == "communityPost" && authorKey == $authorKey]
+    `*[_type == "communityPost" && authorKey == $authorKey && status != "archived"]
       | order(createdAt desc) {
         "id": _id,
         caption,
@@ -147,6 +147,23 @@ export async function getAuthorStats(authorKey) {
     ),
   ]);
   return { published: published || 0, pending: pending || 0 };
+}
+
+/**
+ * Profil du membre depuis le document `member` — fait autorité sur le
+ * nom et l'avatar choisis dans l'espace perso. La page applique un
+ * repli sur les infos de la session OAuth si aucun document n'existe.
+ * @param {string} authorKey
+ */
+export async function getMemberProfile(authorKey) {
+  if (!authorKey) return null;
+  return sanityReadFresh.fetch(
+    `*[_type == "member" && authorKey == $authorKey][0]{
+      name,
+      "image": image.asset->url
+    }`,
+    { authorKey }
+  );
 }
 
 // ────────────────────────────────────────────────────────────────

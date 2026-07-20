@@ -6,14 +6,14 @@
 //   • "join"   — nouvelle pépinière -> demande d'adhésion
 //   • "member" — particulier / plant lover -> connexion Google ou Facebook
 //
-// On garde la logique d'origine (check-email, signIn credentials,
-// /api/nursery/join). La zone "Particulier" ne fait plus de newsletter :
-// elle connecte les plant lovers via les providers sociaux configurés
-// dans lib/auth.js (Google / Facebook -> compte role "member").
+// Tous les textes viennent du namespace i18n "Login" (fr / en / ar),
+// voir messages/{locale}.json. La logique métier (check-email, signIn
+// credentials, /api/nursery/join, providers sociaux) est inchangée.
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
   ShieldCheck,
@@ -22,9 +22,11 @@ import {
   Heart,
   ArrowRight,
   ArrowLeft,
+  Check,
 } from "lucide-react";
 
 export default function LoginPage() {
+  const t = useTranslations("Login");
   const router = useRouter();
   const params = useSearchParams();
   const callbackUrl = params.get("callbackUrl") || "/dashboard";
@@ -35,7 +37,8 @@ export default function LoginPage() {
   // Connexion
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [accountLabel, setAccountLabel] = useState("Administration");
+  // "admin" | "nursery" — le libellé affiché est dérivé via t() au rendu.
+  const [accountType, setAccountType] = useState("admin");
 
   // États partagés
   const [error, setError] = useState("");
@@ -73,16 +76,12 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (data?.type !== "dashboard" && data?.type !== "nursery") {
-        setError(
-          "Aucun compte pépinière ou administration pour cet email. Faites une demande d'adhésion."
-        );
+        setError(t("errorNoAccount"));
         setLoading(false);
         return;
       }
 
-      setAccountLabel(
-        data.type === "nursery" ? "Espace pépinière" : "Administration"
-      );
+      setAccountType(data.type === "nursery" ? "nursery" : "admin");
 
       const signRes = await signIn("credentials", {
         email,
@@ -93,13 +92,13 @@ export default function LoginPage() {
       setLoading(false);
 
       if (signRes?.error) {
-        setError("Email ou mot de passe incorrect.");
+        setError(t("errorWrongCredentials"));
         return;
       }
       router.push(callbackUrl);
       router.refresh();
     } catch {
-      setError("Une erreur est survenue. Réessayez.");
+      setError(t("errorGeneric"));
       setLoading(false);
     }
   };
@@ -127,7 +126,7 @@ export default function LoginPage() {
       if (!res.ok) throw new Error();
       setJoinSent(true);
     } catch {
-      setError("Impossible d'envoyer la demande pour le moment. Réessayez.");
+      setError(t("errorJoin"));
     } finally {
       setLoading(false);
     }
@@ -140,6 +139,9 @@ export default function LoginPage() {
     signIn(provider, { callbackUrl: "/mon-espace" });
   };
 
+  const accountLabel =
+    accountType === "nursery" ? t("accountLabelNursery") : t("accountLabelAdmin");
+
   return (
     <main className="min-h-screen flex items-center justify-center px-6 py-28 bg-background">
       <div className={step === "select" ? "w-full max-w-4xl" : "w-full max-w-md"}>
@@ -149,24 +151,23 @@ export default function LoginPage() {
             <div className="text-center mb-12">
               <span className="inline-flex items-center gap-2 font-label-sm text-[11px] uppercase tracking-[0.2em] text-secondary mb-4">
                 <Sprout size={14} aria-hidden="true" />
-                Verdora
+                {t("brand")}
               </span>
               <h1 className="font-display-lg text-3xl md:text-4xl font-light text-primary mb-3">
-                Comment souhaitez-vous continuer&nbsp;?
+                {t("selectTitle")}
               </h1>
               <p className="text-on-surface-variant text-body-md max-w-lg mx-auto">
-                Connectez-vous à votre espace, rejoignez le réseau de pépinières
-                ou retrouvez la communauté des passionnés.
+                {t("selectDescription")}
               </p>
             </div>
 
             <div className="grid gap-5 md:grid-cols-3">
               <PathCard
                 icon={<ShieldCheck size={22} aria-hidden="true" />}
-                eyebrow="Compte existant"
-                title="Se connecter"
-                text="Espace pépinière ou administration. Accédez à votre tableau de bord."
-                cta="Connexion"
+                eyebrow={t("cardLoginEyebrow")}
+                title={t("cardLoginTitle")}
+                text={t("cardLoginText")}
+                cta={t("cardLoginCta")}
                 onClick={() => {
                   setError("");
                   setStep("login");
@@ -174,10 +175,10 @@ export default function LoginPage() {
               />
               <PathCard
                 icon={<Store size={22} aria-hidden="true" />}
-                eyebrow="Nouvelle pépinière"
-                title="Rejoindre Verdora"
-                text="Vous êtes une pépinière sans compte ? Envoyez une demande d'adhésion."
-                cta="Faire une demande"
+                eyebrow={t("cardJoinEyebrow")}
+                title={t("cardJoinTitle")}
+                text={t("cardJoinText")}
+                cta={t("cardJoinCta")}
                 featured
                 onClick={() => {
                   setError("");
@@ -187,10 +188,10 @@ export default function LoginPage() {
               />
               <PathCard
                 icon={<Heart size={22} aria-hidden="true" />}
-                eyebrow="Particulier"
-                title="Plant lover"
-                text="Connectez-vous avec Google ou Facebook pour publier sur le mur et suivre vos plantes."
-                cta="Se connecter"
+                eyebrow={t("cardMemberEyebrow")}
+                title={t("cardMemberTitle")}
+                text={t("cardMemberText")}
+                cta={t("cardMemberCta")}
                 onClick={() => {
                   setError("");
                   setStep("member");
@@ -204,14 +205,15 @@ export default function LoginPage() {
         {step === "login" && (
           <Panel
             onBack={resetToSelect}
-            eyebrow="Compte existant"
+            backLabel={t("back")}
+            eyebrow={t("loginEyebrow")}
             title={accountLabel}
-            subtitle="Espace pépinières et administration."
+            subtitle={t("loginSubtitle")}
           >
             <form onSubmit={onSubmitLogin} className="flex flex-col gap-5">
               <Field
                 id="email"
-                label="Email"
+                label={t("emailLabel")}
                 type="email"
                 autoComplete="email"
                 value={email}
@@ -220,7 +222,7 @@ export default function LoginPage() {
               />
               <Field
                 id="password"
-                label="Mot de passe"
+                label={t("passwordLabel")}
                 type="password"
                 autoComplete="current-password"
                 value={password}
@@ -230,7 +232,11 @@ export default function LoginPage() {
 
               {error && <ErrorText>{error}</ErrorText>}
 
-              <SubmitButton loading={loading} idle="Se connecter" busy="Connexion…" />
+              <SubmitButton
+                loading={loading}
+                idle={t("loginSubmitIdle")}
+                busy={t("loginSubmitBusy")}
+              />
             </form>
           </Panel>
         )}
@@ -239,39 +245,37 @@ export default function LoginPage() {
         {step === "join" && (
           <Panel
             onBack={resetToSelect}
-            eyebrow="Nouvelle pépinière"
-            title="Rejoindre Verdora"
-            subtitle={
-              joinSent
-                ? undefined
-                : "Envoyez votre demande. Notre équipe la traite sous quelques jours."
-            }
+            backLabel={t("back")}
+            eyebrow={t("joinEyebrow")}
+            title={t("joinTitle")}
+            subtitle={joinSent ? undefined : t("joinSubtitle")}
           >
             {joinSent ? (
               <SuccessMessage
-                title="Demande envoyée 🌿"
-                text="Merci ! Votre demande est bien enregistrée. L'administration vous recontactera par email après examen."
+                title={t("joinSuccessTitle")}
+                text={t("joinSuccessText")}
+                backLabel={t("joinSuccessBack")}
                 onBack={resetToSelect}
               />
             ) : (
               <form onSubmit={onSubmitJoin} className="flex flex-col gap-5">
                 <Field
                   id="nurseryName"
-                  label="Nom de la pépinière"
+                  label={t("fieldNurseryName")}
                   value={nurseryName}
                   onChange={setNurseryName}
                   required
                 />
                 <Field
                   id="contactName"
-                  label="Nom du contact"
+                  label={t("fieldContactName")}
                   value={contactName}
                   onChange={setContactName}
                   required
                 />
                 <Field
                   id="join-email"
-                  label="Email"
+                  label={t("emailLabel")}
                   type="email"
                   autoComplete="email"
                   value={email}
@@ -280,7 +284,7 @@ export default function LoginPage() {
                 />
                 <Field
                   id="phone"
-                  label="Téléphone"
+                  label={t("fieldPhone")}
                   type="tel"
                   value={phone}
                   onChange={setPhone}
@@ -289,20 +293,27 @@ export default function LoginPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <Field
                     id="governorate"
-                    label="Gouvernorat"
+                    label={t("fieldGovernorate")}
                     value={governorate}
                     onChange={setGovernorate}
                     required
                   />
-                  <Field id="city" label="Ville" value={city} onChange={setCity} />
+                  <Field
+                    id="city"
+                    label={t("fieldCity")}
+                    value={city}
+                    onChange={setCity}
+                  />
                 </div>
                 <div>
                   <label
                     htmlFor="message"
                     className="block text-sm text-on-surface-variant mb-1.5"
                   >
-                    Message{" "}
-                    <span className="text-on-surface-variant/60">(optionnel)</span>
+                    {t("fieldMessage")}{" "}
+                    <span className="text-on-surface-variant/60">
+                      {t("optional")}
+                    </span>
                   </label>
                   <textarea
                     id="message"
@@ -317,8 +328,8 @@ export default function LoginPage() {
 
                 <SubmitButton
                   loading={loading}
-                  idle="Envoyer la demande"
-                  busy="Envoi…"
+                  idle={t("joinSubmitIdle")}
+                  busy={t("joinSubmitBusy")}
                 />
               </form>
             )}
@@ -329,27 +340,27 @@ export default function LoginPage() {
         {step === "member" && (
           <Panel
             onBack={resetToSelect}
-            eyebrow="Particulier"
-            title="Espace plant lover"
-            subtitle="Connectez-vous pour publier sur le mur communautaire et suivre vos plantes."
+            backLabel={t("back")}
+            eyebrow={t("memberEyebrow")}
+            title={t("memberTitle")}
+            subtitle={t("memberSubtitle")}
           >
             <div className="flex flex-col gap-3">
               <SocialButton
                 onClick={() => onSocial("google")}
-                label="Continuer avec Google"
+                label={t("continueGoogle")}
                 icon={<GoogleIcon />}
               />
               <SocialButton
                 onClick={() => onSocial("facebook")}
-                label="Continuer avec Facebook"
+                label={t("continueFacebook")}
                 icon={<FacebookIcon />}
               />
 
               {error && <ErrorText>{error}</ErrorText>}
 
               <p className="text-xs text-on-surface-variant/70 text-center mt-3 leading-relaxed">
-                En continuant, vous rejoignez la communauté Verdora. Aucun accès à
-                l'espace pépinière ou à l'administration.
+                {t("memberNote")}
               </p>
             </div>
           </Panel>
@@ -420,14 +431,14 @@ function PathCard({ icon, eyebrow, title, text, cta, onClick, featured = false }
         ].join(" ")}
       >
         {cta}
-        <ArrowRight size={14} aria-hidden="true" />
+        <ArrowRight size={14} aria-hidden="true" className="rtl:rotate-180" />
       </span>
     </button>
   );
 }
 
 // Encadré d'un formulaire, avec en-tête et bouton retour.
-function Panel({ onBack, eyebrow, title, subtitle, children }) {
+function Panel({ onBack, backLabel, eyebrow, title, subtitle, children }) {
   return (
     <div className="bg-white border border-outline-variant p-8 md:p-10">
       <button
@@ -436,7 +447,7 @@ function Panel({ onBack, eyebrow, title, subtitle, children }) {
         className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-on-surface-variant hover:text-primary transition-colors mb-8"
       >
         <ArrowLeft size={14} className="rtl:rotate-180" aria-hidden="true" />
-        Retour
+        {backLabel}
       </button>
 
       <span className="block font-label-sm text-[11px] uppercase tracking-[0.2em] text-secondary mb-2">
@@ -510,7 +521,7 @@ function ErrorText({ children }) {
   );
 }
 
-function SuccessMessage({ title, text, onBack }) {
+function SuccessMessage({ title, text, backLabel, onBack }) {
   return (
     <div className="text-center py-4">
       <span className="w-14 h-14 mx-auto mb-5 flex items-center justify-center rounded-full bg-surface-container-low text-primary">
@@ -525,7 +536,7 @@ function SuccessMessage({ title, text, onBack }) {
         onClick={onBack}
         className="text-sm text-on-surface-variant hover:text-primary transition-colors"
       >
-        ← Retour à l&apos;accueil de connexion
+        {backLabel}
       </button>
     </div>
   );
