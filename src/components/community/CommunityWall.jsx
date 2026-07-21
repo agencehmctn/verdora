@@ -1,8 +1,10 @@
 "use client";
 
 // src/components/community/CommunityWall.jsx
-// Mur communauté éditorial : 1re carte en VEDETTE pleine largeur (la plus
-// aimée, sinon la plus récente), le reste en grille 3 colonnes.
+// Mur communauté éditorial : la 1re carte passe en VEDETTE pleine largeur
+// (la plus aimée, sinon la plus récente) UNIQUEMENT quand le mur est assez
+// fourni (>= FEATURED_THRESHOLD). En dessous, on garde une grille homogène
+// et centrée pour éviter l'effet « carte orpheline + grand vide ».
 // En mode `imageOnly`, les cartes n'affichent que la photo du post.
 
 import { useState, useMemo } from "react";
@@ -13,6 +15,10 @@ import CommunityCard from "./CommunityCard";
 import CommunityFeaturedCard from "./CommunityFeaturedCard";
 import CommunityLightbox from "./CommunityLightbox";
 import ShareModal from "./ShareModal";
+
+// En dessous de ce nombre de posts, pas de mise en vedette :
+// le layout vedette + grille n'a de sens qu'avec assez de contenu.
+const FEATURED_THRESHOLD = 5;
 
 export default function CommunityWall({
   initialPosts = [],
@@ -30,9 +36,12 @@ export default function CommunityWall({
 
   const hasMore = !preview && posts.length < total;
 
-  // Vedette = plus de likes, puis plus récent. Le reste passe en grille.
+  // Vedette = plus de likes, puis plus récent — mais seulement si le mur
+  // est assez fourni. Sinon, tous les posts passent en grille homogène.
   const { featured, rest } = useMemo(() => {
-    if (preview || posts.length === 0) return { featured: null, rest: posts };
+    if (preview || posts.length < FEATURED_THRESHOLD) {
+      return { featured: null, rest: posts };
+    }
     const sorted = [...posts].sort((a, b) => {
       const la = a.likeCount ?? 0, lb = b.likeCount ?? 0;
       if (lb !== la) return lb - la;
@@ -41,6 +50,12 @@ export default function CommunityWall({
     const [first, ...others] = sorted;
     return { featured: first, rest: others };
   }, [posts, preview]);
+
+  // Grille adaptative : peu de cartes → 2 colonnes centrées, sinon 3 colonnes.
+  const gridClass =
+    rest.length <= 2
+      ? "grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-gutter max-w-3xl mx-auto"
+      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-gutter";
 
   const loadMore = async () => {
     setLoading(true);
@@ -82,7 +97,7 @@ export default function CommunityWall({
 
       {posts.length > 0 ? (
         <div className="flex flex-col gap-8 md:gap-10">
-          {/* Vedette pleine largeur */}
+          {/* Vedette pleine largeur (seulement si le mur est assez fourni) */}
           {featured && (
             <CommunityFeaturedCard
               post={featured}
@@ -91,9 +106,9 @@ export default function CommunityWall({
             />
           )}
 
-          {/* Reste en grille */}
+          {/* Reste (ou tout) en grille adaptative */}
           {rest.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-gutter">
+            <div className={gridClass}>
               {rest.map((post) => (
                 <CommunityCard
                   key={post.id}

@@ -4,10 +4,14 @@
 // Carte vedette — petite vignette d'angle (même logique que CommunityCard),
 // méta espèce + date, titre-extrait plus grand, pied auteur + « Lire la suite »
 // avec like/commentaires.
+//
+// L'espèce liée est un lien vers sa fiche dans la collection Verdora
+// (/plant/[id]). stopPropagation empêche le clic d'ouvrir aussi la lightbox.
 
 import Image from "next/image";
 import { Leaf, MessageCircle, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import LikeButton from "./LikeButton";
 
 function initials(name = "") {
@@ -46,13 +50,17 @@ export default function CommunityFeaturedCard({ post, onOpen, onNeedAuth }) {
             )}
           </button>
 
-          {/* Méta : espèce + date */}
+          {/* Méta : espèce (lien vers la fiche collection) + date */}
           <div className="flex flex-col gap-2 min-w-0 pt-1">
             {plant?.id && (
-              <span className="inline-flex items-center gap-1.5 font-label-sm text-[10px] uppercase tracking-[0.14em] text-on-tertiary-container">
+              <Link
+                href={`/plant/${plant.id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1.5 font-label-sm text-[10px] uppercase tracking-[0.14em] text-on-tertiary-container hover:underline underline-offset-2 decoration-on-tertiary-container/50 transition-colors w-fit"
+              >
                 <Leaf size={11} aria-hidden="true" />
                 <span className="truncate">{plant.name}</span>
-              </span>
+              </Link>
             )}
             {date && (
               <span className="font-label-sm text-[10px] uppercase tracking-[0.16em] text-secondary">

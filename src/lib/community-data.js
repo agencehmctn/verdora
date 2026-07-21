@@ -12,13 +12,25 @@
 import { sanityReadFresh } from "@/lib/sanity";
 
 // Projection commune d'un post pour l'affichage.
+//
+// IMPORTANT : le nom et l'avatar de l'auteur sont résolus EN TEMPS RÉEL
+// depuis le document `member` (via authorKey), avec repli sur le snapshot
+// figé stocké dans le post au moment de la publication. Ainsi, quand un
+// membre modifie son profil, TOUS ses posts affichent le même nom / avatar
+// sans avoir à réécrire les anciens documents.
 const POST_FIELDS = `{
   "id": _id,
   caption,
-  authorName,
-  authorImage,
   "ownerKey": authorKey,
   createdAt,
+  "authorName": coalesce(
+    *[_type == "member" && authorKey == ^.authorKey][0].name,
+    authorName
+  ),
+  "authorImage": coalesce(
+    *[_type == "member" && authorKey == ^.authorKey][0].image.asset->url,
+    authorImage
+  ),
   "imageUrl": image.asset->url,
   "plant": plant->{ "id": _id, name, category },
   "likes": coalesce(likes[]{ key, name, image, at }, []),
@@ -69,8 +81,14 @@ export async function getPendingCommunityPosts() {
       | order(createdAt asc) {
         "id": _id,
         caption,
-        authorName,
-        authorImage,
+        "authorName": coalesce(
+          *[_type == "member" && authorKey == ^.authorKey][0].name,
+          authorName
+        ),
+        "authorImage": coalesce(
+          *[_type == "member" && authorKey == ^.authorKey][0].image.asset->url,
+          authorImage
+        ),
         createdAt,
         "imageUrl": image.asset->url,
         "plant": plant->{ "id": _id, name }
