@@ -38,7 +38,11 @@ export default function MonEspaceClient({
 
   async function handleProfileSaved(next) {
     setProfile(next);
+    // Met à jour la session NextAuth (cohérence globale)…
     await update({ name: next.name, image: next.image });
+    // …et prévient la navbar (UserMenu vit hors de cette page) pour
+    // qu'elle relise le profil `member` à jour, sans reload de page.
+    window.dispatchEvent(new Event("profile:updated"));
     setEditingProfile(false);
   }
 

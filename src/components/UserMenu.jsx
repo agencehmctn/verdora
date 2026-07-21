@@ -2,16 +2,16 @@
 
 // src/components/UserMenu.jsx
 // Indicateur de session pour la navbar.
-//  • Déconnecté → lien discret « Espace pro » (comportement d'origine).
-//  • Connecté   → avatar + nom, menu déroulant :
-//      - membre (plant lover) → « Mon espace »
-//      - pro (admin / nursery) → « Tableau de bord »
-//      - + « Mon jardin » et « Déconnexion » pour tous.
+//  • Déconnecté → lien discret « Espace pro ».
+//  • Connecté   → avatar + nom, menu déroulant selon le rôle.
 //
-// `variant` : "dark" (texte sombre sur fond clair) ou "light" (texte
-// blanc sur fond sombre / hero), pour suivre le mode de la navbar.
+// Le nom/avatar affichés viennent du document Sanity `member` (source
+// d'autorité, éditable), récupéré via GET /api/me/profile en no-store.
+// Fallback sur session.user tant que le profil n'est pas chargé.
+// Le composant se rafraîchit après une édition (event "profile:updated")
+// et au retour de focus sur l'onglet.
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import {
@@ -39,8 +39,39 @@ export default function UserMenu({ variant = "dark", compact = false }) {
   const ref = useRef(null);
 
   const solid = variant === "dark";
+  const isMember = session?.user?.role === "member";
 
-  // Fermeture au clic extérieur + Échap
+  // ── Profil "member" (nom + avatar) : source d'autorité ──
+  const [profile, setProfile] = useState(null);
+
+  const loadProfile = useCallback(async () => {
+    if (status !== "authenticated" || !isMember) return;
+    try {
+      const res = await fetch("/api/me/profile", { cache: "no-store" });
+      if (res.ok) setProfile(await res.json());
+    } catch {
+      /* on garde le fallback session */
+    }
+  }, [status, isMember]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadProfile();
+  }, [loadProfile]);
+
+  // Rafraîchit après une édition de profil et au retour de focus.
+  useEffect(() => {
+    if (!isMember) return;
+    const refresh = () => loadProfile();
+    window.addEventListener("profile:updated", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("profile:updated", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [isMember, loadProfile]);
+
+  // Fermeture du menu au clic extérieur + Échap
   useEffect(() => {
     if (!open) return;
     const onClick = (e) => {
@@ -65,7 +96,7 @@ export default function UserMenu({ variant = "dark", compact = false }) {
     );
   }
 
-  // ── Déconnecté : lien vers la connexion (comme l'ancien "Espace pro") ──
+  // ── Déconnecté : lien vers la connexion ──
   if (status !== "authenticated") {
     return (
       <Link
@@ -84,7 +115,11 @@ export default function UserMenu({ variant = "dark", compact = false }) {
   // ── Connecté ──
   const user = session.user;
   const isPro = user.role === "admin" || user.role === "nursery";
-  const isMember = user.role === "member";
+
+  // Nom/avatar affichés : profil member en priorité, sinon session.
+  const displayName = profile?.name || user.name || "";
+  const displayImage =
+    profile?.image !== undefined ? profile?.image : user.image;
 
   return (
     <div ref={ref} className="relative">
@@ -99,11 +134,11 @@ export default function UserMenu({ variant = "dark", compact = false }) {
       >
         {/* Avatar */}
         <span className="relative w-8 h-8 rounded-full overflow-hidden bg-tertiary-fixed flex items-center justify-center shrink-0">
-          {user.image ? (
-            <Image src={user.image} alt="" fill sizes="32px" className="object-cover" />
+          {displayImage ? (
+            <Image src={displayImage} alt="" fill sizes="32px" className="object-cover" />
           ) : (
             <span className="font-label-sm text-[11px] font-bold text-on-tertiary-container">
-              {initials(user.name)}
+              {initials(displayName)}
             </span>
           )}
         </span>
@@ -115,7 +150,7 @@ export default function UserMenu({ variant = "dark", compact = false }) {
               solid ? "text-primary" : "text-white"
             }`}
           >
-            {user.name?.split(" ")[0]}
+            {displayName?.split(" ")[0]}
           </span>
         )}
 
@@ -136,7 +171,7 @@ export default function UserMenu({ variant = "dark", compact = false }) {
           {/* En-tête : nom + email */}
           <div className="px-4 py-3.5 border-b border-black/5">
             <p className="font-label-sm text-sm font-medium text-primary truncate">
-              {user.name}
+              {displayName}
             </p>
             {user.email && (
               <p className="font-body-md text-[12px] text-on-surface-variant truncate">

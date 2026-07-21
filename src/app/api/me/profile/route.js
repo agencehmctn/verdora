@@ -1,15 +1,5 @@
 // src/app/api/me/profile/route.js
-// Modification du profil d'un membre : nom + avatar (max 1 Mo).
-//
-// Sécurité :
-//  • Session obligatoire, rôle "member".
-//  • Le membre ne peut modifier QUE son propre profil (session.accountId).
-//  • Avatar validé (MIME + taille) avant upload, comme pour les posts.
-//
-// Note stockage : le nom/avatar d'un membre sont portés par la session
-// (provider OAuth). Pour les rendre persistants et modifiables, on les
-// stocke dans un document Sanity `member` indexé par authorKey, qui fait
-// autorité sur le nom/avatar affichés à côté des publications.
+// Lecture (GET) + modification (PATCH) du profil d'un membre : nom + avatar (max 1 Mo).
 
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
@@ -19,6 +9,34 @@ import { sanityWrite } from "@/lib/sanity";
 const MAX_BYTES = 1 * 1024 * 1024; // 1 Mo
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_NAME = 60;
+
+// ───────────────────────────────────────────────────────────
+// GET — profil "member" courant (fait autorité), fallback session.
+// Jamais mis en cache : la navbar doit voir la dernière valeur.
+// ───────────────────────────────────────────────────────────
+export async function GET() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.accountId || session.user.role !== "member") {
+    return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+  }
+
+  const authorKey = session.user.accountId;
+  const member = await sanityWrite.fetch(
+    `*[_type == "member" && authorKey == $authorKey][0]{
+      name,
+      "image": image.asset->url
+    }`,
+    { authorKey }
+  );
+
+  return NextResponse.json(
+    {
+      name: member?.name ?? session.user.name ?? "",
+      image: member?.image ?? session.user.image ?? null,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
 
 export async function PATCH(req) {
   const session = await getServerSession(authOptions);
@@ -92,7 +110,9 @@ export async function PATCH(req) {
       authorKey,
     });
 
-    const patch = sanityWrite.patch(memberId).set({ name });
+    const patch = sanityWrite
+      .patch(memberId)
+      .set({ name, updatedAt: new Date().toISOString() });
     if (hasNewAvatar) {
       patch.set({ image: newImageRef });
     } else if (removeImage) {
@@ -100,22 +120,27 @@ export async function PATCH(req) {
     }
     await patch.commit();
 
-    // 3) Propager le nom/avatar dénormalisés sur les posts du membre,
-    //    pour que le mur affiche tout de suite les nouvelles infos.
+    // 3) Propager le nom/avatar dénormalisés sur les posts du membre.
     const postPatch = { authorName: name };
     if (newImageUrl !== undefined) postPatch.authorImage = newImageUrl;
 
     await sanityWrite
-      .patch({ query: `*[_type == "communityPost" && authorKey == $authorKey]`, params: { authorKey } })
+      .patch({
+        query: `*[_type == "communityPost" && authorKey == $authorKey]`,
+        params: { authorKey },
+      })
       .set(postPatch)
       .commit();
 
-    return NextResponse.json({ name, image: newImageUrl });
- } catch (err) {
-  console.error("[profile PATCH]", err);
-  return NextResponse.json(
-    { error: "Mise à jour impossible pour le moment. Réessayez." },
-    { status: 500 }
-  );
-}
+    return NextResponse.json(
+      { name, image: newImageUrl },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    console.error("[profile PATCH]", err);
+    return NextResponse.json(
+      { error: "Mise à jour impossible pour le moment. Réessayez." },
+      { status: 500 }
+    );
+  }
 }

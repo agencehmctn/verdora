@@ -14,6 +14,13 @@
 //    AUCUN accès au dashboard pro — les gardes existantes le renvoient.
 //  • On ne touche jamais aux comptes admin/nursery : si un email social
 //    correspond déjà à un compte pro, on NE downgrade PAS son rôle.
+//
+// Correctif Facebook (email) :
+//  • Le scope `email public_profile` est demandé explicitement, sinon
+//    Graph API renvoie « Invalid Scopes: email ».
+//  • Le bloc `userinfo` force les champs id/name/email/picture, car
+//    Facebook ne remonte pas l'email par défaut — sans lui, le callback
+//    signIn ci-dessous refuserait la connexion (return false si !email).
 
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -89,6 +96,24 @@ export const authOptions = {
     FacebookProvider({
       clientId: process.env.FACEBOOK_CLIENT_ID,
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+      // Scope explicite : corrige « Invalid Scopes: email ».
+      authorization: {
+        params: { scope: "email public_profile" },
+      },
+      // Facebook ne renvoie pas l'email par défaut → on le demande.
+      userinfo: {
+        url: "https://graph.facebook.com/me",
+        params: { fields: "id,name,email,picture{url}" },
+      },
+      // On normalise le profil pour garantir un `email` exploitable.
+      profile(profile) {
+        return {
+          id: profile.id,
+          name: profile.name,
+          email: profile.email,
+          image: profile.picture?.data?.url ?? null,
+        };
+      },
     }),
   ],
 
