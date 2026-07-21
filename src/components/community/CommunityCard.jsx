@@ -53,7 +53,7 @@ export default function CommunityCard({ post, onOpen, onNeedAuth }) {
           <div className="flex flex-col gap-1.5 min-w-0 pt-0.5">
             {plant?.id && (
               <Link
-                href={`/plant/${plant.id}`}
+             href={`/plant/${plant.id.replace(/^plant\./, "")}`}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1.5 font-label-sm text-[9px] uppercase tracking-[0.14em] text-on-tertiary-container hover:underline underline-offset-2 decoration-on-tertiary-container/50 transition-colors w-fit"
               >
