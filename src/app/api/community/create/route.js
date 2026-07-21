@@ -16,7 +16,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { sanityWrite, sanityRead } from "@/lib/sanity";
 
-const MAX_BYTES = 1 * 1024 * 1024; // 1 Mo
+const MAX_BYTES = 2 * 1024 * 1024; // 2 Mo
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_CAPTION = 280;
 
@@ -60,7 +60,7 @@ export async function POST(req) {
   }
   if (file.size > MAX_BYTES) {
     return NextResponse.json(
-      { error: "Image trop lourde (max 1 Mo)." },
+      { error: "Image trop lourde (max 2 Mo)." },
       { status: 400 }
     );
   }

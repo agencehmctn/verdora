@@ -11,6 +11,46 @@ import Image from "next/image";
 import { X, Camera, Check, Loader2 } from "lucide-react";
 
 const MAX_CAPTION = 280;
+const MAX_DIMENSION = 1600; // px, côté le plus long
+const TARGET_MAX_BYTES = 2 * 1024 * 1024; // 2 Mo
+
+// Compresse et redimensionne une image dans le navigateur avant l'envoi.
+// Les PNG (souvent transparents) sont laissés intacts pour préserver l'alpha.
+async function compressImage(file) {
+  if (file.type === "image/png") return file;
+
+  const bitmap = await createImageBitmap(file);
+  let { width, height } = bitmap;
+
+  if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+    const ratio = Math.min(MAX_DIMENSION / width, MAX_DIMENSION / height);
+    width = Math.round(width * ratio);
+    height = Math.round(height * ratio);
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+
+  for (const quality of [0.85, 0.75, 0.65, 0.55]) {
+    const blob = await new Promise((r) =>
+      canvas.toBlob(r, "image/jpeg", quality)
+    );
+    if (blob && blob.size <= TARGET_MAX_BYTES) {
+      return new File([blob], file.name.replace(/\.\w+$/, ".jpg"), {
+        type: "image/jpeg",
+        lastModified: Date.now(),
+      });
+    }
+  }
+
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.5));
+  return blob
+    ? new File([blob], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" })
+    : file;
+}
 
 export default function ShareModal({ open, onClose, plants = [], onPublished }) {
   const t = useTranslations("Community");
@@ -25,6 +65,7 @@ export default function ShareModal({ open, onClose, plants = [], onPublished }) 
   const [caption, setCaption] = useState("");
   const [plantId, setPlantId] = useState("");
   const [loading, setLoading] = useState(false);
+  const [compressing, setCompressing] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
@@ -56,21 +97,34 @@ export default function ShareModal({ open, onClose, plants = [], onPublished }) 
 
   if (!open) return null;
 
-  const onPickFile = (e) => {
+  const onPickFile = async (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
       setError(t("errorFormat"));
       return;
     }
-    if (f.size > 1 * 1024 * 1024) {
+    setError("");
+    setCompressing(true);
+
+    let finalFile = f;
+    try {
+      finalFile = await compressImage(f);
+    } catch {
+      finalFile = f; // si la compression échoue, on garde l'original
+    }
+
+    // filet de sécurité après compression
+    if (finalFile.size > TARGET_MAX_BYTES) {
+      setCompressing(false);
       setError(t("errorSize"));
       return;
     }
-    setError("");
-    setFile(f);
+
+    setFile(finalFile);
     if (preview) URL.revokeObjectURL(preview);
-    setPreview(URL.createObjectURL(f));
+    setPreview(URL.createObjectURL(finalFile));
+    setCompressing(false);
   };
 
   const onSubmit = async (e) => {
@@ -195,7 +249,14 @@ export default function ShareModal({ open, onClose, plants = [], onPublished }) 
                   htmlFor="community-photo"
                   className="group relative flex flex-col items-center justify-center gap-2 aspect-square max-h-64 w-full border border-dashed border-outline-variant hover:border-on-tertiary-container bg-background cursor-pointer transition-colors overflow-hidden"
                 >
-                  {preview ? (
+                  {compressing ? (
+                    <>
+                      <Loader2 size={28} className="text-on-surface-variant animate-spin" aria-hidden="true" />
+                      <span className="font-label-sm text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">
+                        {t("publishing")}
+                      </span>
+                    </>
+                  ) : preview ? (
                     <Image src={preview} alt="" fill className="object-cover" />
                   ) : (
                     <>
@@ -265,7 +326,7 @@ export default function ShareModal({ open, onClose, plants = [], onPublished }) 
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || compressing}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.18em] hover:opacity-90 transition disabled:opacity-50"
               >
                 {loading && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
