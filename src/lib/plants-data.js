@@ -8,6 +8,10 @@
 // Contenu éditorial multilingue : stocké dans content.fr / content.ar / content.en.
 // getPlantBySlug(slug, locale) renvoie content déjà APLATI dans la langue
 // demandée, avec repli sur le français pour tout champ non traduit.
+//
+// `name`   : nom français (source du slug, du tri et du preview Studio).
+// `nameAr` : nom arabe, affiché à la place de `name` quand locale === "ar".
+//            Peut être absent — les composants font le repli sur `name`.
 
 import { sanityRead } from "./sanity";
 
@@ -30,11 +34,24 @@ function mergeContent(fr, loc) {
   return out;
 }
 
+// Garde-fou commun : certaines plantes créées par des pépinières peuvent
+// ne pas avoir light/watering/care. On met des valeurs neutres pour que
+// les filtres ne plantent pas (plant.light.level lu côté composant).
+function withDefaults(p) {
+  return {
+    ...p,
+    light: p.light || { level: "medium", labelKey: "" },
+    watering: p.watering || { level: "medium", labelKey: "" },
+    care: p.care || { level: "easy" },
+  };
+}
+
 export async function getPublishedPlants() {
   const rows = await sanityRead.fetch(
     `*[_type == "plant" && status == "published"] | order(name asc){
       "id": slug.current,
       name,
+      nameAr,
       category,
       origin,
       flowering,
@@ -48,15 +65,7 @@ export async function getPublishedPlants() {
     }`
   );
 
-  // Garde-fou : certaines plantes créées par des pépinières peuvent ne
-  // pas avoir light/watering/care. On met des valeurs neutres pour que
-  // les filtres ne plantent pas (plant.light.level lu côté composant).
-  return rows.map((p) => ({
-    ...p,
-    light: p.light || { level: "medium", labelKey: "" },
-    watering: p.watering || { level: "medium", labelKey: "" },
-    care: p.care || { level: "easy" },
-  }));
+  return (rows || []).map(withDefaults);
 }
 
 // Les plantes publiées les plus RÉCENTES (remplace le badge "new").
@@ -66,6 +75,7 @@ export async function getRecentPlants(limit = 8) {
     `*[_type == "plant" && status == "published"] | order(_createdAt desc)[0...$limit]{
       "id": slug.current,
       name,
+      nameAr,
       category,
       origin,
       flowering,
@@ -76,12 +86,7 @@ export async function getRecentPlants(limit = 8) {
     }`,
     { limit }
   );
-  return rows.map((p) => ({
-    ...p,
-    light: p.light || { level: "medium", labelKey: "" },
-    watering: p.watering || { level: "medium", labelKey: "" },
-    care: p.care || { level: "easy" },
-  }));
+  return (rows || []).map(withDefaults);
 }
 
 // Une plante par son slug, avec contenu éditorial dans la langue demandée
@@ -96,6 +101,7 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
     `*[_type == "plant" && slug.current == $slug && status == "published"][0]{
       "id": slug.current,
       name,
+      nameAr,
       category,
       origin,
       flowering,
@@ -124,6 +130,7 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
     `*[_type == "plant" && status == "published" && category == $cat && slug.current != $slug][0...2]{
       "id": slug.current,
       name,
+      nameAr,
       category,
       origin,
       flowering,
@@ -140,10 +147,7 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
       (typeof p.heroLoc === "string" && p.heroLoc.trim()) ? p.heroLoc : p.heroFr || "";
     const { heroFr, heroLoc, ...rest } = p;
     return {
-      ...rest,
-      light: p.light || { level: "medium", labelKey: "" },
-      watering: p.watering || { level: "medium", labelKey: "" },
-      care: p.care || { level: "easy" },
+      ...withDefaults(rest),
       content: { heroDescription: hero },
     };
   });

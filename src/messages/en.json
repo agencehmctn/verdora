@@ -39,7 +39,11 @@
   "showLess": "Show less",
   "originsEyebrow": "Botanical journey",
   "originsTitle": "By origin",
-  "viewCalendar": "View calendar"
+  "viewCalendar": "View calendar",
+  "edibleEyebrow": "Edible & Fruit",
+"edibleTitle": "What you can eat",
+"edibleDescription": "Trees and vegetables of the Mediterranean basin",
+"edibleCount": "{count} species"
 },
   "Login": {
     "brand": "Verdora",
@@ -269,9 +273,10 @@
 "flowering": { "all": "All", "flowering": "Flowering", "foliage": "Foliage" }
     },
     "category": {
-      "all": "All",
-      "indoor": "Indoor",
-      "outdoor": "Outdoor"
+    "all": "All",
+  "indoor": "Indoor",
+  "outdoor": "Outdoor",
+  "edible": "Edible & Fruit"
     },
     "floweringLabel": "Flowering",
 "flowering": {

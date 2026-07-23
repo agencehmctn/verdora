@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Heart, Sun, CloudRain, Sprout, MapPin, Flame, CloudSun, Droplets, Leaf, Shield, Zap, Flower2 } from "lucide-react";
 import GardenButton from "@/components/GardenButton";
 /* ─── Badge config (clé de traduction + style) ─────────────── */
@@ -60,6 +60,11 @@ function MetaPill({ label, value, iconEl }) {
 export default function CollectionCard({ plant, isFavorite = false, onToggleFavorite }) {
   const t = useTranslations("Card");
   const tFilter = useTranslations("Filter"); // pour les niveaux partagés (care, flowering)
+  const locale = useLocale();
+
+  // Nom affiché : arabe si la langue est l'arabe ET que nameAr existe,
+  // sinon repli sur le nom commun (français).
+  const displayName = (locale === "ar" && plant.nameAr) ? plant.nameAr : plant.name;
 
   // Traduction sûre : si la clé i18n manque (donnée Sanity introduite hors
   // formulaire, ancien import…), on renvoie un repli au lieu de crasher la page.
@@ -80,12 +85,11 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
     <article className="group flex flex-col gap-0">
 
       {/* ── Image ── */}
-  {/* ── Image ── */}
 <Link href={`/plant/${plant.id}`} className="block">
   <div className="relative aspect-[5/6] overflow-hidden bg-surface-container-low">
     <Image
       src={plant.imageUrl || (plant.image ? `/images/${plant.image}.webp` : "/images/placeholder.webp")}
-      alt={plant.name}
+      alt={displayName}
       fill
       sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
       className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -121,7 +125,7 @@ export default function CollectionCard({ plant, isFavorite = false, onToggleFavo
       {/* ── Name ── */}
       <div className="pt-4 pb-3">
         <Link href={`/plant/${plant.id}`} className="hover:text-on-tertiary-container transition-colors">
-          <h3 className="font-headline-md text-headline-md text-primary leading-tight">{plant.name}</h3>
+          <h3 className="font-headline-md text-headline-md text-primary leading-tight">{displayName}</h3>
         </Link>
       </div>
 

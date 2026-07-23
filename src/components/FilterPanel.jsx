@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useTranslations } from "next-intl";
-import { SlidersHorizontal, X, Sun, CloudSun, Flame, Droplets, CloudRain, Shield, Leaf, Zap, LayoutGrid, Flower2 } from "lucide-react";
+import { SlidersHorizontal, X, Sun, CloudSun, Flame, Droplets, CloudRain, Shield, Leaf, Zap, LayoutGrid, Flower2, Apple } from "lucide-react";
 import { categoryOptions, floweringOptions, levelOptions, filterGroups } from "@/lib/collection";
 
 /* ─── Icon + color per filter value ───────────────────────── */
@@ -12,6 +12,7 @@ const PILL_CONFIG = {
   all:      { icon: LayoutGrid, active: "bg-primary text-white border-primary", idle: "text-on-surface-variant border-outline-variant hover:border-primary hover:text-primary" },
   indoor:   { icon: Leaf,       active: "bg-secondary text-white border-secondary", idle: "text-on-surface-variant border-outline-variant hover:border-secondary hover:text-secondary" },
   outdoor:  { icon: Sun,        active: "bg-amber-500 text-white border-amber-500", idle: "text-on-surface-variant border-outline-variant hover:border-amber-400 hover:text-amber-500" },
+  edible:   { icon: Apple,      active: "bg-red-500 text-white border-red-500", idle: "text-on-surface-variant border-outline-variant hover:border-red-400 hover:text-red-500" },
   // flowering
   flowering: { icon: Flower2, active: "bg-pink-500 text-white border-pink-500", idle: "text-pink-500 border-pink-200 hover:border-pink-400 hover:bg-pink-50" },
   foliage:   { icon: Leaf,    active: "bg-green-500 text-white border-green-500", idle: "text-green-600 border-green-200 hover:border-green-400 hover:bg-green-50" },
@@ -79,6 +80,10 @@ export default function FilterPanel({
   const innerRef = useRef(null);
   const t = useTranslations("Filter");
 
+  // Repli si la clé i18n manque (ex. category.edible pas encore ajoutée
+  // dans messages/*.json) : on affiche la valeur brute au lieu de crasher.
+  const tSafe = (key, fallback) => (t.has(key) ? t(key) : fallback);
+
   useEffect(() => {
     const panel = panelRef.current;
     const inner = innerRef.current;
@@ -103,7 +108,7 @@ export default function FilterPanel({
             {categoryOptions.map((opt) => (
               <Pill
                 key={opt.value}
-                label={t(`category.${opt.value}`)}
+                label={tSafe(`category.${opt.value}`, opt.value)}
                 value={opt.value}
                 groupKey="category"
                 active={category === opt.value}
@@ -122,7 +127,7 @@ export default function FilterPanel({
             {floweringOptions.map((opt) => (
               <Pill
                 key={opt.value}
-                label={t(`flowering.${opt.value}`)}
+                label={tSafe(`flowering.${opt.value}`, opt.value)}
                 value={opt.value}
                 groupKey="flowering"
                 active={flowering === opt.value}
@@ -143,7 +148,7 @@ export default function FilterPanel({
                 {levelOptions[group.key].map((lvl) => (
                   <Pill
                     key={lvl.value}
-                    label={t(`level.${lvl.value}`)}
+                    label={tSafe(`level.${lvl.value}`, lvl.value)}
                     value={lvl.value}
                     groupKey={group.key}
                     active={filters[group.key].has(lvl.value)}

@@ -40,7 +40,11 @@
   "loadMore": "Voir plus",
   "showLess": "Voir moins",
   "originsEyebrow": "Voyage botanique",
-  "originsTitle": "Par origine"
+  "originsTitle": "Par origine",
+  "edibleEyebrow": "Potager & Fruitiers",
+"edibleTitle": "Ce qui se mange",
+"edibleDescription": "Les arbres et légumes du bassin méditerranéen",
+"edibleCount": "{count} espèces"
 },
   "Login": {
     "brand": "Verdora",
@@ -274,9 +278,10 @@
 "flowering": { "all": "Toutes", "flowering": "Plantes à fleurs", "foliage": "Plantes à feuillage" }
     },
     "category": {
-      "all": "Tout",
-      "indoor": "Intérieur",
-      "outdoor": "Extérieur"
+    "all": "Tout",
+  "indoor": "Intérieur",
+  "outdoor": "Extérieur",
+  "edible": "Potager & Fruitiers"
     },
     "floweringLabel": "Floraison",
 "flowering": {

@@ -19,6 +19,12 @@
 //
 // Juil. 2026 — Bloc « Calendrier de plantation » (CalendarHint) : aperçu
 // statique du mois courant (zone littoral) qui renvoie vers /calendrier.
+//
+// Juil. 2026 — Catégorie « edible » (potager & fruitiers) :
+// — 4e tuile dans le Bento, colonne droite passée à 3 lignes.
+// — Section N° 06 en fin de parcours, avec galerie paginée.
+// — La tuile et la section ne s'affichent QUE si des plantes edible
+//   existent : tant que la catégorie est vide, la home reste inchangée.
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -34,7 +40,7 @@ import {
   Scissors,
   Package,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Navbar, { CalendarLeafIcon } from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -440,16 +446,28 @@ export default function HomeView({
   const t = useTranslations("Home");
   const tc = useTranslations("Calendar");
   const td = useTranslations("Diagnose");
+  const locale = useLocale();
+  const isRtl = locale === "ar";
   const currentMonth = new Date().getMonth() + 1;
 
-  // Liste légère (id + nom) pour le select d'espèce du modal communauté.
-  const plantOptions = allPlants.map((p) => ({ id: p.id, name: p.name }));
+  // Liste légère pour le select d'espèce du modal communauté.
+  // On y passe le nom AFFICHÉ : en arabe, `nameAr` si la plante l'a,
+  // sinon repli sur le nom français.
+  const plantOptions = allPlants.map((p) => ({
+    id: p.id,
+    name: isRtl && p.nameAr ? p.nameAr : p.name,
+  }));
 
   // Navbar collante : apparaît quand le hero quitte le champ.
   const [pastHero, setPastHero] = useState(false);
 
   const indoorPlants = allPlants.filter((p) => p.category === "indoor");
   const outdoorPlants = allPlants.filter((p) => p.category === "outdoor");
+  const ediblePlants = allPlants.filter((p) => p.category === "edible");
+  // Tant qu'aucune plante potagère n'est publiée, on n'affiche ni la tuile
+  // du Bento ni la section — la home reste exactement comme avant.
+  const hasEdible = ediblePlants.length > 0;
+
   const categoryCount = new Set(
     allPlants.map((p) => p.category).filter(Boolean)
   ).size;
@@ -687,12 +705,28 @@ export default function HomeView({
           </div>
         </section>
 
-        {/* ── N° 01 · Bento Grid ── */}
+        {/* ── N° 01 · Bento Grid ──
+            Colonne droite : 2 tuiles si aucune plante potagère, 3 sinon.
+            Sur mobile, la 3e tuile (edible) prend toute la largeur pour
+            éviter une case orpheline à côté d'un vide. */}
         <section className="py-20 md:py-36 px-6 md:px-margin-desktop max-w-container-max mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-gutter">
-            <Reveal className="md:col-span-7">
-              <Link href="/collection?category=indoor" className="group cursor-pointer block">
-                <div className="relative h-[380px] md:h-[560px] overflow-hidden">
+          {/* MOBILE : une seule colonne, les 4 tuiles empilées. Deux colonnes
+              sur petit écran donnaient des voisines de hauteurs inégales et
+              des trous — l'empilement est plus lisible et plus généreux.
+
+              md+ : les 4 tuiles sont SŒURS dans une grille à 12 colonnes (pas
+              de sous-div pour la colonne droite). La tuile indoor prend
+              `row-span-2` ou `row-span-3` selon `hasEdible` : sa hauteur
+              découle des lignes de la grille (`auto-rows-[272px]`), sans
+              dépendre d'un `h-full` hérité à travers Reveal — c'est ce qui
+              cassait l'alignement. */}
+          <div
+            className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-gutter md:auto-rows-[272px]"
+          >
+            {/* ── Tuile 1 · Intérieur (grande, à gauche) ── */}
+            <Reveal className={`md:col-span-7 md:h-full ${hasEdible ? "md:row-span-3" : "md:row-span-2"}`}>
+              <Link href="/collection?category=indoor" className="group cursor-pointer block h-full">
+                <div className="relative h-[380px] md:h-full overflow-hidden">
                   <Image
                     src="/images/plante_indoor.webp"
                     alt={t("indoorImageAlt")}
@@ -722,46 +756,117 @@ export default function HomeView({
               </Link>
             </Reveal>
 
-            <div className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-5 md:gap-gutter">
-              <Reveal delay={0.1}>
-                <Link href="/collection?category=outdoor" className="block group cursor-pointer">
-                  <div className="relative h-[200px] md:h-[272px] overflow-hidden">
-                    <Image
-                      src="/images/plante_outdoor.webp"
-                      alt={t("outdoorImageAlt")}
-                      fill
-                      sizes="(min-width: 768px) 40vw, 50vw"
-                      className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-primary/35 group-hover:bg-primary/20 transition-colors duration-500 flex items-center justify-center">
-                      <div className="text-center px-3">
-                        <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">{t("exoticOutdoorTitle")}</h3>
-                        <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">{t("exploreVarieties")}</p>
+            {/* ── Tuile 2 · Extérieur ── */}
+            <Reveal delay={0.1} className="md:col-span-5 md:h-full">
+              <Link href="/collection?category=outdoor" className="block group cursor-pointer h-full">
+                <div className="relative h-[240px] md:h-full overflow-hidden">
+                  <Image
+                    src="/images/plante_outdoor.webp"
+                    alt={t("outdoorImageAlt")}
+                    fill
+                    sizes="(min-width: 768px) 40vw, 50vw"
+                    className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-primary/35 group-hover:bg-primary/20 transition-colors duration-500 flex items-center justify-center">
+                    <div className="text-center px-3">
+                      <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">{t("exoticOutdoorTitle")}</h3>
+                      <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">{t("exploreVarieties")}</p>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+
+            {/* ── Tuile 3 · Espèces rares ── */}
+            <Reveal delay={0.2} className="md:col-span-5 md:h-full">
+              <Link href="/collection/rare" className="block group cursor-pointer h-full">
+                <div className="relative h-[240px] md:h-full overflow-hidden">
+                  <Image
+                    src="/images/Black Orchid.webp"
+                    alt={t("rareImageAlt")}
+                    fill
+                    sizes="(min-width: 768px) 40vw, 50vw"
+                    className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-primary/35 group-hover:bg-primary/20 transition-colors duration-500 flex items-center justify-center">
+                    <div className="text-center px-3">
+                      <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">{t("rareSpeciesTitle")}</h3>
+                      <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">{t("exploreRare")}</p>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </Reveal>
+
+            {/* ── Tuile 4 · Potager & Fruitiers ──
+                Aplat vert signature au lieu d'une photo : l'œil la lit comme
+                une nouveauté, pas comme une 3e catégorie interchangeable.
+                L'icône Sprout occupe une colonne DÉDIÉE à droite — posée en
+                filigrane derrière le texte, elle rendait le titre illisible.
+                `col-span-2` sur mobile : largeur entière sous les deux tuiles
+                photo, pour éviter une case orpheline. */}
+            {hasEdible && (
+              <Reveal delay={0.3} className="md:col-span-5 md:h-full">
+                <Link
+                  href="/collection?category=edible"
+                  className="group block cursor-pointer relative h-[170px] md:h-full overflow-hidden bg-primary transition-shadow duration-500 hover:shadow-[0_24px_60px_-30px_rgba(5,25,14,0.7)]"
+                >
+                  {/* Texture de points — cohérente avec l'Assistant */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 opacity-[0.06]"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+                      backgroundSize: "22px 22px",
+                    }}
+                  />
+                  {/* Liseré corail : rappelle la pastille de signature */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-[3px] bg-on-tertiary-container"
+                  />
+
+                  <div className="relative h-full flex items-stretch">
+                    {/* Colonne texte */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between p-5 sm:p-6 md:p-7">
+                      <span className="inline-flex items-center gap-2 font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] md:tracking-[0.24em] text-secondary-fixed-dim">
+                        <SpecDot />
+                        <span className="truncate">{t("edibleEyebrow")}</span>
+                      </span>
+
+                      <div>
+                        <h3 className="font-headline-md text-[1.15rem] sm:text-[1.3rem] md:text-[1.45rem] font-light text-white leading-tight mb-1.5">
+                          {t("edibleTitle")}
+                        </h3>
+                        <span className="inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-primary-fixed/70">
+                          <span className="tabular-nums">
+                            {t("edibleCount", { count: ediblePlants.length })}
+                          </span>
+                          <ArrowRight
+                            size={13}
+                            aria-hidden="true"
+                            className="rtl:-scale-x-100 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
+                          />
+                        </span>
                       </div>
+                    </div>
+
+                    {/* Colonne visuelle — l'icône vit ici, jamais sous le texte. */}
+                    <div
+                      aria-hidden="true"
+                      className="flex shrink-0 w-[110px] sm:w-[130px] md:w-[128px] items-center justify-center border-s border-white/10 bg-white/[0.03]"
+                    >
+                      <Sprout
+                        size={58}
+                        strokeWidth={1.1}
+                        className="text-secondary-fixed-dim opacity-70 group-hover:opacity-100 group-hover:scale-110 group-hover:-rotate-6 transition-all duration-700"
+                      />
                     </div>
                   </div>
                 </Link>
               </Reveal>
-              <Reveal delay={0.2}>
-                <Link href="/collection/rare" className="block group cursor-pointer">
-                  <div className="relative h-[200px] md:h-[272px] overflow-hidden">
-                    <Image
-                      src="/images/Black Orchid.webp"
-                      alt={t("rareImageAlt")}
-                      fill
-                      sizes="(min-width: 768px) 40vw, 50vw"
-                      className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-0 bg-primary/35 group-hover:bg-primary/20 transition-colors duration-500 flex items-center justify-center">
-                      <div className="text-center px-3">
-                        <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">{t("rareSpeciesTitle")}</h3>
-                        <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">{t("exploreRare")}</p>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </Reveal>
-            </div>
+            )}
           </div>
         </section>
 
@@ -797,6 +902,22 @@ export default function HomeView({
             <ProductGallery items={outdoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
+
+        {/* ── N° 06 · Potager & Fruitiers ── */}
+        {hasEdible && (
+          <section className="py-20 md:py-36 bg-background">
+            <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
+              <SectionHeader
+                n={6}
+                eyebrow={t("edibleEyebrow")}
+                title={t("edibleDescription")}
+                href="/collection?category=edible"
+                ctaLabel={t("viewAllProducts")}
+              />
+              <ProductGallery items={ediblePlants} favorites={favorites} toggle={toggle} t={t} />
+            </div>
+          </section>
+        )}
 
         {/* ── Citation philosophie ── */}
         <section className="relative py-24 md:py-40 bg-primary text-center overflow-hidden">

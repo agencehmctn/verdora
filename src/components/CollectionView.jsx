@@ -53,15 +53,19 @@ export default function CollectionView({ plants = [] }) {
   const t = useTranslations("Collection");
   const locale = useLocale();
   const isRtl = locale === "ar";
-const tc = useTranslations("Card");
+  const tc = useTranslations("Card");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // Nom utilisé pour l'affichage et le tri : arabe si dispo en locale ar.
+  const nameOf = (p) => (isRtl && p.nameAr ? p.nameAr : p.name);
+
   // Valeurs initiales lues depuis l'URL — persistent au refresh / lien direct
   const initialPage = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
 
-  const VALID_CATEGORIES = ["all", "indoor", "outdoor"];
+  // ── "edible" ajouté : plantes potagères / fruitières ──
+  const VALID_CATEGORIES = ["all", "indoor", "outdoor", "edible"];
   const urlCategory = searchParams.get("category");
   const initialCategory = VALID_CATEGORIES.includes(urlCategory) ? urlCategory : "all";
 
@@ -211,10 +215,15 @@ const tc = useTranslations("Card");
       return true;
     });
 
+    // Tri sur le nom AFFICHÉ, avec la locale courante :
+    // en arabe, localeCompare("ar") ordonne correctement l'alphabet arabe.
     return [...list].sort((a, b) =>
-      sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+      sortAsc
+        ? nameOf(a).localeCompare(nameOf(b), locale)
+        : nameOf(b).localeCompare(nameOf(a), locale)
     );
-  }, [category, origin, flowering, filters, sortAsc]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plants, category, origin, flowering, filters, sortAsc, locale, isRtl]);
 
   const pageCount = Math.max(1, Math.ceil(filteredPlants.length / perPage));
 
