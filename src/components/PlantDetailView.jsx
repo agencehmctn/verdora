@@ -1,7 +1,7 @@
 "use client";
 
 // src/components/PlantDetailView.jsx
-// Fiche plante (client). Contenu éditorial en français (plant.content).
+// Fiche plante (client). Contenu éditorial localisé (plant.content).
 // La section "boutiques qui vendent" est placée en 2e (juste après le hero).
 
 import { useEffect, useRef } from "react";
@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Heart, ArrowLeft, MapPin, Sun, Droplets, Brain, Store, Truck, Check, ShoppingBag, Award } from "lucide-react";
 import { gsap } from "gsap";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
@@ -27,6 +27,12 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
   const tFilter = useTranslations("Filter");
   const tCard = useTranslations("Card");
 
+  const locale = useLocale();
+  const isRtl = locale === "ar";
+
+  // Nom affiché : arabe si disponible en locale ar, sinon le nom latin.
+  const displayName = isRtl && plant.nameAr ? plant.nameAr : plant.name;
+
   const { isFavorite, toggle, favoriteCount, favorites } = useFavorites();
   const favorite = isFavorite(plant.id);
 
@@ -34,6 +40,9 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
   const heroTextRef = useRef(null);
 
   const c = plant.content || {};
+
+  // Repli si la clé i18n manque : on affiche la valeur brute au lieu de crasher.
+  const tFilterSafe = (key, fallback) => (tFilter.has(key) ? tFilter(key) : fallback);
 
   // Meilleur prix (pour le badge sur la première offre).
   const bestPrice = sellers.length
@@ -76,9 +85,9 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
     { n: "03", title: c.tip3Title, body: c.tip3Body },
   ].filter((tip) => tip.title || tip.body);
 
-  // Taille de titre adaptative selon la longueur du nom.
+  // Taille de titre adaptative selon la longueur du nom AFFICHÉ.
   const titleSizeClass =
-    plant.name.length > 16
+    displayName.length > 16
       ? "text-3xl sm:text-4xl md:text-5xl"
       : "text-display-lg-mobile md:text-display-lg";
 
@@ -95,16 +104,16 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               onClick={() => router.back()}
               className="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors w-fit mb-1 md:mb-2"
             >
-              <ArrowLeft size={15} />
+              <ArrowLeft size={15} className={isRtl ? "rotate-180" : ""} />
               <span className="font-label-sm text-label-sm uppercase tracking-widest">{t("collection")}</span>
             </button>
 
             <div data-item>
               <span className="inline-block font-label-sm text-label-sm uppercase tracking-widest text-white bg-on-tertiary-container px-3 py-1 mb-4">
-                {plant.category === "indoor" ? t("categoryIndoor") : t("categoryOutdoor")}
+                {tFilterSafe(`category.${plant.category}`, plant.category)}
               </span>
               <h1 className={`font-display-lg ${titleSizeClass} text-primary mb-4 leading-tight break-words hyphens-auto`}>
-                {plant.name}
+                {displayName}
               </h1>
               {c.heroDescription && (
                 <p className="font-body-lg text-body-lg text-on-surface-variant max-w-md">
@@ -116,8 +125,12 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
             {/* Prix d'appel si vendu */}
             {bestPrice != null && Number.isFinite(bestPrice) && (
               <div data-item className="flex items-baseline gap-2">
-                <span className="font-label-sm text-[11px] uppercase tracking-widest text-on-surface-variant">À partir de</span>
-                <span className="font-display-lg text-2xl text-on-tertiary-container">{bestPrice} DT</span>
+                <span className="font-label-sm text-[11px] uppercase tracking-widest text-on-surface-variant">
+                  {t("fromPrice")}
+                </span>
+                <span className="font-display-lg text-2xl text-on-tertiary-container">
+                  {t("priceValue", { price: bestPrice })}
+                </span>
               </div>
             )}
 
@@ -143,7 +156,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
             <div ref={heroImgRef} className="w-full md:w-[90%] h-full md:h-[90%] transition-transform duration-75 ease-out">
               <Image
                 src={imgSrc(plant)}
-                alt={plant.name}
+                alt={displayName}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 55vw"
@@ -161,17 +174,17 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 <div>
                   <span className="inline-flex items-center gap-2 font-label-sm text-[11px] uppercase tracking-[0.22em] text-on-tertiary-container mb-3">
                     <ShoppingBag size={14} />
-                    Acheter cette plante
+                    {t("shop.eyebrow")}
                   </span>
                   <h2 className="font-display-lg text-[1.4rem] sm:text-[1.6rem] md:text-[2.4rem] font-light tracking-[-0.01em] text-primary">
-                    Disponible chez {sellers.length} pépinière{sellers.length > 1 ? "s" : ""}
+                    {t("shop.availableAt", { count: sellers.length })}
                   </h2>
                 </div>
                 <Link
                   href="/marketplace"
                   className="font-label-sm text-[11px] uppercase tracking-[0.16em] text-primary border-b border-primary pb-1 hover:text-on-tertiary-container hover:border-on-tertiary-container transition-all"
                 >
-                  Voir toutes les pépinières
+                  {t("shop.allNurseries")}
                 </Link>
               </Reveal>
 
@@ -188,13 +201,13 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                         <div className="h-1.5 w-full bg-gradient-to-r from-on-tertiary-container to-secondary" />
 
                         {isBest && sellers.length > 1 && (
-                          <span className="absolute top-4 right-4 inline-flex items-center gap-1 bg-on-tertiary-container text-white font-label-sm text-[9px] uppercase tracking-[0.14em] px-2.5 py-1 shadow-md">
-                            <Award size={11} /> Meilleur prix
+                          <span className="absolute top-4 end-4 inline-flex items-center gap-1 bg-on-tertiary-container text-white font-label-sm text-[9px] uppercase tracking-[0.14em] px-2.5 py-1 shadow-md">
+                            <Award size={11} /> {t("shop.bestPrice")}
                           </span>
                         )}
 
                         <div className="p-5 md:p-6 flex flex-col flex-grow">
-                          <h3 className="font-headline-md text-[1.1rem] md:text-[1.2rem] font-light text-primary mb-1.5 pr-20 break-words">
+                          <h3 className="font-headline-md text-[1.1rem] md:text-[1.2rem] font-light text-primary mb-1.5 pe-20 break-words">
                             {s.nurseryName}
                           </h3>
 
@@ -208,27 +221,31 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                           <div className="flex items-center gap-2 mb-5 flex-wrap">
                             <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] ${s.nurseryDelivery ? "bg-emerald-50 text-emerald-700" : "bg-surface-container-low text-on-surface-variant"}`}>
                               {s.nurseryDelivery ? <Truck size={11} /> : <Store size={11} />}
-                              {s.nurseryDelivery ? "Livraison" : "Sur place"}
+                              {s.nurseryDelivery ? t("shop.delivery") : t("shop.onSite")}
                             </span>
                             {s.inStock ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] bg-green-50 text-green-700">
-                                <Check size={11} /> En stock
+                                <Check size={11} /> {t("shop.inStock")}
                               </span>
                             ) : (
                               <span className="px-2.5 py-1 text-[10px] uppercase tracking-[0.1em] bg-red-50 text-red-600">
-                                Épuisé
+                                {t("shop.outOfStock")}
                               </span>
                             )}
                           </div>
 
                           <div className="mt-auto flex items-end justify-between pt-4 border-t border-outline-variant/40">
                             <div>
-                              <span className="block font-label-sm text-[9px] uppercase tracking-[0.14em] text-on-surface-variant/60">Prix</span>
-                              <span className="font-display-lg text-2xl text-on-tertiary-container">{s.price} DT</span>
+                              <span className="block font-label-sm text-[9px] uppercase tracking-[0.14em] text-on-surface-variant/60">
+                                {t("shop.priceLabel")}
+                              </span>
+                              <span className="font-display-lg text-2xl text-on-tertiary-container">
+                                {t("priceValue", { price: s.price })}
+                              </span>
                               {s.size && <span className="block text-xs text-on-surface-variant mt-0.5">{s.size}</span>}
                             </div>
                             <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-primary group-hover:bg-on-tertiary-container group-hover:text-white transition-colors">
-                              <ArrowLeft size={16} className="rotate-180" />
+                              <ArrowLeft size={16} className={isRtl ? "" : "rotate-180"} />
                             </span>
                           </div>
                         </div>
@@ -272,7 +289,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               <div className="relative h-[340px] sm:h-[440px] md:h-[560px] overflow-hidden rounded-sm">
                 <Image
                   src={imgSrc(plant)}
-                  alt={`${plant.name} — détail`}
+                  alt={`${displayName} — ${t("detailAlt")}`}
                   fill
                   sizes="(max-width: 768px) 100vw, 45vw"
                   className="object-cover grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl"
@@ -286,7 +303,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 {c.storyParagraph2 && <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">{c.storyParagraph2}</p>}
               </div>
               {c.quote && (
-                <blockquote className="mt-2 md:mt-4 p-6 md:p-8 border-l-4 border-on-tertiary-container bg-gradient-to-r from-primary-container/40 to-transparent italic text-primary font-headline-md">
+                <blockquote className="mt-2 md:mt-4 p-6 md:p-8 border-s-4 border-on-tertiary-container bg-gradient-to-r from-primary-container/40 to-transparent italic text-primary font-headline-md">
                   &quot;{c.quote}&quot;
                 </blockquote>
               )}

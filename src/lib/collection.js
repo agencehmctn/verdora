@@ -4,8 +4,8 @@ export const categoryOptions = [
   { value: "all" },
   { value: "indoor" },
   { value: "outdoor" },
+  { value: "edible" },   // ← à ajouter
 ];
-
 export const floweringOptions = [
   { value: "all" },
   { value: "flowering" },

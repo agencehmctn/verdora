@@ -392,6 +392,20 @@
   },
 
   "Plant": {
+    "detailAlt": "détail",
+"fromPrice": "À partir de",
+"priceValue": "{price} DT",
+"shop": {
+  "eyebrow": "Acheter cette plante",
+  "availableAt": "Disponible chez {count, plural, one {# pépinière} other {# pépinières}}",
+  "allNurseries": "Voir toutes les pépinières",
+  "bestPrice": "Meilleur prix",
+  "delivery": "Livraison",
+  "onSite": "Sur place",
+  "inStock": "En stock",
+  "outOfStock": "Épuisé",
+  "priceLabel": "Prix"
+},
     "similarTitle": "Plantes similaires",
 "similarSubtitle": "D'autres trésors botaniques à découvrir.",
     "notFound": "Plante introuvable.",

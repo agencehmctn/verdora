@@ -350,6 +350,20 @@
   },
 
   "Plant": {
+    "detailAlt": "تفصيل",
+"fromPrice": "ابتداءً من",
+"priceValue": "{price} د.ت",
+"shop": {
+  "eyebrow": "اشترِ هذه النبتة",
+  "availableAt": "متوفّرة لدى {count, plural, one {مشتل واحد} two {مشتلين} few {# مشاتل} other {# مشتلًا}}",
+  "allNurseries": "عرض كلّ المشاتل",
+  "bestPrice": "أفضل سعر",
+  "delivery": "توصيل",
+  "onSite": "في المحلّ",
+  "inStock": "متوفّر",
+  "outOfStock": "نفد",
+  "priceLabel": "السعر"
+},
     "similarTitle": "نباتات مشابهة",
     "similarSubtitle": "كنوز نباتية أخرى تستحق الاكتشاف",
     "notFound": "النبتة غير موجودة.",

@@ -360,6 +360,20 @@
   },
 
   "Plant": {
+    "detailAlt": "detail",
+"fromPrice": "From",
+"priceValue": "{price} DT",
+"shop": {
+  "eyebrow": "Buy this plant",
+  "availableAt": "Available at {count, plural, one {# nursery} other {# nurseries}}",
+  "allNurseries": "View all nurseries",
+  "bestPrice": "Best price",
+  "delivery": "Delivery",
+  "onSite": "In store",
+  "inStock": "In stock",
+  "outOfStock": "Out of stock",
+  "priceLabel": "Price"
+},
     "similarTitle": "Similar plants",
 "similarSubtitle": "More botanical treasures to discover.",
     "notFound": "Plant not found.",
