@@ -14,7 +14,7 @@ export default function manifest() {
         type: 'image/png',
       },
       {
-        src: '/icon.png',
+        src: '/icon2.png',
         sizes: '512x512',
         type: 'image/png',
       },

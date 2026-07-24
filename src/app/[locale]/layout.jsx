@@ -19,14 +19,14 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-/* ── Latin : UI / navbar / corps ── */
+/* ── Latin : UI / corps ── */
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-/* ── Latin : accroche / sous-titres élégants ── */
+/* ── Latin : sous-titres ── */
 const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
@@ -34,7 +34,7 @@ const nunitoSans = Nunito_Sans({
   display: "swap",
 });
 
-/* ── Arabe : une seule famille lisible partout ── */
+/* ── Arabe ── */
 const tajawal = Tajawal({
   subsets: ["arabic"],
   weight: ["400", "500", "700", "800"],
@@ -44,43 +44,124 @@ const tajawal = Tajawal({
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const t = await getTranslations({
+    locale,
+    namespace: "Metadata",
+  });
 
   return {
     metadataBase: new URL("https://verdora.tn"),
+
     title: {
-      template: "%s | Verdora",
       default: "Verdora",
+      template: "%s | Verdora",
     },
+
     description: t("description"),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        fr: "/fr",
-        ar: "/ar",
+
+    // Google ignore cette balise, mais elle reste supportée.
+    keywords: [
+      "Verdora",
+      "plantes",
+      "plantes Tunisie",
+      "pépinière Tunisie",
+      "jardinage",
+      "plantes d'intérieur",
+      "plantes d'extérieur",
+      "succulentes",
+      "cactus",
+      "plantes tropicales",
+      "entretien des plantes",
+      "arrosage",
+      "maladies des plantes",
+      "assistant plantes",
+      "assistant IA plantes",
+      "encyclopédie des plantes",
+      "guide plantes",
+      "plant care",
+      "indoor plants",
+      "outdoor plants",
+    ],
+
+    applicationName: "Verdora",
+
+    authors: [
+      {
+        name: "Verdora",
+        url: "https://verdora.tn",
+      },
+    ],
+
+    creator: "Verdora",
+    publisher: "Verdora",
+
+    robots: {
+      index: true,
+      follow: true,
+      nocache: false,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
       },
     },
+
+    alternates: {
+      canonical: `https://verdora.tn/${locale}`,
+      languages: {
+        fr: "https://verdora.tn/fr",
+        ar: "https://verdora.tn/ar",
+        en: "https://verdora.tn/en",
+      },
+    },
+
     openGraph: {
       title: t("home"),
       description: t("description"),
       url: `https://verdora.tn/${locale}`,
       siteName: "Verdora",
-      locale: locale === "ar" ? "ar_SA" : "fr_FR",
+      locale: locale === "ar" ? "ar_SA" : locale === "en" ? "en_US" : "fr_FR",
       type: "website",
+
+      images: [
+        {
+          url: "https://verdora.tn/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "Verdora",
+        },
+      ],
     },
+
     twitter: {
       card: "summary_large_image",
       title: t("home"),
       description: t("description"),
+      images: ["https://verdora.tn/og-image.png"],
     },
+
+    icons: {
+      icon: "/icon192.png",
+      shortcut: "/icon.png",
+      apple: "/icon192.png",
+    },
+
+    category: "Plants",
   };
 }
 
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
+  return routing.locales.map((locale) => ({
+    locale,
+  }));
 }
 
-export default async function RootLayout({ children, params }) {
+export default async function RootLayout({
+  children,
+  params,
+}) {
   const { locale } = await params;
 
   if (!routing.locales.includes(locale)) {
@@ -103,6 +184,7 @@ export default async function RootLayout({ children, params }) {
               <CartProvider>{children}</CartProvider>
             </FavoritesProvider>
           </AuthProvider>
+
           <CookieConsent />
           <AnalyticsLoader gaId="G-DKEJT4E310" />
         </NextIntlClientProvider>
