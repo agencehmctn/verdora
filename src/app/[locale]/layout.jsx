@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import "../globals.css";
 import { Fraunces, Inter, Nunito_Sans, Tajawal } from "next/font/google";
 import CookieConsent from "@/components/CookieConsent";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
+import Script from "next/script";
 
 /* ── Latin : titres display ── */
 const fraunces = Fraunces({
@@ -59,7 +61,6 @@ export async function generateMetadata({ params }) {
 
     description: t("description"),
 
-    // Google ignore cette balise, mais elle reste supportée.
     keywords: [
       "Verdora",
       "plantes",
@@ -178,6 +179,31 @@ export default async function RootLayout({
       className={`scroll-smooth ${fraunces.variable} ${inter.variable} ${nunitoSans.variable} ${tajawal.variable}`}
     >
       <body className="bg-background text-on-surface font-body-md selection:bg-on-tertiary-container selection:text-white">
+        {/* Meta Pixel Code */}
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '${process.env.NEXT_PUBLIC_META_PIXEL_ID}');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+        <noscript>
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${process.env.NEXT_PUBLIC_META_PIXEL_ID}&ev=PageView&noscript=1`}
+            alt=""
+          />
+        </noscript>
+
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
             <FavoritesProvider>
@@ -186,7 +212,7 @@ export default async function RootLayout({
           </AuthProvider>
 
           <CookieConsent />
-          <AnalyticsLoader gaId="G-DKEJT4E310" />
+         <AnalyticsLoader gaId="G-DKEJT4E310" metaPixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import CollectionCard from "@/components/CollectionCard";
 import FilterPanel, { FilterToggleButton } from "@/components/FilterPanel";
+import Pagination from "@/components/Pagination";
 import { useFavorites } from "@/context/FavoritesContext";
 
 function InstagramIcon() {
@@ -40,6 +41,11 @@ const socials = [
   { href: "https://www.facebook.com/profile.php?id=61591510781985", icon: FacebookIcon, label: "Facebook" },
 ];
 
+// Seuil Tailwind `md` (768px) : même breakpoint que la grille (grid-cols-1 → md:grid-cols-2).
+const MOBILE_BREAKPOINT = 768;
+const ITEMS_PER_PAGE_DESKTOP = 12;
+const ITEMS_PER_PAGE_MOBILE = 6;
+
 export default function RareClient({ plants = [] }) {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const t = useTranslations("Rare");
@@ -52,6 +58,19 @@ export default function RareClient({ plants = [] }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortAsc, setSortAsc] = useState(true);
+
+  // --- Pagination ---
+  const [isMobile, setIsMobile] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    const checkSize = () => setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
+    checkSize();
+    window.addEventListener("resize", checkSize);
+    return () => window.removeEventListener("resize", checkSize);
+  }, []);
+
+  const itemsPerPage = isMobile ? ITEMS_PER_PAGE_MOBILE : ITEMS_PER_PAGE_DESKTOP;
 
   const gridRef = useRef(null);
   const sortIconRef = useRef(null);
@@ -89,7 +108,27 @@ export default function RareClient({ plants = [] }) {
     );
   }, [plants, filters, sortAsc]);
 
-  const visibleIds = visiblePlants.map((p) => p.id).join("|");
+  const totalPages = Math.max(1, Math.ceil(visiblePlants.length / itemsPerPage));
+
+  // Reset à la page 1 dès que les filtres, le tri, ou le nombre de plantes par page
+  // (mobile ↔ desktop) changent, sinon on peut se retrouver bloqué sur une page vide.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentPage(1);
+  }, [filters, sortAsc, itemsPerPage]);
+
+  // Garde-fou si totalPages diminue (ex: resize) et que currentPage dépasse.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [totalPages, currentPage]);
+
+  const paginatedPlants = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return visiblePlants.slice(start, start + itemsPerPage);
+  }, [visiblePlants, currentPage, itemsPerPage]);
+
+  const visibleIds = paginatedPlants.map((p) => p.id).join("|");
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -111,6 +150,13 @@ export default function RareClient({ plants = [] }) {
         ease: "back.out(2)",
       });
     }
+  };
+
+  const goToPage = (page) => {
+    const clamped = Math.min(Math.max(page, 1), totalPages);
+    setCurrentPage(clamped);
+    // Remonte en haut de la grille pour que le changement de page soit visible.
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -173,21 +219,29 @@ export default function RareClient({ plants = [] }) {
             {t("speciesCount", { count: visiblePlants.length })}
           </p>
 
-          {visiblePlants.length > 0 ? (
-            <div
-              ref={gridRef}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-x-12"
-            >
-              {visiblePlants.map((plant) => (
-                <div key={plant.id} data-card>
-                  <CollectionCard
-                    plant={plant}
-                    isFavorite={!!favorites[plant.id]}
-                    onToggleFavorite={() => toggle(plant.id)}
-                  />
-                </div>
-              ))}
-            </div>
+          {paginatedPlants.length > 0 ? (
+            <>
+              <div
+                ref={gridRef}
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-20 gap-x-12"
+              >
+                {paginatedPlants.map((plant) => (
+                  <div key={plant.id} data-card>
+                    <CollectionCard
+                      plant={plant}
+                      isFavorite={!!favorites[plant.id]}
+                      onToggleFavorite={() => toggle(plant.id)}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <Pagination
+                page={currentPage}
+                pageCount={totalPages}
+                onChange={goToPage}
+              />
+            </>
           ) : (
             <div className="text-center py-24">
               <p className="font-headline-md text-headline-md text-primary mb-4">
