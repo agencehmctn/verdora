@@ -353,7 +353,8 @@
       "weekly": "Hebdomadaire",
       "biWeekly": "Bimensuel",
       "mistingOnly": "Brumisation uniquement",
-       "rarely": "Rarement"
+       "rarely": "Rarement",
+         "twiceWeekly": "2 fois par semaine"
     },
     "origins": {
       "west-africa": "Afrique de l'Ouest",
@@ -374,7 +375,17 @@
 "tropical-worldwide": "Régions tropicales",
 "tropical-africa": "Afrique tropicale",
 "horticultural-hybrid": "Hybride horticole",
-"namib-desert": "Désert du Namib"
+"namib-desert": "Désert du Namib",
+ "borneo": "Bornéo",
+        "sumatra": "Sumatra",
+        "europe": "Europe",
+        "north-america": "Amérique du Nord",
+        "chile": "Chili",
+        "central-asia": "Asie centrale",
+        "middle-east": "Proche-Orient",
+        "india": "Inde",
+        "japan": "Japon",
+        "horticultural": "Origine horticole"
     }
   },
   
