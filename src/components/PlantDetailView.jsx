@@ -3,6 +3,7 @@
 // src/components/PlantDetailView.jsx
 // Fiche plante (client). Contenu éditorial localisé (plant.content).
 // La section "boutiques qui vendent" est placée en 2e (juste après le hero).
+// Partage social : barre inline dans le hero + rail vertical fixe (≥ xl).
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -15,8 +16,11 @@ import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import CollectionCard from "@/components/CollectionCard";
 import GardenButton from "@/components/GardenButton";
+import ShareButtons from "@/components/ShareButtons";
 import { Link } from "@/i18n/navigation";
 import { useFavorites } from "@/context/FavoritesContext";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://verdora.tn";
 
 const imgSrc = (p) =>
   p.imageUrl || (p.image ? `/images/${p.image}.webp` : "/images/placeholder.webp");
@@ -43,6 +47,27 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
 
   // Repli si la clé i18n manque : on affiche la valeur brute au lieu de crasher.
   const tFilterSafe = (key, fallback) => (tFilter.has(key) ? tFilter(key) : fallback);
+
+  /* ── Partage social ──────────────────────────────────────────
+     Contenu partagé = nom de la plante + description hero, rien d'autre.
+
+     À savoir : Facebook et Pinterest ignorent le texte envoyé dans
+     l'URL, ils relisent og:title / og:description de la page. Seul
+     Reddit respecte le paramètre `title`. */
+  const shareUrl = `${SITE_URL}/${locale}/plant/${plant.id}`;
+
+  const rawImg = imgSrc(plant);
+  const shareImage = rawImg.startsWith("http") ? rawImg : `${SITE_URL}${rawImg}`;
+
+  const heroDescription = c.heroDescription || "";
+
+  const shareTitle = `${displayName} · Verdora`;
+  const shareDescription = heroDescription.slice(0, 300);
+
+  // Alt : repli de Pinterest quand og:description n'est pas encore lue.
+  const imageAlt = heroDescription
+    ? `${displayName} — ${heroDescription.slice(0, 120)}`
+    : displayName;
 
   // Meilleur prix (pour le badge sur la première offre).
   const bestPrice = sellers.length
@@ -94,6 +119,16 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
   return (
     <>
       <Navbar favoriteCount={favoriteCount} />
+
+      {/* ── Rail de partage vertical (desktop large uniquement) ── */}
+      <ShareButtons
+        variant="rail"
+        url={shareUrl}
+        title={shareTitle}
+        description={shareDescription}
+        image={shareImage}
+      />
+
       <main className="pt-24 overflow-x-hidden">
 
         {/* ── Hero ── */}
@@ -149,6 +184,17 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               {/* Ajouter à mon jardin */}
               <GardenButton plant={plant} />
             </div>
+
+            {/* ── Partage social (inline) ── */}
+            <div data-item className="pt-5 mt-1 border-t border-outline-variant/40">
+              <ShareButtons
+                variant="inline"
+                url={shareUrl}
+                title={shareTitle}
+                description={shareDescription}
+                image={shareImage}
+              />
+            </div>
           </div>
 
           <div className="md:col-span-7 order-1 md:order-2 relative w-full h-[300px] sm:h-[420px] md:h-[560px]">
@@ -156,7 +202,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
             <div ref={heroImgRef} className="w-full md:w-[90%] h-full md:h-[90%] transition-transform duration-75 ease-out">
               <Image
                 src={imgSrc(plant)}
-                alt={displayName}
+                alt={imageAlt}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 55vw"
@@ -343,6 +389,17 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
               <Heart size={16} className={`relative z-10 transition-transform group-hover:scale-125 ${favorite ? "fill-white" : ""}`} />
               <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
             </button>
+
+            {/* Rappel de partage en bas de page */}
+            <div className="mt-12 flex justify-center">
+              <ShareButtons
+                variant="inline"
+                url={shareUrl}
+                title={shareTitle}
+                description={shareDescription}
+                image={shareImage}
+              />
+            </div>
           </Reveal>
         </section>
 

@@ -1698,6 +1698,13 @@
   "emptyTitle": "Your garden is empty",
   "emptyText": "Add plants from their page to track watering and never forget again.",
   "browseCollection": "Browse the collection"
+},
+"Share": {
+  "label": "Share",
+  "on": "Share on {network}",
+  "copy": "Copy link",
+  "copied": "Link copied",
+  "native": "More options"
 }
 
 
