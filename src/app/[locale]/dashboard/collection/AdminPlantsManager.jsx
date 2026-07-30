@@ -4,22 +4,19 @@
 // Liste éditable des plantes (admin) : recherche, modifier TOUS les champs
 // (base + nom arabe + entretien + contenu éditorial FR + photo), basculer
 // publié/retiré, supprimer. Tout via la route admin /api/admin/plants/update.
+// Les origines viennent de ./origins.js (source unique, partagée avec le
+// formulaire de création). withCurrentOrigin conserve une origine absente de
+// la liste au lieu de la vider silencieusement.
 
 import { useState, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
   Pencil, Trash2, Check, X, Eye, EyeOff, ImagePlus, Loader2, Search,
 } from "lucide-react";
+import { withCurrentOrigin } from "./origins";
 
 const MAX_BYTES = 1 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
-
-const ORIGINS = [
-  "west-africa", "central-america", "south-america", "south-africa",
-  "cuba-florida", "southeast-asia", "madagascar", "arabian-peninsula",
-  "brazil", "china", "australia", "mediterranean", "taiwan", "mexico",
-  "east-africa", "tropical-worldwide", "tropical-africa",
-];
 
 const LIGHT_LABELS = [
   ["brightIndirect", "Lumière vive indirecte"],
@@ -71,6 +68,9 @@ function PlantRow({ plant }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(plant.imageUrl || null);
   const fileRef = useRef(null);
+
+  // Liste d'origines augmentée de la valeur courante si elle est inconnue.
+  const originOptions = useMemo(() => withCurrentOrigin(origin), [origin]);
 
   const setFrField = (key) => (e) =>
     setFr((prev) => ({ ...prev, [key]: e.target.value }));
@@ -261,7 +261,9 @@ function PlantRow({ plant }) {
 
                 <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
                   <option value="">— Origine —</option>
-                  {ORIGINS.map((o) => <option key={o} value={o}>{o}</option>)}
+                  {originOptions.map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
 
                 <label className="flex items-center gap-2 text-sm text-on-surface-variant">

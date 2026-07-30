@@ -6,10 +6,12 @@
 // envoyés à la route admin (action "create").
 // FR requis ; AR et EN optionnels (complétables plus tard à l'édition).
 // Le nom arabe (nameAr) est un champ de base, saisi en RTL à côté du nom FR.
+// Les origines viennent de ./origins.js (source unique, partagée avec le manager).
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, ImagePlus, Loader2, Check, X } from "lucide-react";
+import { ORIGINS } from "./origins";
 
 const MAX_BYTES = 1 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
@@ -49,13 +51,6 @@ const LANGS = [
   { code: "fr", label: "Français", dir: "ltr" },
   { code: "ar", label: "العربية", dir: "rtl" },
   { code: "en", label: "English", dir: "ltr" },
-];
-
-const ORIGINS = [
-  "west-africa", "central-america", "south-america", "south-africa",
-  "cuba-florida", "southeast-asia", "madagascar", "arabian-peninsula",
-  "brazil", "china", "australia", "mediterranean", "taiwan", "mexico",
-  "east-africa", "tropical-worldwide", "tropical-africa",
 ];
 
 export default function AdminPlantCreate() {
@@ -235,7 +230,9 @@ export default function AdminPlantCreate() {
           <Field label="Origine">
             <select value={form.origin} onChange={set("origin")} className="input-select">
               <option value="">— Origine —</option>
-              {ORIGINS.map((o) => <option key={o} value={o}>{o}</option>)}
+              {ORIGINS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </select>
           </Field>
 
