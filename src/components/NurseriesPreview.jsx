@@ -3,35 +3,24 @@
 // src/components/NurseriesPreview.jsx
 // Section « Pépinières » de la home (N° 02).
 //
-// Parti pris : ni un Bento, ni une grille produits — un rail éditorial.
-//   • Colonne gauche : étiquette de spécimen, titre, compteurs, CTA
-//     marketplace, flèches du rail.
-//   • Rail horizontal de fiches, à défilement par cran (snap), bord à
-//     bord sur mobile.
+// La mise en forme du rail et des fiches vit dans globals.css, bloc
+// « FICHES PÉPINIÈRES ». Ici on ne garde que la structure et la logique.
+// Raison : la plaque du logo n'a aucune hauteur de contenu (l'image est
+// en position absolue), donc sa hauteur dépendait d'un seul utilitaire
+// Tailwind — quand il ne compilait pas, le logo disparaissait.
 //
-// Tête de carte : la photo si elle existe, sinon une PLAQUE MONOGRAMME
-// (aplat vert + initiale du nom + pastille feuille). Une pépinière sans
-// photo garde ainsi une identité visuelle au lieu d'un carré gris.
+// Les classes Tailwind restantes ne servent qu'à la grille de section et
+// à la colonne éditoriale, où rien de critique ne dépend d'elles.
 //
-// Corps de carte : nom, puis un bloc méta TOUJOURS visible —
-//   • ville · gouvernorat (traduit ici, cf. GOV_LABELS)
-//   • pastille livraison / retrait sur place
-// Ces infos étaient auparavant en surimpression sur la photo, donc
-// invisibles pour une fiche sans image.
-//
-// ⚠️ Trois pièges corrigés, à ne pas réintroduire :
-//   1. `shrink-0` sur le bloc média. Le <Link> est `flex flex-col h-full` :
-//      sans shrink-0, flexbox écrase un enfant à hauteur fixe jusqu'à 0
-//      dès que le corps dépasse — la photo ET le monogramme disparaissent.
-//   2. PAS de `sticky` sur la colonne éditoriale : la <section> a
+// ⚠️ Deux pièges à ne pas réintroduire :
+//   1. PAS de `sticky` sur la colonne éditoriale : la <section> a
 //      `overflow-hidden`, ce qui casse position:sticky et fait chevaucher
-//      la colonne par-dessus le rail (bouton et flèches sous les cartes).
-//   3. Les flèches ne s'affichent QUE si le rail déborde (`canScroll`) :
+//      la colonne par-dessus le rail.
+//   2. Les flèches ne s'affichent QUE si le rail déborde (`canScroll`) :
 //      avec 2 cartes sur grand écran, il n'y a rien à faire défiler.
 //
 // Données : getFeaturedNurseries() dans @/lib/nurseries-data, qui projette
-// l'identifiant Sanity sous le nom `id` (et non `_id`). Le `?? _id` en
-// tête de boucle n'est qu'un garde-fou si la projection changeait.
+// l'identifiant Sanity sous le nom `id` (et non `_id`).
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -39,7 +28,6 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Leaf,
   MapPin,
   Sprout,
   Store,
@@ -48,12 +36,9 @@ import {
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Reveal from "@/components/Reveal";
-import { SpecDot, SpecimenTag } from "@/components/SpecDot";
+import { SpecimenTag } from "@/components/SpecDot";
 
 // Libellés des 24 gouvernorats — mêmes clés que le select de NurseryForm.
-// Table locale volontaire : la section n'a besoin que de ces langues et
-// ça évite d'inventer 24 clés i18n. Si MarketplaceView a déjà son propre
-// namespace de gouvernorats, remplace `govLabel` par un `t()`.
 const GOV_LABELS = {
   tunis: { fr: "Tunis", ar: "تونس" },
   ariana: { fr: "Ariana", ar: "أريانة" },
@@ -92,14 +77,10 @@ export default function NurseriesPreview({
   const isRtl = locale === "ar";
 
   const railRef = useRef(null);
-  // canScroll : le rail déborde-t-il ? Sinon, pas de flèches du tout.
   const [rail, setRail] = useState({ canScroll: false, start: true, end: false });
 
-  // Repli FR quand le champ arabe est vide (même règle que HomeView).
   const pick = (fr, ar) => (isRtl && ar ? ar : fr);
 
-  // Libellé du gouvernorat dans la langue courante ; si la clé est
-  // inconnue (ajout futur), on affiche la clé brute plutôt que rien.
   const govLabel = (key) => {
     if (!key) return null;
     const entry = GOV_LABELS[key];
@@ -107,8 +88,7 @@ export default function NurseriesPreview({
     return isRtl ? entry.ar : entry.fr;
   };
 
-  // Initiale du monogramme. Array.from évite de couper un caractère
-  // multi-octets (arabe, emoji) en deux.
+  // Array.from évite de couper un caractère multi-octets (arabe, emoji).
   const monogram = (name) => (name ? Array.from(name.trim())[0] : "?");
 
   // En RTL, scrollLeft est négatif : on raisonne en valeur absolue.
@@ -129,10 +109,16 @@ export default function NurseriesPreview({
     if (!el) return;
     updateRail();
     el.addEventListener("scroll", updateRail, { passive: true });
-    window.addEventListener("resize", updateRail);
+
+    // Le rail se redimensionne aussi sans resize de la fenêtre : colonne
+    // éditoriale qui se replie, polices chargées, images décodées.
+    const ro = new ResizeObserver(updateRail);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+
     return () => {
       el.removeEventListener("scroll", updateRail);
-      window.removeEventListener("resize", updateRail);
+      ro.disconnect();
     };
   }, [updateRail, nurseries.length]);
 
@@ -140,7 +126,10 @@ export default function NurseriesPreview({
     const el = railRef.current;
     if (!el) return;
     const card = el.querySelector("[data-nursery-card]");
-    const step = card ? card.offsetWidth + 20 : el.clientWidth * 0.8;
+    // Le gap change au breakpoint : le lire plutôt que le figer.
+    const cs = getComputedStyle(el);
+    const gap = parseFloat(cs.columnGap || cs.gap) || 16;
+    const step = card ? card.offsetWidth + gap : el.clientWidth * 0.85;
     el.scrollBy({ left: dir * step * (isRtl ? -1 : 1), behavior: "smooth" });
   };
 
@@ -151,15 +140,16 @@ export default function NurseriesPreview({
     governorateCount ||
     new Set(nurseries.map((n) => n.governorate).filter(Boolean)).size;
 
-  const arrowBtn =
-    "inline-flex items-center justify-center w-11 h-11 rounded-full border border-outline-variant bg-surface-container-lowest text-primary transition-all duration-300 hover:border-on-tertiary-container hover:bg-on-tertiary-container hover:text-white disabled:opacity-30 disabled:pointer-events-none";
+  // Moins de trois fiches : rien à faire défiler, donc on rééquilibre la
+  // grille pour réduire le vide à droite — sans grossir les cartes.
+  const fillRow = nurseries.length <= 2;
 
   return (
-    <section className="relative py-20 md:py-32 bg-surface-container-low overflow-hidden">
-      {/* Filigrane de points — motif récurrent des « planches d'herbier » */}
+    <section className="relative py-16 sm:py-20 md:py-28 bg-surface-container-low overflow-hidden">
+      {/* Filigrane de points — motif récurrent des planches d'herbier */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 opacity-[0.5]"
+        className="absolute inset-0 opacity-50"
         style={{
           backgroundImage:
             "radial-gradient(circle at 1px 1px, rgba(5,25,14,0.06) 1px, transparent 0)",
@@ -168,59 +158,49 @@ export default function NurseriesPreview({
       />
 
       <div className="relative px-6 md:px-margin-desktop max-w-container-max mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-gutter items-start">
-          {/* ── Colonne éditoriale ──
-              Pas de sticky : cf. piège n° 2 en tête de fichier. */}
-          <Reveal className="lg:col-span-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10 lg:gap-gutter items-start">
+          {/* ── Colonne éditoriale ── (pas de sticky, cf. piège n° 1) */}
+          <Reveal className={`${fillRow ? "lg:col-span-5" : "lg:col-span-4"} min-w-0`}>
             <SpecimenTag n={sectionNumber} label={t("nurseriesEyebrow")} />
 
-            <h2 className="font-display-lg text-[1.5rem] md:text-[2.2rem] lg:text-[2.4rem] font-light tracking-[-0.02em] text-primary mt-4 md:mt-5 mb-4 md:mb-5">
+            <h2 className="section-title text-[clamp(1.5rem,5vw,2.2rem)] mt-4 mb-6">
               {t("nurseriesTitle")}
             </h2>
-            <p className="text-on-surface-variant font-body-md text-body-md leading-relaxed max-w-md">
-              {t("nurseriesDescription")}
-            </p>
 
-            {/* Compteurs — même grammaire que les stats du hero */}
-            <div className="flex items-center gap-8 md:gap-10 border-t border-outline-variant/60 pt-5 mt-8">
+            {/* Compteurs. flex-wrap : sur 320px les deux blocs passent à la
+                ligne au lieu de déborder. */}
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-outline-variant/60 pt-5">
               <div className="flex items-baseline gap-2.5">
-                <span className="font-display-lg text-[1.6rem] md:text-[2rem] font-light text-primary tabular-nums leading-none">
+                <span className="font-display-lg text-[clamp(1.4rem,4.4vw,1.9rem)] font-light text-primary tabular-nums leading-none">
                   {String(nurseryCount).padStart(2, "0")}
                 </span>
-                <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-on-surface-variant leading-tight">
+                <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-on-surface-variant leading-tight">
                   {t("nurseriesStatNurseries", { count: nurseryCount })}
                 </span>
               </div>
 
-              <span className="h-8 w-px bg-outline-variant" />
+              <span className="hidden sm:block h-8 w-px bg-outline-variant" />
 
               <div className="flex items-baseline gap-2.5">
-                <span className="font-display-lg text-[1.6rem] md:text-[2rem] font-light text-primary tabular-nums leading-none">
+                <span className="font-display-lg text-[clamp(1.4rem,4.4vw,1.9rem)] font-light text-primary tabular-nums leading-none">
                   {String(govCount).padStart(2, "0")}
                 </span>
-                <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-on-surface-variant leading-tight">
+                <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.18em] text-on-surface-variant leading-tight">
                   {t("nurseriesStatGovernorates", { count: govCount })}
                 </span>
               </div>
             </div>
 
-            {/* CTA + flèches. `flex-wrap` : sur mobile étroit, les flèches
-                passent à la ligne au lieu de comprimer le bouton. */}
-            <div className="flex flex-wrap items-center gap-4 mt-8">
-              <Link
-                href="/marketplace"
-                className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3.5 min-h-[48px] bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.2em] hover:bg-on-tertiary-container transition-colors duration-300 shadow-[0_10px_30px_-12px_rgba(5,25,14,0.5)]"
-              >
+            <div className="flex flex-wrap items-center gap-3 mt-7">
+              <Link href="/marketplace" className="nursery-link group">
                 {t("nurseriesCta")}
                 <ArrowRight
-                  size={14}
+                  size={13}
                   aria-hidden="true"
                   className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform"
                 />
               </Link>
 
-              {/* Affichées à toutes les tailles, mais seulement quand il y
-                  a réellement de quoi faire défiler. */}
               {rail.canScroll && (
                 <div className="flex items-center gap-2">
                   <button
@@ -228,37 +208,30 @@ export default function NurseriesPreview({
                     onClick={() => scrollByCard(-1)}
                     disabled={rail.start}
                     aria-label={t("nurseriesPrev")}
-                    className={arrowBtn}
+                    className="nursery-arrow"
                   >
-                    <ChevronLeft size={17} aria-hidden="true" className="rtl:-scale-x-100" />
+                    <ChevronLeft size={16} aria-hidden="true" className="rtl:-scale-x-100" />
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollByCard(1)}
                     disabled={rail.end}
                     aria-label={t("nurseriesNext")}
-                    className={arrowBtn}
+                    className="nursery-arrow"
                   >
-                    <ChevronRight size={17} aria-hidden="true" className="rtl:-scale-x-100" />
+                    <ChevronRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
                   </button>
                 </div>
               )}
             </div>
           </Reveal>
 
-          {/* ── Rail de fiches ──
-              `relative z-10` : ceinture et bretelles pour que les cartes
-              passent toujours au-dessus de la colonne éditoriale. */}
-          <div className="lg:col-span-8 min-w-0 relative z-10">
-            <div
-              ref={railRef}
-              className="flex items-stretch gap-4 md:gap-5 overflow-x-auto snap-x snap-mandatory
-                         -mx-6 px-6 lg:mx-0 lg:px-0 py-4
-                         [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
+          {/* ── Rail de fiches ── z-10 : toujours au-dessus de la colonne */}
+          <div
+            className={`${fillRow ? "lg:col-span-7" : "lg:col-span-8"} min-w-0 relative z-10`}
+          >
+            <div ref={railRef} className="nursery-rail">
               {nurseries.map((n, i) => {
-                // Identifiant normalisé : `id` (projection actuelle), avec
-                // repli sur `_id` au cas où la projection changerait.
                 const nurseryId = n.id ?? n._id;
                 const name = pick(n.name, n.nameAr);
                 const city = pick(n.city, n.cityAr);
@@ -267,202 +240,120 @@ export default function NurseriesPreview({
                 const extra = Math.max(0, (n.offersCount || 0) - preview.length);
 
                 return (
-                  <Reveal
-                    key={nurseryId}
-                    delay={Math.min(i, 3) * 0.08}
-                    className="shrink-0 snap-start w-[84vw] sm:w-[340px] lg:w-[358px]"
-                  >
+                  <Reveal key={nurseryId} delay={Math.min(i, 3) * 0.08}>
                     <article data-nursery-card className="h-full">
-                      <Link
-                        href={`/marketplace/${nurseryId}`}
-                        className="group flex flex-col h-full bg-surface-container-lowest border border-outline-variant/50 overflow-hidden transition-all duration-500 hover:-translate-y-1.5 hover:border-on-tertiary-container/40 hover:shadow-[0_30px_70px_-35px_rgba(5,25,14,0.55)]"
-                      >
-                        {/* ── Tête : photo, ou plaque monogramme ──
-                            shrink-0 OBLIGATOIRE : cf. piège n° 1. */}
-                        <div className="relative shrink-0 h-[200px] md:h-[215px] overflow-hidden bg-primary">
+                      <Link href={`/marketplace/${nurseryId}`} className="nursery-card">
+                        {/* ── Plaque du logo (bord à bord) ── */}
+                        <div className="nursery-card__plate">
                           {n.imageUrl ? (
-                            <>
-                              <Image
-                                src={n.imageUrl}
-                                alt=""
-                                fill
-                                sizes="(min-width: 1024px) 358px, (min-width: 640px) 340px, 84vw"
-                                className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-primary/55 via-transparent to-transparent" />
-                            </>
+                            <Image
+                              src={n.imageUrl}
+                              alt=""
+                              fill
+                              sizes="(min-width: 1280px) 272px, (min-width: 768px) 244px, 70vw"
+                              className="nursery-card__logo"
+                            />
                           ) : (
-                            <>
-                              {/* Texture de points — cohérente avec
-                                  l'Assistant et la tuile potager. */}
-                              <div
-                                aria-hidden="true"
-                                className="absolute inset-0 opacity-[0.07]"
-                                style={{
-                                  backgroundImage:
-                                    "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
-                                  backgroundSize: "22px 22px",
-                                }}
-                              />
-                              <Sprout
-                                size={165}
-                                strokeWidth={0.9}
-                                aria-hidden="true"
-                                className="absolute -right-9 -bottom-9 text-secondary-fixed-dim opacity-[0.13] group-hover:opacity-20 group-hover:-rotate-6 transition-all duration-700"
-                              />
-                              {/* Plaque monogramme */}
-                              <span
-                                aria-hidden="true"
-                                className="absolute inset-0 flex items-center justify-center"
-                              >
-                                <span className="relative flex items-center justify-center w-[86px] h-[86px] rounded-full border border-white/25 bg-white/[0.07] backdrop-blur-[2px] transition-transform duration-500 group-hover:scale-105">
-                                  <span className="font-display-lg text-[2.4rem] font-light leading-none text-white/90">
-                                    {monogram(name)}
-                                  </span>
-                                  {/* Pastille feuille — signature discrète */}
-                                  <span className="absolute -bottom-1 -end-1 flex items-center justify-center w-7 h-7 rounded-full bg-on-tertiary-container ring-2 ring-primary">
-                                    <Leaf size={13} className="text-white" />
-                                  </span>
-                                </span>
-                              </span>
-                            </>
+                            <span aria-hidden="true" className="nursery-card__monogram">
+                              {monogram(name)}
+                            </span>
                           )}
-
-                          {/* Liseré corail : rappelle la pastille de
-                              signature, et sépare tête et corps. */}
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-x-0 bottom-0 h-[3px] bg-on-tertiary-container"
-                          />
                         </div>
 
                         {/* ── Corps ── */}
-                        <div className="flex flex-col flex-grow p-5 md:p-6">
-                          <h3 className="font-headline-md text-[1.15rem] md:text-[1.25rem] font-light text-primary leading-snug line-clamp-2">
-                            {name}
-                          </h3>
+                        <div className="nursery-card__body">
+                          <h3 className="nursery-card__name">{name}</h3>
 
-                          {/* Bloc méta — toujours visible, photo ou non */}
-                          <div className="flex flex-col gap-2.5 mt-3.5">
+                          <div className="nursery-card__meta">
                             {(city || gov) && (
-                              <span className="inline-flex items-center gap-2 font-label-sm text-[10px] uppercase tracking-[0.16em] text-on-surface-variant min-w-0">
-                                <MapPin size={12} aria-hidden="true" className="shrink-0 text-secondary" />
-                                <span className="truncate">
-                                  {[city, gov].filter(Boolean).join(" · ")}
-                                </span>
+                              <span className="nursery-card__place">
+                                <MapPin size={11} aria-hidden="true" />
+                                <span>{[city, gov].filter(Boolean).join(" · ")}</span>
                               </span>
                             )}
 
-                            {/* Livraison : pastille corail si oui, neutre
-                                si non — l'info « retrait sur place » vaut
-                                mieux qu'un silence. */}
+                            {/* « Retrait sur place » vaut mieux qu'un silence */}
                             <span
-                              className={`inline-flex self-start items-center gap-1.5 px-2.5 py-1 border font-label-sm text-[9px] uppercase tracking-[0.14em] ${
-                                n.delivery
-                                  ? "border-on-tertiary-container/40 bg-tertiary-fixed text-on-tertiary-container"
-                                  : "border-outline-variant text-on-surface-variant"
+                              className={`nursery-card__badge${
+                                n.delivery ? " nursery-card__badge--delivery" : ""
                               }`}
                             >
                               {n.delivery ? (
                                 <>
-                                  <Truck size={11} aria-hidden="true" />
+                                  <Truck size={10} aria-hidden="true" />
                                   {t("nurseriesDelivery")}
                                 </>
                               ) : (
                                 <>
-                                  <Store size={11} aria-hidden="true" />
+                                  <Store size={10} aria-hidden="true" />
                                   {t("nurseriesPickup")}
                                 </>
                               )}
                             </span>
                           </div>
 
-                          {/* Trait corail qui s'étire au survol */}
-                          <span
-                            aria-hidden="true"
-                            className="block h-px w-8 bg-on-tertiary-container/70 mt-5 mb-5 group-hover:w-16 transition-all duration-500"
-                          />
+                          <span aria-hidden="true" className="nursery-card__rule" />
 
-                          {/* Hint des offres */}
                           {preview.length > 0 ? (
-                            <div className="flex items-center gap-3.5">
-                              <div className="flex items-center shrink-0">
+                            <div className="nursery-card__offers">
+                              <div className="nursery-card__thumbs">
                                 {preview.map((o, idx) => (
                                   <span
                                     key={o.id ?? o._id ?? idx}
-                                    /* marginInlineStart : superposition
-                                       correcte aussi en RTL, ce que
-                                       -space-x-* ne fait pas. */
-                                    style={{ marginInlineStart: idx === 0 ? 0 : -10 }}
                                     title={o.name || undefined}
-                                    className="relative w-9 h-9 rounded-full overflow-hidden ring-2 ring-surface-container-lowest bg-surface-container-low flex items-center justify-center text-outline-variant"
+                                    className="nursery-card__thumb"
                                   >
                                     {o.imageUrl ? (
-                                      /* <img> volontaire : 3 vignettes de 36px
-                                         par carte ne justifient pas autant
-                                         de requêtes d'optimisation. */
+                                      /* <img> volontaire : des vignettes de
+                                         26px ne justifient pas next/image. */
                                       // eslint-disable-next-line @next/next/no-img-element
-                                      <img
-                                        src={o.imageUrl}
-                                        alt=""
-                                        loading="lazy"
-                                        className="w-full h-full object-cover"
-                                      />
+                                      <img src={o.imageUrl} alt="" loading="lazy" />
                                     ) : (
-                                      <Sprout size={14} aria-hidden="true" />
+                                      <Sprout size={12} aria-hidden="true" />
                                     )}
                                   </span>
                                 ))}
                                 {extra > 0 && (
-                                  <span
-                                    style={{ marginInlineStart: -10 }}
-                                    className="relative w-9 h-9 rounded-full ring-2 ring-surface-container-lowest bg-primary text-white flex items-center justify-center font-label-sm text-[10px] tabular-nums"
-                                  >
+                                  <span className="nursery-card__thumb nursery-card__thumb--more">
                                     +{extra}
                                   </span>
                                 )}
                               </div>
 
-                              <span className="flex flex-col leading-tight min-w-0">
-                                <span className="font-label-sm text-[9px] uppercase tracking-[0.18em] text-on-surface-variant truncate">
+                              <span className="nursery-card__count">
+                                <span className="nursery-card__count-label">
                                   {t("nurseriesOffersCount", { count: n.offersCount || 0 })}
                                 </span>
                                 {n.minPrice != null && (
-                                  <span className="font-headline-md text-[0.95rem] font-light text-primary tabular-nums truncate">
+                                  <span className="nursery-card__count-price">
                                     {t("nurseriesFromPrice", { price: n.minPrice })}
                                   </span>
                                 )}
                               </span>
                             </div>
                           ) : (
-                            /* Pas encore d'offre : on garde le rythme de la
-                               pile (3 cercles pointillés) plutôt qu'une
-                               ligne de texte seule, qui ferait « vide ». */
-                            <div className="flex items-center gap-3.5">
-                              <div className="flex items-center shrink-0">
+                            /* Pas encore d'offre : garder le rythme de la pile
+                               plutôt qu'une ligne de texte seule. */
+                            <div className="nursery-card__offers">
+                              <div className="nursery-card__thumbs">
                                 {[0, 1, 2].map((idx) => (
                                   <span
                                     key={idx}
-                                    style={{ marginInlineStart: idx === 0 ? 0 : -10 }}
-                                    className="relative w-9 h-9 rounded-full border border-dashed border-outline-variant bg-surface-container-low flex items-center justify-center text-outline-variant/60"
+                                    className="nursery-card__thumb nursery-card__thumb--empty"
                                   >
-                                    <Sprout size={13} aria-hidden="true" />
+                                    <Sprout size={11} aria-hidden="true" />
                                   </span>
                                 ))}
                               </div>
-                              <span className="font-label-sm text-[9px] uppercase tracking-[0.18em] text-on-surface-variant/80 leading-tight">
+                              <span className="nursery-card__count-label">
                                 {t("nurseriesEmptyHint")}
                               </span>
                             </div>
                           )}
 
-                          <span className="mt-auto pt-6 inline-flex items-center gap-2 font-label-sm text-[10px] uppercase tracking-[0.2em] text-primary group-hover:gap-3 transition-all">
+                          <span className="nursery-card__cta">
                             {t("nurseriesVisit")}
-                            <ArrowRight
-                              size={13}
-                              aria-hidden="true"
-                              className="rtl:-scale-x-100"
-                            />
+                            <ArrowRight size={12} aria-hidden="true" className="rtl:-scale-x-100" />
                           </span>
                         </div>
                       </Link>

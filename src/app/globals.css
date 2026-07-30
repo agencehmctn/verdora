@@ -299,3 +299,430 @@ h1,
   .animate-spec-ping,
   .animate-scroll-hint { animation: none; }
 }
+/* ══════════════════════════════════════════════
+   FICHES PÉPINIÈRES — section « Pépinières » (home)
+   À coller à la fin de globals.css.
+
+   Tout est ici, en CSS : le JSX ne porte plus que des noms de classes.
+   Raison : la plaque du logo n'a AUCUNE hauteur de contenu (l'image
+   next/image en `fill` est en position absolue). Sa hauteur venait
+   d'un utilitaire Tailwind ; le jour où cet utilitaire ne compile pas,
+   la plaque tombe à 0 et le logo disparaît. Une règle CSS ne peut pas
+   rater comme ça.
+
+   Parti pris visuel : plaque CLAIRE, pas un aplat vert foncé.
+   Les visuels de pépinières sont des logos sur fond blanc — posés sur
+   du #05190e ils font un trou noir dans une page claire. Sur un gris
+   très pâle avec un liseré corail, ça lit comme une étiquette d'herbier
+   et le logo garde ses couleurs.
+   ══════════════════════════════════════════════ */
+
+/* ── Rail ──────────────────────────────────── */
+
+.nursery-rail {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding-block: 12px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  /* Débordement bord à bord. Les trois valeurs DOIVENT rester égales
+     à la marge de la section, sinon la carte accrochée par le snap se
+     cale sous le padding et paraît coupée. */
+  margin-inline: -24px;
+  padding-inline: 24px;
+  scroll-padding-inline: 24px;
+}
+
+.nursery-rail::-webkit-scrollbar {
+  display: none;
+}
+
+/* Les enfants directs sont les wrappers <Reveal> : la largeur de carte
+   se pilote ici, une seule fois. */
+.nursery-rail > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  width: clamp(192px, 70vw, 236px);
+}
+
+@media (min-width: 768px) {
+  .nursery-rail {
+    gap: 20px;
+    /* Entre md et lg la section passe en padding margin-desktop :
+       le bleed doit suivre, sinon décalage de 40px. */
+    margin-inline: calc(var(--spacing-margin-desktop) * -1);
+    padding-inline: var(--spacing-margin-desktop);
+    scroll-padding-inline: var(--spacing-margin-desktop);
+  }
+  .nursery-rail > * {
+    width: 244px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nursery-rail {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  .nursery-rail > * {
+    width: 258px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .nursery-rail > * {
+    width: 272px;
+  }
+}
+
+/* ── Carte ─────────────────────────────────── */
+
+.nursery-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-surface-container-lowest);
+  border: 1px solid var(--color-outline-variant);
+  overflow: hidden;
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.nursery-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-on-tertiary-container);
+  box-shadow: 0 18px 40px -24px rgba(5, 25, 14, 0.45);
+}
+
+.nursery-card:focus-visible {
+  outline: 2px solid var(--color-on-tertiary-container);
+  outline-offset: 2px;
+}
+
+/* ── Plaque du logo ────────────────────────── */
+
+.nursery-card__plate {
+  position: relative;
+  flex: 0 0 auto; /* ne JAMAIS laisser flexbox écraser la plaque */
+  height: clamp(132px, 34vw, 168px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-container-low);
+  overflow: hidden;
+}
+
+/* Texture de points — rappel des planches d'herbier */
+.nursery-card__plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(5, 25, 14, 0.09) 1px,
+    transparent 0
+  );
+  background-size: 18px 18px;
+}
+
+/* Liseré corail : sépare la plaque du corps */
+.nursery-card__plate::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-on-tertiary-container);
+}
+
+/* Le logo occupe TOUTE la plaque, bord à bord — même traitement que la
+   fiche détail. Les visuels de pépinières portent déjà leur propre fond
+   (dégradé clair, cercle, etc.), donc `cover` les cadre proprement au
+   lieu de les laisser flotter au milieu d'un aplat.
+   next/image en `fill` pose position/inset en style inline ; object-fit
+   et object-position ne le sont pas, donc ces règles passent. */
+.nursery-card__logo {
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.7s ease;
+}
+
+.nursery-card:hover .nursery-card__logo {
+  transform: scale(1.04);
+}
+
+/* Repli quand la pépinière n'a pas de visuel */
+.nursery-card__monogram {
+  position: relative; /* passe au-dessus de la texture */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
+  font-family: var(--font-display), var(--font-ar), serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+
+/* ── Corps ─────────────────────────────────── */
+
+.nursery-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 14px 16px 16px;
+}
+
+@media (min-width: 768px) {
+  .nursery-card__body {
+    padding: 16px 18px 18px;
+  }
+}
+
+.nursery-card__name {
+  font-family: var(--font-headline-md);
+  font-size: 0.97rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .nursery-card__name {
+    font-size: 1.05rem;
+  }
+}
+
+.nursery-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.nursery-card__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-label-sm);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-on-surface-variant);
+}
+
+.nursery-card__place svg {
+  flex: 0 0 auto;
+  color: var(--color-secondary);
+}
+
+.nursery-card__place span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nursery-card__badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--color-outline-variant);
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-on-surface-variant);
+}
+
+.nursery-card__badge--delivery {
+  border-color: var(--color-on-tertiary-container);
+  background: var(--color-tertiary-fixed);
+  color: var(--color-on-tertiary-container);
+}
+
+.nursery-card__rule {
+  height: 1px;
+  width: 26px;
+  margin: 14px 0;
+  background: var(--color-on-tertiary-container);
+  transition: width 0.4s ease;
+}
+
+.nursery-card:hover .nursery-card__rule {
+  width: 46px;
+}
+
+/* ── Aperçu des offres ─────────────────────── */
+
+.nursery-card__offers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nursery-card__thumbs {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.nursery-card__thumb {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-container-low);
+  color: var(--color-outline);
+  /* box-shadow plutôt que ring : pas de largeur ajoutée au calcul */
+  box-shadow: 0 0 0 2px var(--color-surface-container-lowest);
+}
+
+/* margin-inline-start : superposition correcte aussi en RTL */
+.nursery-card__thumb + .nursery-card__thumb {
+  margin-inline-start: -7px;
+}
+
+.nursery-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nursery-card__thumb--more {
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nursery-card__thumb--empty {
+  background: transparent;
+  border: 1px dashed var(--color-outline-variant);
+  box-shadow: none;
+  color: var(--color-outline-variant);
+}
+
+.nursery-card__count {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.nursery-card__count-label {
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nursery-card__count-price {
+  font-family: var(--font-headline-md);
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nursery-card__cta {
+  margin-top: auto;
+  padding-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label-sm);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-primary);
+  transition: gap 0.3s ease;
+}
+
+.nursery-card:hover .nursery-card__cta {
+  gap: 10px;
+}
+
+/* ── Flèches du rail ───────────────────────── */
+
+.nursery-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-primary);
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.nursery-arrow:hover:not(:disabled) {
+  background: var(--color-on-tertiary-container);
+  border-color: var(--color-on-tertiary-container);
+  color: #fff;
+}
+
+.nursery-arrow:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ── CTA marketplace ───────────────────────── */
+
+.nursery-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-label-sm);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  transition: background 0.3s ease;
+}
+
+.nursery-link:hover {
+  background: var(--color-on-tertiary-container);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nursery-card,
+  .nursery-card__rule,
+  .nursery-card__cta,
+  .nursery-arrow,
+  .nursery-link {
+    transition: none;
+  }
+  .nursery-card:hover {
+    transform: none;
+  }
+}
