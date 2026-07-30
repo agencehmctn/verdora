@@ -8,6 +8,10 @@
 // Contenu éditorial : envoyé par le formulaire sous forme de clés plates
 //   content.<lang>.<champ>  (ex : content.ar.heroDescription)
 // FR requis à la création (au moins le nom) ; AR et EN optionnels.
+//
+// Nom arabe (`nameAr`) : optionnel. Vidé dans le formulaire → le champ est
+// retiré du document (unset) plutôt que stocké comme chaîne vide, pour que
+// le repli « nameAr sinon name » du site public fonctionne.
 
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/authorize";
@@ -94,6 +98,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Le nom est requis." }, { status: 400 });
     }
 
+    const nameAr = (formData.get("nameAr") || "").toString().trim();
     const category = (formData.get("category") || "indoor").toString();
     const status = (formData.get("status") || "published").toString();
     const origin = (formData.get("origin") || "").toString();
@@ -111,6 +116,7 @@ export async function POST(req) {
     const doc = {
       _type: "plant",
       name,
+      ...(nameAr && { nameAr }),
       slug: { _type: "slug", current: slugify(name) },
       category: ["indoor", "outdoor"].includes(category) ? category : "indoor",
       status: ["published", "pending"].includes(status) ? status : "published",
@@ -182,6 +188,7 @@ export async function POST(req) {
   // ── Mise à jour ──
   if (action === "update") {
     const patch = {};
+    const unset = [];
 
     const name = (formData.get("name") || "").toString().trim();
     const category = (formData.get("category") || "").toString().trim();
@@ -193,6 +200,13 @@ export async function POST(req) {
     if (["published", "pending"].includes(status)) patch.status = status;
     if (ORIGINS.includes(origin)) patch.origin = origin;
     if (formData.has("flowering")) patch.flowering = formData.get("flowering") === "true";
+
+    // Nom arabe : envoyé → on écrit ; envoyé vide → on retire le champ.
+    if (formData.has("nameAr")) {
+      const nameAr = (formData.get("nameAr") || "").toString().trim();
+      if (nameAr) patch.nameAr = nameAr;
+      else unset.push("nameAr");
+    }
 
     // Niveaux + labelKey
     const lightLevel = (formData.get("lightLevel") || "").toString();
@@ -233,11 +247,15 @@ export async function POST(req) {
       }
     }
 
-    if (Object.keys(patch).length === 0) {
+    if (Object.keys(patch).length === 0 && unset.length === 0) {
       return NextResponse.json({ error: "Rien à mettre à jour." }, { status: 400 });
     }
 
-    await sanityWrite.patch(plantId).set(patch).commit();
+    let tx = sanityWrite.patch(plantId);
+    if (Object.keys(patch).length) tx = tx.set(patch);
+    if (unset.length) tx = tx.unset(unset);
+    await tx.commit();
+
     return NextResponse.json({ ok: true, action: "updated" });
   }
 

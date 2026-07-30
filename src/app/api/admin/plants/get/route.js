@@ -22,7 +22,7 @@ export async function GET(req) {
 
   const plant = await sanityReadFresh.fetch(
     `*[_type == "plant" && _id == $id][0]{
-      _id, name, category, status, origin, flowering,
+      _id, name, nameAr, category, status, origin, flowering,
       light, watering, care,
       "imageUrl": image.asset->url,
       "content": { "fr": content.fr }

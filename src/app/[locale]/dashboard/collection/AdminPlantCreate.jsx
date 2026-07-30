@@ -5,6 +5,7 @@
 // Base + entretien + contenu éditorial trilingue (FR / AR / EN) + photo,
 // envoyés à la route admin (action "create").
 // FR requis ; AR et EN optionnels (complétables plus tard à l'édition).
+// Le nom arabe (nameAr) est un champ de base, saisi en RTL à côté du nom FR.
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,7 @@ const emptyContent = () =>
 const emptyForm = {
   // ── Base ──
   name: "",
+  nameAr: "",
   category: "indoor",
   status: "published",
   origin: "",
@@ -108,7 +110,7 @@ export default function AdminPlantCreate() {
       const fd = new FormData();
       fd.append("action", "create");
 
-      // Champs de base (tout sauf l'objet content).
+      // Champs de base (tout sauf l'objet content) — nameAr inclus.
       const { content, ...base } = form;
       Object.entries(base).forEach(([k, v]) => fd.append(k, String(v)));
 
@@ -191,12 +193,30 @@ export default function AdminPlantCreate() {
 
         {/* Champs de base */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            value={form.name}
-            onChange={set("name")}
-            placeholder="Nom *"
-            className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
-          />
+          <Field label="Nom commun (FR) *">
+            <input
+              value={form.name}
+              onChange={set("name")}
+              placeholder="Monstera deliciosa"
+              className="w-full border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+            />
+          </Field>
+
+          <Field label="Nom en arabe">
+            <input
+              value={form.nameAr}
+              onChange={set("nameAr")}
+              placeholder="مونستيرا ديليسيوزا"
+              dir="rtl"
+              lang="ar"
+              className="w-full border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+            />
+          </Field>
+
+          <p className="md:col-span-2 text-[10px] text-on-surface-variant -mt-1">
+            Le nom arabe remplace le nom commun quand le site est en arabe. Laissez
+            vide pour afficher le nom français.
+          </p>
 
           <Field label="Catégorie">
             <select value={form.category} onChange={set("category")} className="input-select">

@@ -2,10 +2,10 @@
 
 // src/app/[locale]/dashboard/collection/AdminPlantsManager.jsx
 // Liste éditable des plantes (admin) : recherche, modifier TOUS les champs
-// (base + entretien + contenu éditorial FR + photo), basculer publié/retiré,
-// supprimer. Tout via la route admin /api/admin/plants/update.
+// (base + nom arabe + entretien + contenu éditorial FR + photo), basculer
+// publié/retiré, supprimer. Tout via la route admin /api/admin/plants/update.
 
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
   Pencil, Trash2, Check, X, Eye, EyeOff, ImagePlus, Loader2, Search,
@@ -49,6 +49,7 @@ function PlantRow({ plant }) {
 
   // Champs de base
   const [name, setName] = useState(plant.name);
+  const [nameAr, setNameAr] = useState(plant.nameAr || "");
   const [category, setCategory] = useState(plant.category || "");
   const [status, setStatus] = useState(plant.status);
   const [origin, setOrigin] = useState("");
@@ -85,6 +86,7 @@ function PlantRow({ plant }) {
       if (!res.ok) { setError(data.error || "Chargement impossible."); return; }
       const p = data.plant || {};
       setName(p.name || "");
+      setNameAr(p.nameAr || "");
       setCategory(p.category || "");
       setStatus(p.status || "pending");
       setOrigin(p.origin || "");
@@ -129,6 +131,8 @@ function PlantRow({ plant }) {
       fd.append("action", "update");
       fd.append("plantId", plant._id);
       fd.append("name", name.trim());
+      // Envoyé même vide : la route retire alors le champ du document.
+      fd.append("nameAr", nameAr.trim());
       fd.append("category", category);
       fd.append("status", status);
       fd.append("origin", origin);
@@ -214,12 +218,35 @@ function PlantRow({ plant }) {
 
               {/* Champs de base */}
               <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Nom *"
-                  className="md:col-span-2 border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
-                />
+                <label className="flex flex-col gap-1">
+                  <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">
+                    Nom commun (FR) *
+                  </span>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Nom *"
+                    className="w-full border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">
+                    Nom en arabe
+                  </span>
+                  <input
+                    value={nameAr}
+                    onChange={(e) => setNameAr(e.target.value)}
+                    placeholder="الاسم بالعربية"
+                    dir="rtl"
+                    lang="ar"
+                    className="w-full border border-outline-variant px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                  />
+                </label>
+
+                <p className="md:col-span-2 text-[10px] text-on-surface-variant -mt-1">
+                  Vide = le site arabe affiche le nom français.
+                </p>
 
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
                   <option value="">— Catégorie —</option>
@@ -374,9 +401,21 @@ function PlantRow({ plant }) {
           )}
         </div>
         <div className="min-w-0">
-          <p className="font-medium text-primary truncate">{plant.name}</p>
+          <p className="font-medium text-primary truncate">
+            {plant.name}
+            {plant.nameAr && (
+              <span
+                dir="rtl"
+                lang="ar"
+                className="ms-2 font-normal text-on-surface-variant"
+              >
+                {plant.nameAr}
+              </span>
+            )}
+          </p>
           <p className="text-xs text-on-surface-variant">
             {plant.category === "indoor" ? "Intérieur" : plant.category === "outdoor" ? "Extérieur" : "—"}
+            {!plant.nameAr && <span className="ml-2 text-amber-700">· nom AR manquant</span>}
             {plant.status === "pending" && <span className="ml-2 text-amber-700">· retiré</span>}
           </p>
         </div>
@@ -419,10 +458,12 @@ export default function AdminPlantsManager({ plants }) {
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const raw = query.trim();
+    const q = raw.toLowerCase();
     if (!q) return plants || [];
     return (plants || []).filter((p) =>
       p.name?.toLowerCase().includes(q) ||
+      p.nameAr?.includes(raw) ||
       p.slug?.toLowerCase().includes(q) ||
       p.category?.toLowerCase().includes(q)
     );
@@ -437,7 +478,7 @@ export default function AdminPlantsManager({ plants }) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher une plante (nom, slug, catégorie)…"
+          placeholder="Rechercher une plante (nom FR ou AR, slug, catégorie)…"
           className="w-full pl-10 pr-4 py-3 border border-outline-variant bg-white text-sm focus:outline-none focus:border-primary"
         />
       </div>
