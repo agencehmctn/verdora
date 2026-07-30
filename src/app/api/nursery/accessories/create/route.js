@@ -3,13 +3,14 @@
 // Reçoit un FormData (photo optionnelle + champs). Propre à la pépinière,
 // sans catalogue partagé ni validation admin : vendable immédiatement.
 //
+// Photo : compressée côté client ; limite serveur à 2 Mo.
 // Sécurité : requireNurseryOwnership(nurseryId).
 
 import { NextResponse } from "next/server";
 import { requireNurseryOwnership } from "@/lib/authorize";
 import { sanityWrite } from "@/lib/sanity";
 
-const MAX_BYTES = 1 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024; // 2 Mo (après compression client)
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const ALLOWED_CATEGORIES = ["pot", "soil", "fertilizer", "tool", "other"];
 
@@ -59,7 +60,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "Format : JPG, PNG ou WebP." }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: "Image trop lourde : 1 Mo max." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Image trop lourde après compression : 2 Mo max." },
+        { status: 400 }
+      );
     }
     const buffer = Buffer.from(await file.arrayBuffer());
     let asset;

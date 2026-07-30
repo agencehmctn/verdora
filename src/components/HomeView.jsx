@@ -6,6 +6,8 @@
 // — Système d'étiquettes de spécimen (N° 01 · INDOOR) qui encode une
 //   vraie info de section, pas de la décoration.
 // — Pastille corail « live » (respire + halo) comme point de signature.
+//   SpecDot / SpecimenTag vivent désormais dans @/components/SpecDot,
+//   partagés avec NurseriesPreview.
 //
 // Juil. 2026 — Hero glassmorphisme :
 // Image plein cadre nette + panneau de verre flottant qui contient la
@@ -22,9 +24,14 @@
 //
 // Juil. 2026 — Catégorie « edible » (potager & fruitiers) :
 // — 4e tuile dans le Bento, colonne droite passée à 3 lignes.
-// — Section N° 06 en fin de parcours, avec galerie paginée.
+// — Section N° 07 en fin de parcours, avec galerie paginée.
 // — La tuile et la section ne s'affichent QUE si des plantes edible
 //   existent : tant que la catégorie est vide, la home reste inchangée.
+//
+// Juil. 2026 — Section « Pépinières » (N° 02), juste après le Bento :
+// une fois les univers présentés, le visiteur veut savoir QUI vend.
+// NurseriesPreview se retire seul si aucune pépinière n'a d'offre.
+// Les sections suivantes ont été renumérotées en conséquence (N° 03 → 07).
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -49,6 +56,8 @@ import ProductCard from "@/components/ProductCard";
 import OriginsGrid from "@/components/OriginsGrid";
 import StatsBanner from "@/components/StatsBanner";
 import CommunityPreview from "@/components/community/CommunityPreview";
+import NurseriesPreview from "@/components/NurseriesPreview";
+import { SpecDot, SpecimenTag } from "@/components/SpecDot";
 import { useFavorites } from "@/context/FavoritesContext";
 import { Link } from "@/i18n/navigation";
 import { CLIMATE_ZONES, getCalendarFor } from "@/lib/planting-calendar";
@@ -68,44 +77,6 @@ const ACTION_ICON = {
   taille: Scissors,
   recolte: Package,
 };
-
-/* ──────────────────────────────────────────────────────────────
-   Point de signature : pastille corail vivante.
-   ────────────────────────────────────────────────────────────── */
-function SpecDot({ className = "", tone = "coral" }) {
-  const color =
-    tone === "coral" ? "bg-on-tertiary-container" : "bg-secondary-fixed-dim";
-  return (
-    <span className={`relative flex w-2.5 h-2.5 ${className}`} aria-hidden="true">
-      <span
-        className={`absolute inline-flex w-full h-full rounded-full ${color} opacity-60 animate-spec-ping`}
-      />
-      <span
-        className={`relative inline-flex rounded-full w-2.5 h-2.5 ${color} animate-spec-breathe shadow-[0_0_10px_rgba(255,85,70,0.55)]`}
-      />
-    </span>
-  );
-}
-
-/* Étiquette de spécimen : N° 01 · LABEL. */
-function SpecimenTag({ n, label, tone = "coral", light = false }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.3em] ${
-        light ? "text-on-primary-container" : "text-secondary"
-      }`}
-    >
-      <SpecDot tone={tone} />
-      {n != null && (
-        <span className="tabular-nums opacity-70">
-          N° {String(n).padStart(2, "0")}
-        </span>
-      )}
-      {n != null && <span className="w-4 h-px bg-current opacity-30" />}
-      {label}
-    </span>
-  );
-}
 
 /* Galerie paginée réutilisable */
 function ProductGallery({ items, favorites, toggle, t }) {
@@ -313,7 +284,7 @@ function CalendarHint() {
       <div className="relative px-6 md:px-margin-desktop max-w-container-max mx-auto">
         {/* En-tête façon planche */}
         <Reveal className="mb-6 md:mb-10">
-          <SpecimenTag n={3} label={t("eyebrow")} />
+          <SpecimenTag n={4} label={t("eyebrow")} />
           <h2 className="font-display-lg text-[1.35rem] sm:text-[1.6rem] md:text-[2.4rem] font-light tracking-[-0.02em] text-primary mt-3 md:mt-5 max-w-2xl">
             {t("title")}
           </h2>
@@ -440,6 +411,7 @@ export default function HomeView({
   allPlants = [],
   recentPlants = [],
   communityPosts = [],
+  nurseries = null, // { items, totalCount, governorateCount } — cf. getFeaturedNurseries
 }) {
   const { favorites, toggle, favoriteCount } = useFavorites();
   const heroRef = useRef(null);
@@ -870,10 +842,21 @@ export default function HomeView({
           </div>
         </section>
 
-        {/* ── N° 02 · Nouveautés ── */}
+        {/* ── N° 02 · Pépinières ──
+            Placée juste après le Bento : une fois les univers présentés,
+            la question suivante est « qui vend, et quoi ? ». Le composant
+            se retire seul si aucune pépinière n'a d'offre en stock. */}
+        <NurseriesPreview
+          nurseries={nurseries?.items || []}
+          totalCount={nurseries?.totalCount}
+          governorateCount={nurseries?.governorateCount}
+          sectionNumber={2}
+        />
+
+        {/* ── N° 03 · Nouveautés ── */}
         <section className="py-20 md:py-28 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={2} eyebrow={t("newArrivals")} title={t("summerArchive")} href="/collection" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={3} eyebrow={t("newArrivals")} title={t("summerArchive")} href="/collection" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={recentPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
@@ -881,34 +864,34 @@ export default function HomeView({
         {/* ── Assistant (section signature verte) ── */}
         <AssistantBlock />
 
-        {/* ── N° 03 · Calendrier de plantation ── */}
+        {/* ── N° 04 · Calendrier de plantation ── */}
         <CalendarHint />
 
         {/* ── Communauté (aperçu) ── */}
         <CommunityPreview posts={communityPosts} plants={plantOptions} />
 
-        {/* ── N° 04 · Intérieur ── */}
+        {/* ── N° 05 · Intérieur ── */}
         <section className="py-20 md:py-36 bg-background">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={4} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={5} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={indoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
 
-        {/* ── N° 05 · Extérieur ── */}
+        {/* ── N° 06 · Extérieur ── */}
         <section className="py-20 md:py-36 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={5} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader n={6} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
             <ProductGallery items={outdoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
 
-        {/* ── N° 06 · Potager & Fruitiers ── */}
+        {/* ── N° 07 · Potager & Fruitiers ── */}
         {hasEdible && (
           <section className="py-20 md:py-36 bg-background">
             <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
               <SectionHeader
-                n={6}
+                n={7}
                 eyebrow={t("edibleEyebrow")}
                 title={t("edibleDescription")}
                 href="/collection?category=edible"

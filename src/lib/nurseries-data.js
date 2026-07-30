@@ -94,3 +94,78 @@ export async function getAllNurserySlugs() {
   );
   return rows || [];
 }
+
+// ── Aperçu « pépinières » pour la home (section N° 02) ───────────────
+//
+// Projection VOLONTAIREMENT légère : ni le `stock` complet ni les
+// accessoires, juste de quoi dessiner une carte — image, ville,
+// livraison, nombre d'offres, prix mini et 3 vignettes d'aperçu.
+// Distincte de getAllNurseries(), utilisée par la marketplace.
+//
+// Options :
+//   • limit         — nombre de cartes renvoyées.
+//   • pool          — profondeur lue avant tri (le tri se fait en JS,
+//                     cf. plus bas). Garder petit.
+//   • requireOffers — false par défaut : au démarrage du réseau, une
+//                     pépinière sans offre reste intéressante à montrer
+//                     (la carte affiche « catalogue en préparation »).
+//                     Passer à true quand le réseau sera assez fourni
+//                     pour se permettre d'être sélectif.
+//
+// Choix GROQ à ne pas « simplifier » par erreur :
+//   • Tri en JS sur `offersCount` : GROQ ne sait pas ordonner sur un
+//     champ projeté. Les pépinières les mieux garnies passent devant,
+//     les vides finissent le rail.
+//   • `inStock != false` plutôt que `== true` : une offre dont le champ
+//     n'a jamais été renseigné (créée dans le Studio, ou avant l'ajout
+//     du champ) compte comme disponible — même convention que les
+//     routes API.
+//   • `order(price asc)[0].price` plutôt que math::min() : évite la
+//     dépendance au namespace math::, qui exige une apiVersion récente
+//     sur le client Sanity.
+export async function getFeaturedNurseries({
+  limit = 8,
+  pool = 24,
+  requireOffers = false,
+} = {}) {
+  const data = await sanityRead.fetch(
+    `{
+      "items": *[_type == "nursery" && published == true]
+        | order(_createdAt desc) [0...$pool] {
+          "id": _id,
+          name,
+          nameAr,
+          city,
+          cityAr,
+          governorate,
+          delivery,
+          "imageUrl": image.asset->url,
+          "offersCount": count(*[_type == "offer" && references(^._id) && inStock != false]),
+          "minPrice": *[_type == "offer" && references(^._id) && inStock != false && defined(price)]
+            | order(price asc) [0].price,
+          "offers": *[_type == "offer" && references(^._id) && inStock != false]
+            | order(_createdAt desc) [0...3] {
+              "id": _id,
+              "name": plant->name,
+              "imageUrl": coalesce(image.asset->url, plant->image.asset->url)
+            }
+        },
+      "totalCount": count(*[_type == "nursery" && published == true]),
+      "governorateCount": count(array::unique(
+        *[_type == "nursery" && published == true && defined(governorate)].governorate
+      ))
+    }`,
+    { pool }
+  );
+
+  const items = (data?.items || [])
+    .filter((n) => !requireOffers || (n.offersCount || 0) > 0)
+    .sort((a, b) => (b.offersCount || 0) - (a.offersCount || 0))
+    .slice(0, limit);
+
+  return {
+    items,
+    totalCount: data?.totalCount || 0,
+    governorateCount: data?.governorateCount || 0,
+  };
+}

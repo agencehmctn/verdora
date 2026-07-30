@@ -44,7 +44,21 @@
   "edibleEyebrow": "Potager & Fruitiers",
 "edibleTitle": "Ce qui se mange",
 "edibleDescription": "Les arbres et légumes du bassin méditerranéen",
-"edibleCount": "{count} espèces"
+"edibleCount": "{count} espèces",
+"nurseriesEyebrow": "Marketplace",
+"nurseriesTitle": "Les pépinières qui font vivre le catalogue",
+"nurseriesDescription": "Derrière chaque fiche, un producteur. Découvre les pépinières partenaires, ce qu'elles ont en stock et à quel prix — puis contacte-les directement.",
+"nurseriesCta": "Toutes les pépinières",
+"nurseriesVisit": "Voir la pépinière",
+"nurseriesDelivery": "Livraison",
+"nurseriesFromPrice": "à partir de {price} DT",
+"nurseriesOffersCount": "{count, plural, =0 {Aucune offre} one {# offre disponible} other {# offres disponibles}}",
+"nurseriesStatNurseries": "{count, plural, one {pépinière} other {pépinières}}",
+"nurseriesStatGovernorates": "{count, plural, one {gouvernorat} other {gouvernorats}}",
+"nurseriesPrev": "Pépinière précédente",
+"nurseriesNext": "Pépinière suivante",
+"nurseriesEmptyHint": "Catalogue en préparation",
+"nurseriesPickup": "Retrait sur place"
 },
   "Login": {
     "brand": "Verdora",

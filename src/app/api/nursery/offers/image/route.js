@@ -1,12 +1,13 @@
 // src/app/api/nursery/offers/image/route.js
 // Upload de la photo PROPRE à une offre (la vraie plante de la pépinière).
+// Le client compresse avant l'envoi ; la limite serveur est à 2 Mo.
 // Sécurité : requireOfferOwnership — la pépinière ne touche que ses offres.
 
 import { NextResponse } from "next/server";
 import { requireOfferOwnership } from "@/lib/authorize";
 import { sanityWrite } from "@/lib/sanity";
 
-const MAX_BYTES = 1 * 1024 * 1024; // 1 Mo
+const MAX_BYTES = 2 * 1024 * 1024; // 2 Mo (après compression client)
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export async function POST(req) {
@@ -27,7 +28,10 @@ export async function POST(req) {
     return NextResponse.json({ error: "Format accepté : JPG, PNG ou WebP." }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "Image trop lourde : 1 Mo maximum." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Image trop lourde après compression : 2 Mo maximum." },
+      { status: 400 }
+    );
   }
 
   try {

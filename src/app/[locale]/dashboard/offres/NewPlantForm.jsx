@@ -5,12 +5,13 @@
 // (pending) + offre en une fois. La plante sera validée par l'admin
 // avant d'apparaître au catalogue public, mais l'offre est vendable
 // tout de suite sur la fiche de la pépinière.
+//
+// La photo est compressée dès la sélection (5 Mo max en entrée), donc
+// `submit` envoie déjà un fichier optimisé.
 
 import { useState, useRef } from "react";
 import { Plus, ImagePlus, Loader2 } from "lucide-react";
-
-const MAX_BYTES = 1 * 1024 * 1024;
-const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+import { checkImageFile, compressImage } from "@/lib/image";
 
 export default function NewPlantForm({ nurseryId, onCreated }) {
   const [name, setName] = useState("");
@@ -21,24 +22,34 @@ export default function NewPlantForm({ nurseryId, onCreated }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
 
+  const [compressing, setCompressing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef(null);
 
-  const pickFile = (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
+  const pickFile = async (e) => {
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (!picked) return;
+
     setError("");
-    if (!ALLOWED.includes(f.type)) {
-      setError("Image : JPG, PNG ou WebP.");
+
+    const invalid = checkImageFile(picked);
+    if (invalid) {
+      setError(invalid);
       return;
     }
-    if (f.size > MAX_BYTES) {
-      setError("Image trop lourde : 1 Mo max.");
-      return;
+
+    setCompressing(true);
+    try {
+      const optimized = await compressImage(picked);
+      setFile(optimized);
+      setPreview(URL.createObjectURL(optimized));
+    } catch {
+      setError("Impossible de traiter cette image.");
+    } finally {
+      setCompressing(false);
     }
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
   };
 
   const submit = async (e) => {
@@ -93,8 +104,8 @@ export default function NewPlantForm({ nurseryId, onCreated }) {
   return (
     <form onSubmit={submit} className="border border-outline-variant bg-white p-6 flex flex-col gap-4">
       <p className="text-xs text-on-surface-variant/80 bg-surface-container-low p-3 -mt-1">
-        Cette plante n'est pas dans le catalogue. Elle sera vérifiée par
-        l'administrateur avant d'apparaître publiquement, mais ton offre est
+        Cette plante n&apos;est pas dans le catalogue. Elle sera vérifiée par
+        l&apos;administrateur avant d&apos;apparaître publiquement, mais ton offre est
         active immédiatement sur ta fiche.
       </p>
 
@@ -108,15 +119,29 @@ export default function NewPlantForm({ nurseryId, onCreated }) {
             <ImagePlus size={22} />
           )}
         </div>
-        <div>
-          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={pickFile} className="hidden" />
+        <div className="flex flex-col gap-1.5">
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={pickFile}
+            className="hidden"
+          />
           <button
             type="button"
+            disabled={compressing || busy}
             onClick={() => inputRef.current?.click()}
-            className="px-4 py-2 border border-outline-variant text-on-surface-variant text-sm hover:bg-surface-container-low transition"
+            className="inline-flex items-center gap-2 px-4 py-2 border border-outline-variant text-on-surface-variant text-sm hover:bg-surface-container-low transition disabled:opacity-50"
           >
-            Photo (1 Mo max)
+            {compressing ? (
+              <><Loader2 size={14} className="animate-spin" /> Optimisation…</>
+            ) : (
+              <><ImagePlus size={14} /> Photo (5 Mo max)</>
+            )}
           </button>
+          <p className="text-xs text-on-surface-variant/70">
+            JPG, PNG ou WebP · compressée automatiquement
+          </p>
         </div>
       </div>
 
@@ -154,10 +179,10 @@ export default function NewPlantForm({ nurseryId, onCreated }) {
 
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || compressing}
         className="mt-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.16em] hover:opacity-90 transition disabled:opacity-50"
       >
-        {busy ? <><Loader2 size={15} className="animate-spin" /> Création…</> : <><Plus size={15} /> Créer la plante et l'offre</>}
+        {busy ? <><Loader2 size={15} className="animate-spin" /> Création…</> : <><Plus size={15} /> Créer la plante et l&apos;offre</>}
       </button>
     </form>
   );

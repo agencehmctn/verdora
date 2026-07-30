@@ -4,25 +4,33 @@
 import HomeView from "@/components/HomeView";
 import { getPublishedPlants, getRecentPlants } from "@/lib/plants-data";
 import { getRecentCommunityPosts } from "@/lib/community-data";
+import { getFeaturedNurseries } from "@/lib/nurseries-data";
 
 export const dynamic = "force-dynamic";
 
-// HomeView consomme allPlants, recentPlants et communityPosts.
-// (Les anciens fetch pépinières/gouvernorats étaient passés en props mais
-// jamais lus par HomeView — retirés. Si OriginsGrid/StatsBanner en ont
-// besoin, ils font leur propre fetch ou repasse-les ici.)
+// HomeView consomme allPlants, recentPlants, communityPosts et nurseries.
+//
+// `nurseries` alimente la section N° 02 : getFeaturedNurseries renvoie
+// { items, totalCount, governorateCount } — les pépinières publiées AYANT
+// au moins une offre disponible, triées par nombre d'offres. Projection
+// légère (pas de `stock` complet ni d'accessoires), distincte de
+// getAllNurseries() utilisée par la marketplace.
+//
+// Si aucune pépinière n'a d'offre, NurseriesPreview se retire de lui-même
+// et la home s'affiche comme avant.
 export default async function HomePage() {
-  const [allPlants, recentPlants, communityPosts] = await Promise.all([
+  const [allPlants, recentPlants, communityPosts, nurseries] = await Promise.all([
     getPublishedPlants(),
     getRecentPlants(8),
     getRecentCommunityPosts(4),
+    getFeaturedNurseries({ limit: 8 }),
   ]);
-
   return (
     <HomeView
       allPlants={allPlants}
       recentPlants={recentPlants}
       communityPosts={communityPosts}
+      nurseries={nurseries}
     />
   );
 }

@@ -43,7 +43,21 @@
   "edibleEyebrow": "Edible & Fruit",
 "edibleTitle": "What you can eat",
 "edibleDescription": "Trees and vegetables of the Mediterranean basin",
-"edibleCount": "{count} species"
+"edibleCount": "{count} species",
+"nurseriesEyebrow": "Marketplace",
+"nurseriesTitle": "The nurseries behind the catalogue",
+"nurseriesDescription": "Every plant page has a grower behind it. Browse our partner nurseries, see what's in stock and at what price — then reach out directly.",
+"nurseriesCta": "All nurseries",
+"nurseriesVisit": "Visit nursery",
+"nurseriesDelivery": "Delivery",
+"nurseriesFromPrice": "from {price} DT",
+"nurseriesOffersCount": "{count, plural, =0 {No offers} one {# offer available} other {# offers available}}",
+"nurseriesStatNurseries": "{count, plural, one {nursery} other {nurseries}}",
+"nurseriesStatGovernorates": "{count, plural, one {governorate} other {governorates}}",
+"nurseriesPrev": "Previous nursery",
+"nurseriesNext": "Next nursery",
+"nurseriesEmptyHint": "Catalogue coming soon",
+"nurseriesPickup": "Pickup only"
 },
   "Login": {
     "brand": "Verdora",

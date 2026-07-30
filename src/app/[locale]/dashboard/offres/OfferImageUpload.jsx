@@ -2,40 +2,42 @@
 
 // src/app/[locale]/dashboard/offres/OfferImageUpload.jsx
 // Petit bouton d'upload de photo pour UNE offre. Compact, pour s'insérer
-// dans la liste des offres. Contrôle 1 Mo + aperçu miniature.
+// dans la liste des offres. Entrée jusqu'à 5 Mo, compression locale avant
+// l'envoi (voir @/lib/image).
 
 import { useState, useRef } from "react";
-import { ImagePlus, Loader2, Check } from "lucide-react";
-
-const MAX_BYTES = 1 * 1024 * 1024;
-const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+import { ImagePlus, Loader2 } from "lucide-react";
+import { checkImageFile, compressImage } from "@/lib/image";
 
 export default function OfferImageUpload({ offerId, currentUrl, onUploaded }) {
   const [preview, setPreview] = useState(currentUrl || null);
-  const [uploading, setUploading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef(null);
 
   const onPick = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (!picked) return;
+
     setError("");
 
-    if (!ALLOWED.includes(file.type)) {
-      setError("JPG, PNG ou WebP.");
-      return;
-    }
-    if (file.size > MAX_BYTES) {
-      setError("Max 1 Mo.");
+    const invalid = checkImageFile(picked);
+    if (invalid) {
+      // Messages courts : le composant est étroit.
+      setError(invalid.includes("lourde") ? "Max 5 Mo." : "JPG, PNG ou WebP.");
       return;
     }
 
-    setPreview(URL.createObjectURL(file));
-    setUploading(true);
+    setBusy(true);
     try {
+      const file = await compressImage(picked);
+      setPreview(URL.createObjectURL(file));
+
       const fd = new FormData();
       fd.append("file", file);
       fd.append("offerId", offerId);
+
       const res = await fetch("/api/nursery/offers/image", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok) {
@@ -47,7 +49,7 @@ export default function OfferImageUpload({ offerId, currentUrl, onUploaded }) {
     } catch {
       setError("Erreur serveur.");
     } finally {
-      setUploading(false);
+      setBusy(false);
     }
   };
 
@@ -63,11 +65,11 @@ export default function OfferImageUpload({ offerId, currentUrl, onUploaded }) {
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        disabled={uploading}
-        title="Ajouter une photo à cette offre"
+        disabled={busy}
+        title="Ajouter une photo à cette offre (5 Mo max)"
         className="w-10 h-10 rounded-lg overflow-hidden border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition disabled:opacity-50 shrink-0"
       >
-        {uploading ? (
+        {busy ? (
           <Loader2 size={15} className="animate-spin" />
         ) : preview ? (
           // eslint-disable-next-line @next/next/no-img-element

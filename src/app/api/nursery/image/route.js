@@ -3,6 +3,10 @@
 // (champ "file" + "nurseryId"), vérifie taille/type, crée l'asset,
 // puis le lie au champ `image` de la pépinière.
 //
+// Taille : le client compresse à ~700 Ko avant l'envoi ; la limite
+// serveur à 2 Mo laisse une marge tout en restant une vraie barrière
+// (la compression navigateur se contourne trivialement).
+//
 // Sécurité : requireNurseryOwnership — on ne change l'image que de SA
 // pépinière.
 
@@ -10,7 +14,7 @@ import { NextResponse } from "next/server";
 import { requireNurseryOwnership } from "@/lib/authorize";
 import { sanityWrite } from "@/lib/sanity";
 
-const MAX_BYTES = 1 * 1024 * 1024; // 1 Mo
+const MAX_BYTES = 2 * 1024 * 1024; // 2 Mo (après compression client)
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export async function POST(req) {
@@ -40,7 +44,7 @@ export async function POST(req) {
   }
   if (file.size > MAX_BYTES) {
     return NextResponse.json(
-      { error: "Image trop lourde : 1 Mo maximum." },
+      { error: "Image trop lourde après compression : 2 Mo maximum." },
       { status: 400 }
     );
   }
