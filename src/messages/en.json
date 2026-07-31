@@ -1538,49 +1538,53 @@
     "kebili": "Kebili"
   },
 
-  "Marketplace": {
-    "eyebrow": "Marketplace",
-    "title": "Nurseries across <em>Tunisia</em>",
-    "description": "Every nursery in the network, the specimens it has in stock and how it delivers. Pick a governorate to see who grows near you.",
+ "Marketplace": {
+  "eyebrow": "Marketplace",
+  "title": "The nurseries of <em>Tunisia</em>",
+  "description": "Every nursery in the network, the specimens they have in stock and their delivery terms. Pick a governorate to see who grows near you.",
+  "statNurseries": "Nurseries",
+  "statGovernorates": "Governorates",
+  "statSpecimens": "Specimens",
+  "searchPlaceholder": "Search for a nursery or a city",
+  "clearSearch": "Clear search",
+  "deliveryOnly": "Delivery only",
+  "filterByGovernorate": "Filter by governorate",
+  "allGovernorates": "All",
+  "resultsCount": "<b>{count}</b> nurseries",
+  "resetFilters": "Reset",
+  "delivers": "Delivery",
+  "pickupOnly": "Pickup",
+  "inStockLabel": "Specimens in stock",
+  "stockSoon": "Catalogue coming soon",
+  "discover": "Discover",
+  "noNurseries": "No nursery matches",
+  "noNurseriesHint": "Broaden your search or go back to all governorates to see the full network.",
 
-    "statNurseries": "Nurseries",
-    "statGovernorates": "Governorates",
-    "statSpecimens": "Specimens",
+  "notFound": "This nursery could not be found.",
+  "backToList": "Back to nurseries",
+  "inStock": "In stock",
+  "outOfStock": "Out of stock",
+  "availablePlants": "{count, plural, =0 {No plants available} one {# plant available} other {# plants available}}",
+  "accessories": "Accessories",
+  "deliveryPrice": "Delivery",
+  "freeDelivery": "Free delivery",
+  "currency": "TND",
+  "contactWhatsApp": "Contact on WhatsApp",
 
-    "searchPlaceholder": "Search a nursery or a city",
-    "clearSearch": "Clear search",
-    "deliveryOnly": "Delivery only",
-    "filterByGovernorate": "Filter by governorate",
-    "allGovernorates": "All",
+  "plantsTitle": "The collection",
+  "emptyStock": "This nursery's stock hasn't been listed yet.",
+  "statPlants": "Plants",
+  "statAccessories": "Accessories",
+  "statDelivery": "Delivery",
+  "deliveryYes": "Yes",
+  "deliveryNo": "No",
 
-    "resultsCount": "<b>{count}</b> {count, plural, one {nursery} other {nurseries}}",
-    "resetFilters": "Reset",
-
-    "delivers": "Delivery",
-    "pickupOnly": "Pickup",
-    "inStockLabel": "Specimens in stock",
-    "stockSoon": "Catalogue coming soon",
-    "discover": "Discover",
-
-    "noNurseries": "No nursery matches",
-    "noNurseriesHint": "Widen your search or go back to all governorates to see the whole network.",
-    "notFound": "This nursery could not be found.",
-    "backToList": "Back to nurseries",
-    "inStock": "In stock",
-    "outOfStock": "Out of stock",
-    "availablePlants": "{count, plural, =0 {No plants available} one {# plant available} other {# plants available}}",
-    "accessories": "Accessories",
-    "deliveryPrice": "Delivery",
-    "freeDelivery": "Free delivery",
-    "currency": "TND",
-    "contactWhatsApp": "Contact on WhatsApp",
-    "accessoryCategories": {
-      "pot": "Pot",
-      "soil": "Soil / Substrate",
-      "fertilizer": "Fertilizer",
-      "tool": "Tool",
-      "other": "Accessory"
-    
+  "accessoryCategories": {
+    "pot": "Pot",
+    "soil": "Soil / Substrate",
+    "fertilizer": "Fertilizer",
+    "tool": "Tool",
+    "other": "Accessory"
   },
   "Governorates": {
     "tunis": "Tunis",
@@ -1608,8 +1612,7 @@
     "tozeur": "Tozeur",
     "kebili": "Kebili"
   }
-
-  },
+},
 
 "Cart": {
   "add": "Add to Cart",
