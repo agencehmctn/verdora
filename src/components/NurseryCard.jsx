@@ -1,67 +1,111 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { MapPin, Truck, Store, ArrowUpRight } from "lucide-react";
 import { countInStock } from "@/lib/nurseries";
 
-// Vignette d'une pépinière dans la liste marketplace.
+// Fiche d'une pépinière dans la grille marketplace.
+// Même grammaire visuelle que les fiches de la home : planche + filet corail
+// + petites capitales. Les chiffres (stock) sont en Fraunces : c'est la seule
+// donnée chiffrée de la carte, elle mérite d'être lue comme telle.
 export default function NurseryCard({ nursery }) {
   const t = useTranslations("Marketplace");
   const tGov = useTranslations("Governorates");
   const locale = useLocale();
   const isAr = locale === "ar";
 
+  const [imageFailed, setImageFailed] = useState(false);
+
   const name = isAr ? nursery.nameAr : nursery.name;
   const city = isAr ? nursery.cityAr : nursery.city;
+  const description = isAr ? nursery.descriptionAr : nursery.description;
   const inStock = countInStock(nursery);
 
+  const src =
+    nursery.imageUrl || (nursery.image ? `/images/${nursery.image}.webp` : null);
+  const showImage = Boolean(src) && !imageFailed;
+
   return (
-    <Link
-      href={`/marketplace/${nursery.id}`}
-      className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 rounded-3xl overflow-hidden transition-all duration-300 hover:shadow-[0_24px_60px_-24px_rgba(5,25,14,0.30)] hover:border-secondary-fixed-dim hover:-translate-y-1"
-    >
-      {/* Visuel */}
-      <div className="relative aspect-[5/4] overflow-hidden bg-surface-container-low">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={nursery.imageUrl || `/images/${nursery.image}.webp`}
-          alt={name}
-          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/55 via-primary/10 to-transparent" />
-
-        {/* Localisation en surimpression */}
-        <span className="absolute bottom-4 start-4 end-4 inline-flex items-center gap-1.5 text-white text-xs font-medium tracking-wide">
-          <MapPin size={13} className="shrink-0" />
-          <span className="truncate">
-            {city} · {tGov(nursery.governorate)}
+    <Link href={`/marketplace/${nursery.id}`} className="market-card">
+      {/* ── Planche ─────────────────────────────── */}
+      <div className="market-card__plate">
+        {showImage ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt={name}
+              loading="lazy"
+              decoding="async"
+              className="market-card__img"
+              onError={() => setImageFailed(true)}
+            />
+            <span className="market-card__scrim" aria-hidden="true" />
+          </>
+        ) : (
+          <span className="market-card__fallback" aria-hidden="true">
+            <span className="market-card__mono">
+              {(name || "?").trim().charAt(0)}
+            </span>
           </span>
+        )}
+
+        <span
+          className={[
+            "market-card__tag",
+            nursery.delivery ? "market-card__tag--delivery" : "",
+          ].join(" ")}
+        >
+          {nursery.delivery ? <Truck size={11} /> : <Store size={11} />}
+          {nursery.delivery ? t("delivers") : t("pickupOnly")}
         </span>
 
-        {/* Pastille flèche, apparaît au survol */}
-        <span className="absolute top-4 end-4 w-9 h-9 rounded-full bg-surface-container-lowest/95 text-primary flex items-center justify-center opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-          <ArrowUpRight size={16} className="rtl:-scale-x-100" />
-        </span>
+        {showImage && (
+          <span className="market-card__place">
+            <MapPin size={12} />
+            <span>
+              {city} · {tGov(nursery.governorate)}
+            </span>
+          </span>
+        )}
       </div>
 
-      {/* Contenu */}
-      <div className="flex flex-col flex-grow p-5 md:p-6">
-        <h3 className="font-headline-lg text-xl leading-snug text-primary mb-2 group-hover:text-secondary transition-colors">
-          {name}
-        </h3>
-        <p className="text-sm text-on-surface-variant line-clamp-2 leading-relaxed mb-5">
-          {isAr ? nursery.descriptionAr : nursery.description}
-        </p>
+      {/* ── Corps ───────────────────────────────── */}
+      <div className="market-card__body">
+        <h3 className="market-card__name">{name}</h3>
 
-        {/* Pied : livraison + stock, séparés d'un filet */}
-        <div className="mt-auto pt-4 border-t border-outline-variant/30 flex items-center gap-3 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] font-medium text-on-secondary-container bg-secondary-fixed/50 px-3 py-1.5 rounded-full">
-            {nursery.delivery ? <Truck size={13} /> : <Store size={13} />}
-            {nursery.delivery ? t("delivers") : t("pickupOnly")}
+        {/* Sans visuel, la localisation n'a pas pu s'afficher en surimpression :
+            on la remet dans le corps pour ne jamais perdre l'information. */}
+        {!showImage && (
+          <span className="market-card__place market-card__place--inline">
+            <MapPin size={12} />
+            <span>
+              {city} · {tGov(nursery.governorate)}
+            </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.1em] text-on-surface-variant">
-            {t("inStockCount", { count: inStock })}
+        )}
+
+        {description && <p className="market-card__desc">{description}</p>}
+
+        <span className="market-card__rule" aria-hidden="true" />
+
+        <div className="market-card__foot">
+          {/* Un « 0 » en gros Fraunces attire l'œil sur un manque. Tant que
+              rien n'est en stock, on annonce l'état plutôt que le chiffre. */}
+          {inStock > 0 ? (
+            <span>
+              <span className="market-card__stock-n">{inStock}</span>
+              <span className="market-card__stock-label">{t("inStockLabel")}</span>
+            </span>
+          ) : (
+            <span className="market-card__stock-soon">{t("stockSoon")}</span>
+          )}
+
+          <span className="market-card__cta">
+            {t("discover")}
+            <ArrowUpRight size={13} aria-hidden="true" />
           </span>
         </div>
       </div>

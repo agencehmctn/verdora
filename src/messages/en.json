@@ -1539,25 +1539,76 @@
   },
 
   "Marketplace": {
-    "eyebrow": "Nurseries of Tunisia",
-    "title": "Find your plants close to home",
-    "description": "A marketplace bringing together Tunisian nurseries. Browse by governorate, discover their plants, and contact them directly.",
-    "allGovernorates": "All of Tunisia",
-    "noNurseries": "No nurseries in this region yet.",
+    "eyebrow": "Marketplace",
+    "title": "Nurseries across <em>Tunisia</em>",
+    "description": "Every nursery in the network, the specimens it has in stock and how it delivers. Pick a governorate to see who grows near you.",
+
+    "statNurseries": "Nurseries",
+    "statGovernorates": "Governorates",
+    "statSpecimens": "Specimens",
+
+    "searchPlaceholder": "Search a nursery or a city",
+    "clearSearch": "Clear search",
+    "deliveryOnly": "Delivery only",
+    "filterByGovernorate": "Filter by governorate",
+    "allGovernorates": "All",
+
+    "resultsCount": "<b>{count}</b> {count, plural, one {nursery} other {nurseries}}",
+    "resetFilters": "Reset",
+
     "delivers": "Delivery",
-    "pickupOnly": "Pickup only",
-    "inStockCount": "{count} plants in stock",
-    "backToList": "All nurseries",
-    "notFound": "Nursery not found.",
-    "availablePlants": "{count} plants available",
+    "pickupOnly": "Pickup",
+    "inStockLabel": "Specimens in stock",
+    "stockSoon": "Catalogue coming soon",
+    "discover": "Discover",
+
+    "noNurseries": "No nursery matches",
+    "noNurseriesHint": "Widen your search or go back to all governorates to see the whole network.",
+    "notFound": "This nursery could not be found.",
+    "backToList": "Back to nurseries",
     "inStock": "In stock",
-    "outOfStock": "Sold out",
+    "outOfStock": "Out of stock",
+    "availablePlants": "{count, plural, =0 {No plants available} one {# plant available} other {# plants available}}",
+    "accessories": "Accessories",
+    "deliveryPrice": "Delivery",
+    "freeDelivery": "Free delivery",
     "currency": "TND",
     "contactWhatsApp": "Contact on WhatsApp",
-    "callNursery": "Call",
-    "deliveryPrice": "Delivery Fee",
-     "accessories": "accessories",
-"freeDelivery": "Free Delivery"
+    "accessoryCategories": {
+      "pot": "Pot",
+      "soil": "Soil / Substrate",
+      "fertilizer": "Fertilizer",
+      "tool": "Tool",
+      "other": "Accessory"
+    
+  },
+  "Governorates": {
+    "tunis": "Tunis",
+    "ariana": "Ariana",
+    "ben-arous": "Ben Arous",
+    "manouba": "Manouba",
+    "nabeul": "Nabeul",
+    "zaghouan": "Zaghouan",
+    "bizerte": "Bizerte",
+    "beja": "Béja",
+    "jendouba": "Jendouba",
+    "kef": "Kef",
+    "siliana": "Siliana",
+    "sousse": "Sousse",
+    "monastir": "Monastir",
+    "mahdia": "Mahdia",
+    "sfax": "Sfax",
+    "kairouan": "Kairouan",
+    "kasserine": "Kasserine",
+    "sidi-bouzid": "Sidi Bouzid",
+    "gabes": "Gabès",
+    "medenine": "Medenine",
+    "tataouine": "Tataouine",
+    "gafsa": "Gafsa",
+    "tozeur": "Tozeur",
+    "kebili": "Kebili"
+  }
+
   },
 
 "Cart": {
