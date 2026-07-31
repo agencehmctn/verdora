@@ -1,5 +1,7 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -8,10 +10,15 @@ import {
   Store,
   Phone,
   ArrowLeft,
+  ArrowUpRight,
   Check,
   X,
   Package,
   Sprout,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { products } from "@/lib/collection";
 import { buildWhatsAppLink } from "@/lib/nurseries";
@@ -20,6 +27,33 @@ import { FaFacebook, FaInstagram } from "react-icons/fa";
 
 const ACC_KEYS = ["pot", "soil", "fertilizer", "tool", "other"];
 const FALLBACK_IMG = "/images/lavender.webp";
+
+/* Styles critiques de la lightbox, poses en ligne A DESSEIN.
+   Deux pannes possibles avec une feuille externe seule :
+   1. globals.css pas encore recompile => l'overlay retombe en bloc
+      normal et s'affiche en bas de page ;
+   2. un header/footer a un z-index plus haut que le notre.
+   Ces trois regles-la ne peuvent pas rater. Tout le reste
+   (mise en page, couleurs, animations) vit dans globals.css. */
+const LB_ROOT = {
+  position: "fixed",
+  inset: 0,
+  zIndex: 2147483000,
+  display: "flex",
+  justifyContent: "center",
+};
+const LB_SCRIM = {
+  position: "absolute",
+  inset: 0,
+  background: "rgba(5, 25, 14, 0.74)",
+};
+const LB_SHELL = {
+  position: "relative",
+  zIndex: 1,
+  width: "100%",
+  background: "#fff",
+  overflow: "hidden",
+};
 
 function WhatsAppIcon({ size = 17 }) {
   return (
@@ -70,11 +104,233 @@ function BotanicalBranch({ className = "" }) {
   );
 }
 
+/* ══════════════════════════════════════════════
+   LIGHTBOX — planche de specimen plein ecran
+   ------------------------------------------------
+   Monte dans <body> par portail : la fiche pepiniere
+   cree deja des contextes d'empilement (isolation,
+   sticky, z-index), un overlay rendu a l'interieur
+   passerait sous le hero sur certains navigateurs.
+   ══════════════════════════════════════════════ */
+function ProductLightbox({
+  view,
+  total,
+  index,
+  onClose,
+  onPrev,
+  onNext,
+  labels,
+  isAr,
+}) {
+  const [zoom, setZoom] = useState(false);
+  const closeRef = useRef(null);
+  const touchX = useRef(null);
+
+  // Nouvelle fiche => on repart du cadrage « photo entiere ».
+  useEffect(() => setZoom(false), [view.key]);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+
+  // Verrou de defilement : sans lui la page defile derriere l'overlay
+  // des que le doigt sort du panneau.
+  useEffect(() => {
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") return onClose();
+      if (total < 2) return;
+      // Les fleches suivent le sens de lecture, pas la geometrie.
+      if (e.key === "ArrowRight") return isAr ? onPrev() : onNext();
+      if (e.key === "ArrowLeft") return isAr ? onNext() : onPrev();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, onPrev, onNext, total, isAr]);
+
+  const onTouchStart = (e) => {
+    touchX.current = e.changedTouches[0].clientX;
+  };
+  const onTouchEnd = (e) => {
+    if (touchX.current == null || total < 2) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) < 55) return;
+    const forward = isAr ? dx > 0 : dx < 0;
+    forward ? onNext() : onPrev();
+  };
+
+  const pad = (n) => String(n).padStart(2, "0");
+
+  return (
+    /* dir explicite : la lightbox est montee dans <body>, hors de
+       l'arbre de la page. Si le projet pose dir sur un wrapper et non
+       sur <html>, les regles [dir="rtl"] ne l'atteindraient pas. */
+    <div
+      className="ndl"
+      style={LB_ROOT}
+      dir={isAr ? "rtl" : "ltr"}
+      role="dialog"
+      aria-modal="true"
+      aria-label={view.name}
+    >
+      <button
+        type="button"
+        className="ndl__scrim"
+        style={LB_SCRIM}
+        aria-label={labels.close}
+        onClick={onClose}
+      />
+
+      <div className="ndl__shell" style={LB_SHELL}>
+        <button
+          ref={closeRef}
+          type="button"
+          className="ndl__close"
+          onClick={onClose}
+          aria-label={labels.close}
+        >
+          <X size={16} strokeWidth={2.2} />
+        </button>
+
+        <div
+          className={zoom ? "ndl__plate ndl__plate--zoom" : "ndl__plate"}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          {view.img ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img className="ndl__img" src={view.img} alt={view.name} />
+          ) : (
+            <span className="ndl__noimg">
+              <Package size={40} strokeWidth={1.2} />
+            </span>
+          )}
+
+          <span
+            className={view.inStock ? "ndl__stock" : "ndl__stock ndl__stock--out"}
+          >
+            {view.inStock ? (
+              <Check size={9} strokeWidth={3} />
+            ) : (
+              <X size={9} strokeWidth={3} />
+            )}
+            {view.inStock ? labels.inStock : labels.outOfStock}
+          </span>
+
+          {view.img && (
+            <button
+              type="button"
+              className="ndl__zoom"
+              onClick={() => setZoom((z) => !z)}
+              aria-pressed={zoom}
+              aria-label={zoom ? labels.fitImage : labels.fillImage}
+            >
+              {zoom ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            </button>
+          )}
+
+          {total > 1 && (
+            <>
+              <button
+                type="button"
+                className="ndl__nav ndl__nav--prev"
+                onClick={onPrev}
+                aria-label={labels.previous}
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                className="ndl__nav ndl__nav--next"
+                onClick={onNext}
+                aria-label={labels.next}
+              >
+                <ChevronRight size={18} />
+              </button>
+              <span className="ndl__index" dir="ltr">
+                {pad(index + 1)} <i>/</i> {pad(total)}
+              </span>
+            </>
+          )}
+        </div>
+
+        <div className="ndl__panel">
+          <div className="ndl__eyebrow">{view.eyebrow}</div>
+
+          <h2 className="ndl__name">{view.name}</h2>
+
+          {view.sub && <div className="ndl__sub">{view.sub}</div>}
+
+          {view.desc && <p className="ndl__desc">{view.desc}</p>}
+
+          <div className="ndl__price">
+            <b>{view.price}</b>
+            <span>{labels.currency}</span>
+          </div>
+
+          <div className="ndl__actions">
+            {view.href ? (
+              <Link href={view.href} className="ndl__link" onClick={onClose}>
+                {labels.viewDetails}
+                <ArrowUpRight size={13} />
+              </Link>
+            ) : (
+              <span className="ndl__link ndl__link--mute">{view.eyebrow}</span>
+            )}
+
+            <span className="ndl__cart">
+              <AddToCartButton
+                variant="icon"
+                nurseryId={view.nurseryId}
+                nursery={view.nursery}
+                offer={view.cartOffer}
+                plant={view.cartPlant}
+              />
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function NurseryDetail({ nursery }) {
   const t = useTranslations("Marketplace");
   const tGov = useTranslations("Governorates");
   const locale = useLocale();
   const isAr = locale === "ar";
+
+  // Repli si la cle n'existe pas encore dans les fichiers de messages :
+  // la fiche ne doit pas tomber pour un libelle manquant.
+  const tx = useCallback(
+    (key, fr, ar) => (t.has?.(key) ? t(key) : isAr ? ar : fr),
+    [t, isAr]
+  );
+
+  // { kind: "plant" | "acc", index } — l'element ouvert dans la lightbox.
+  const [active, setActive] = useState(null);
+  const [mounted, setMounted] = useState(false);
+  const lastTrigger = useRef(null);
+
+  useEffect(() => setMounted(true), []);
+
+  const openAt = (kind, index) => (e) => {
+    lastTrigger.current = e.currentTarget;
+    setActive({ kind, index });
+  };
+
+  const close = useCallback(() => {
+    setActive(null);
+    lastTrigger.current?.focus?.();
+  }, []);
 
   if (!nursery) {
     return (
@@ -127,6 +383,12 @@ export default function NurseryDetail({ nursery }) {
       ? t(`accessoryCategories.${category}`)
       : category;
 
+  // Source d'image d'une offre — meme cascade dans la carte et la lightbox.
+  const offerImg = (offer) =>
+    offer.offerImageUrl ||
+    offer.plant.imageUrl ||
+    (offer.plant.image ? `/images/${offer.plant.image}.webp` : FALLBACK_IMG);
+
   const StockTag = ({ inStock }) => (
     <span className={inStock ? "nd-tag" : "nd-tag nd-tag--out"}>
       {inStock ? (
@@ -140,6 +402,65 @@ export default function NurseryDetail({ nursery }) {
 
   const monogram = (name || "?").trim().charAt(0).toUpperCase();
   const pad = (n) => String(n).padStart(2, "0");
+
+  const activeList = active?.kind === "acc" ? accessories : offers;
+  const activeItem = active ? activeList[active.index] : null;
+
+  // Modele de vue unique : la lightbox ne connait ni plante ni accessoire.
+  const view = useMemo(() => {
+    if (!active || !activeItem) return null;
+
+    if (active.kind === "plant") {
+      const o = activeItem;
+      return {
+        key: `p-${o.plantId}`,
+        name: o.plant.name,
+        eyebrow: t("plantsTitle"),
+        sub: o.size || null,
+        desc: isAr
+          ? o.plant.descriptionAr || null
+          : o.plant.description || null,
+        price: o.price,
+        inStock: o.inStock,
+        img: offerImg(o),
+        href: `/plant/${o.plant.id}`,
+        nurseryId: nursery.id,
+        nursery: nurseryMini,
+        cartOffer: o,
+        cartPlant: o.plant,
+      };
+    }
+
+    const a = activeItem;
+    return {
+      key: `a-${a.id}`,
+      name: a.name,
+      eyebrow: accLabel(a.category),
+      sub: null,
+      desc: a.description || null,
+      price: a.price,
+      inStock: a.inStock,
+      img: a.imageUrl || null,
+      href: null,
+      nurseryId: nursery.id,
+      nursery: nurseryMini,
+      cartOffer: {
+        plantId: `acc-${a.id}`,
+        price: a.price,
+        inStock: a.inStock,
+        size: accLabel(a.category),
+      },
+      cartPlant: { id: `acc-${a.id}`, name: a.name, imageUrl: a.imageUrl },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, activeItem, isAr, locale]);
+
+  const step = (dir) => () =>
+    setActive((cur) => {
+      if (!cur) return cur;
+      const len = (cur.kind === "acc" ? accessories : offers).length;
+      return { ...cur, index: (cur.index + dir + len) % len };
+    });
 
   return (
     <section className="nd-canvas pb-24 md:pb-32">
@@ -318,39 +639,43 @@ export default function NurseryDetail({ nursery }) {
               </div>
             ) : (
               <div className="nd-collection">
-                {offers.map((offer) => (
+                {offers.map((offer, i) => (
                   <article
                     key={offer.plantId}
                     className={
                       offer.inStock ? "nd-item" : "nd-item nd-item--out"
                     }
                   >
-                    <Link
-                      href={`/plant/${offer.plant.id}`}
+                    <button
+                      type="button"
                       className="nd-item__plate"
+                      onClick={openAt("plant", i)}
+                      aria-label={`${offer.plant.name} — ${tx(
+                        "openPreview",
+                        "Agrandir la photo",
+                        "تكبير الصورة"
+                      )}`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         className="nd-item__img"
-                        src={
-                          offer.offerImageUrl ||
-                          offer.plant.imageUrl ||
-                          (offer.plant.image
-                            ? `/images/${offer.plant.image}.webp`
-                            : FALLBACK_IMG)
-                        }
+                        src={offerImg(offer)}
                         alt={offer.plant.name}
                       />
                       <StockTag inStock={offer.inStock} />
-                    </Link>
+                      <span className="nd-item__loupe" aria-hidden="true">
+                        <Maximize2 size={13} />
+                      </span>
+                    </button>
 
                     <div className="nd-item__body">
-                      <Link
-                        href={`/plant/${offer.plant.id}`}
+                      <button
+                        type="button"
                         className="nd-item__name"
+                        onClick={openAt("plant", i)}
                       >
                         {offer.plant.name}
-                      </Link>
+                      </button>
                       {offer.size && (
                         <span className="nd-item__size">{offer.size}</span>
                       )}
@@ -384,14 +709,23 @@ export default function NurseryDetail({ nursery }) {
                 </div>
 
                 <div className="nd-collection">
-                  {accessories.map((acc) => (
+                  {accessories.map((acc, i) => (
                     <article
                       key={acc.id}
                       className={
                         acc.inStock ? "nd-item" : "nd-item nd-item--out"
                       }
                     >
-                      <div className="nd-item__plate">
+                      <button
+                        type="button"
+                        className="nd-item__plate"
+                        onClick={openAt("acc", i)}
+                        aria-label={`${acc.name} — ${tx(
+                          "openPreview",
+                          "Agrandir la photo",
+                          "تكبير الصورة"
+                        )}`}
+                      >
                         {acc.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -403,10 +737,19 @@ export default function NurseryDetail({ nursery }) {
                           <Package size={24} className="nd-item__icon" />
                         )}
                         <StockTag inStock={acc.inStock} />
-                      </div>
+                        <span className="nd-item__loupe" aria-hidden="true">
+                          <Maximize2 size={13} />
+                        </span>
+                      </button>
 
                       <div className="nd-item__body">
-                        <span className="nd-item__name">{acc.name}</span>
+                        <button
+                          type="button"
+                          className="nd-item__name"
+                          onClick={openAt("acc", i)}
+                        >
+                          {acc.name}
+                        </button>
                         <span className="nd-item__size">
                           {accLabel(acc.category)}
                         </span>
@@ -442,6 +785,36 @@ export default function NurseryDetail({ nursery }) {
           </div>
         </div>
       </div>
+
+      {mounted &&
+        view &&
+        createPortal(
+          <ProductLightbox
+            view={view}
+            index={active.index}
+            total={activeList.length}
+            onClose={close}
+            onPrev={step(-1)}
+            onNext={step(1)}
+            isAr={isAr}
+            labels={{
+              close: tx("close", "Fermer", "إغلاق"),
+              previous: tx("previous", "Précédent", "السابق"),
+              next: tx("next", "Suivant", "التالي"),
+              fitImage: tx("fitImage", "Voir la photo entière", "عرض الصورة كاملة"),
+              fillImage: tx("fillImage", "Remplir le cadre", "ملء الإطار"),
+              viewDetails: tx(
+                "viewDetails",
+                "Voir la fiche complète",
+                "عرض البطاقة الكاملة"
+              ),
+              inStock: t("inStock"),
+              outOfStock: t("outOfStock"),
+              currency: t("currency"),
+            }}
+          />,
+          document.body
+        )}
     </section>
   );
 }
