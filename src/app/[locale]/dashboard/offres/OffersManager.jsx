@@ -3,17 +3,18 @@
 // src/app/[locale]/dashboard/offres/OffersManager.jsx
 // Gère l'affichage et les actions sur les offres ET les accessoires d'une
 // pépinière.
-//   - Liste des offres existantes (stock on/off, supprimer)
-//   - Liste des accessoires (stock on/off, supprimer)
+//   - Liste des offres existantes (stock on/off, modifier, supprimer)
+//   - Liste des accessoires (stock on/off, modifier, supprimer)
 //   - Formulaire d'ajout (plante du catalogue / plante absente / accessoire)
 // Tout passe par les routes API protégées ; les listes se mettent à jour
 // localement après chaque action.
 
 import { useState } from "react";
-import { Trash2, Plus, Package, PackageX } from "lucide-react";
+import { Trash2, Plus, Package, PackageX, Pencil } from "lucide-react";
 import OfferImageUpload from "./OfferImageUpload";
 import NewPlantForm from "./NewPlantForm";
 import AccessoryForm from "./AccessoryForm";
+import EditDialog from "./EditDialog";
 
 export default function OffersManager({
   nurseryId,
@@ -25,6 +26,9 @@ export default function OffersManager({
   const [accessories, setAccessories] = useState(initialAccessories);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
+
+  // Élément en cours d'édition : { type: "offer" | "accessory", item }
+  const [editing, setEditing] = useState(null);
 
   // Formulaire d'ajout d'offre (plante du catalogue)
   const [plantId, setPlantId] = useState("");
@@ -148,6 +152,19 @@ export default function OffersManager({
     }
   };
 
+  // ── Enregistrement d'une modification (depuis la modale) ──
+  const applyEdit = (updated) => {
+    if (editing?.type === "accessory") {
+      setAccessories((prev) =>
+        prev.map((a) => (a._id === updated._id ? updated : a))
+      );
+    } else {
+      setOffers((prev) =>
+        prev.map((o) => (o._id === updated._id ? updated : o))
+      );
+    }
+  };
+
   // Libellés lisibles pour les catégories d'accessoires.
   const ACC_LABELS = {
     pot: "Pot",
@@ -156,6 +173,9 @@ export default function OffersManager({
     tool: "Outil",
     other: "Accessoire",
   };
+
+  const iconBtn =
+    "inline-flex items-center justify-center w-8 h-8 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-10">
@@ -234,9 +254,19 @@ export default function OffersManager({
                   <button
                     type="button"
                     disabled={busyId === o._id}
+                    onClick={() => setEditing({ type: "offer", item: o })}
+                    aria-label="Modifier l'offre"
+                    className={iconBtn}
+                  >
+                    <Pencil size={14} />
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busyId === o._id}
                     onClick={() => act(o._id, "delete")}
                     aria-label="Supprimer l'offre"
-                    className="inline-flex items-center justify-center w-8 h-8 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition disabled:opacity-50"
+                    className={iconBtn}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -311,9 +341,19 @@ export default function OffersManager({
                   <button
                     type="button"
                     disabled={busyId === a._id}
+                    onClick={() => setEditing({ type: "accessory", item: a })}
+                    aria-label="Modifier l'accessoire"
+                    className={iconBtn}
+                  >
+                    <Pencil size={14} />
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busyId === a._id}
                     onClick={() => actAccessory(a._id, "delete")}
                     aria-label="Supprimer l'accessoire"
-                    className="inline-flex items-center justify-center w-8 h-8 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition disabled:opacity-50"
+                    className={iconBtn}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -477,6 +517,16 @@ export default function OffersManager({
           </form>
         )}
       </section>
+
+      {/* ── Modale de modification ── */}
+      {editing && (
+        <EditDialog
+          item={editing.item}
+          type={editing.type}
+          onClose={() => setEditing(null)}
+          onSaved={applyEdit}
+        />
+      )}
     </div>
   );
 }
