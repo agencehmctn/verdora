@@ -4,14 +4,19 @@
 //
 // Fiche pépinière + lightbox produit.
 //
-// ⚠️ Deux points de structure à ne pas défaire :
+// ⚠️ Trois points de structure à ne pas défaire :
 //   1. TOUS les hooks vivent avant le retour « pépinière introuvable ».
 //      Avant, `useMemo(view)` était APRÈS ce retour : c'est un appel de
 //      hook conditionnel, qui ne pardonne pas dès qu'une même instance
 //      passe de `nursery` défini à `null` (navigation client).
-//   2. L'élément ouvert dans la lightbox vit dans l'URL (?p= / ?a=).
-//      Sans ça, Facebook et Pinterest partagent la page pépinière et
-//      affichent le logo de la pépinière quel que soit le produit ouvert.
+//   2. L'élément ouvert dans la lightbox vit dans l'URL, et cette URL est
+//      un CHEMIN RÉEL (/marketplace/:id/p/:plantId), pas un paramètre de
+//      requête. La différence est tout le sujet : Facebook n'exécute pas
+//      le JS, il crawle l'URL partagée et lit ses og:. Un `?p=` n'était
+//      lu que par ce composant, donc l'aperçu retombait sur la pépinière.
+//      Les routes /p/ et /a/ rendent ces og: côté serveur.
+//   3. `initialItem` vient de ces routes : c'est ainsi que la lightbox
+//      s'ouvre déjà sur le bon produit quand on arrive par un lien partagé.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -35,12 +40,19 @@ import {
 } from "lucide-react";
 import { products } from "@/lib/collection";
 import { buildWhatsAppLink } from "@/lib/nurseries";
+import { pinDescription, productPath } from "@/lib/share-meta";
 import AddToCartButton from "@/components/AddToCartButton";
 import ShareButtons from "@/components/ShareButtons";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
 
 const ACC_KEYS = ["pot", "soil", "fertilizer", "tool", "other"];
 const FALLBACK_IMG = "/images/lavender.webp";
+
+/* Retire le segment produit d'un chemin : /fr/marketplace/b1/p/42 →
+   /fr/marketplace/b1. Sert à reconstruire l'URL quelle que soit la route
+   d'arrivée (fiche pépinière ou lien de partage). */
+const stripItemSegment = (pathname) =>
+  pathname.replace(/\/(p|a)\/[^/]+\/?$/, "");
 
 /* Styles critiques de la lightbox, poses en ligne A DESSEIN.
    Deux pannes possibles avec une feuille externe seule :
@@ -331,7 +343,7 @@ function ProductLightbox({
   );
 }
 
-export default function NurseryDetail({ nursery }) {
+export default function NurseryDetail({ nursery, initialItem = null }) {
   const t = useTranslations("Marketplace");
   const tGov = useTranslations("Governorates");
   const locale = useLocale();
@@ -348,7 +360,12 @@ export default function NurseryDetail({ nursery }) {
   const [active, setActive] = useState(null);
   const [mounted, setMounted] = useState(false);
   const lastTrigger = useRef(null);
-  const openedFromUrl = useRef(false);
+  const openedOnce = useRef(false);
+
+  // Primitifs, pas l'objet : la prop est recreee a chaque rendu du parent
+  // et ferait boucler l'effet d'ouverture.
+  const initKind = initialItem?.kind || null;
+  const initId = initialItem?.id != null ? String(initialItem.id) : null;
 
   useEffect(() => setMounted(true), []);
 
@@ -394,14 +411,17 @@ export default function NurseryDetail({ nursery }) {
   );
 
   /* ── URL de l'element ouvert ──
-     replaceState et pas push : la lightbox n'est pas une page, on ne veut
-     pas piéger le bouton « retour » du navigateur dans la galerie. */
+     On écrit le CHEMIN de la route produit, pas un `?p=`. La barre
+     d'adresse affiche donc en permanence l'URL qui sera partagée — celle
+     dont le serveur sait rendre les og:.
+     replaceState et pas push : la lightbox n'est pas une navigation, on
+     ne veut pas piéger le bouton « retour » dans la galerie. */
   const syncUrl = useCallback((kind, id) => {
     if (typeof window === "undefined") return;
-    const base = window.location.pathname;
+    const base = stripItemSegment(window.location.pathname);
     const next = id
-      ? `${base}?${kind === "acc" ? "a" : "p"}=${encodeURIComponent(id)}`
-      : base;
+      ? `${base}/${kind === "acc" ? "a" : "p"}/${encodeURIComponent(id)}`
+      : base || "/";
     window.history.replaceState(null, "", next);
   }, []);
 
@@ -418,27 +438,41 @@ export default function NurseryDetail({ nursery }) {
     lastTrigger.current?.focus?.();
   }, [syncUrl]);
 
-  /* Ouverture depuis un lien partagé. Lecture directe de
-     window.location plutôt que useSearchParams : ce dernier impose une
-     frontière <Suspense> au build sur les pages statiques. */
+  /* ── Ouverture depuis un lien partagé ──
+     Deux sources, dans cet ordre :
+       1. `initialItem` — routes /p/:plantId et /a/:accId (cas normal) ;
+       2. `?p=` / `?a=` — anciens liens déjà partagés sur Facebook et
+          Pinterest. Ne pas retirer ce repli : ces URLs circulent encore.
+     Lecture directe de window.location plutôt que useSearchParams, qui
+     imposerait une frontière <Suspense> au build sur les pages statiques. */
   useEffect(() => {
-    if (openedFromUrl.current) return;
+    if (openedOnce.current) return;
     if (!offers.length && !accessories.length) return;
-    openedFromUrl.current = true;
+    openedOnce.current = true;
 
-    const sp = new URLSearchParams(window.location.search);
-    const p = sp.get("p");
-    const a = sp.get("a");
-    if (!p && !a) return;
+    let kind = initKind;
+    let id = initId;
 
-    if (p) {
-      const i = offers.findIndex((o) => String(o.plantId) === p);
-      if (i >= 0) setActive({ kind: "plant", index: i });
-      return;
+    if (!id) {
+      const sp = new URLSearchParams(window.location.search);
+      const p = sp.get("p");
+      const a = sp.get("a");
+      kind = p ? "plant" : a ? "acc" : null;
+      id = p || a;
     }
-    const i = accessories.findIndex((x) => String(x.id) === a);
-    if (i >= 0) setActive({ kind: "acc", index: i });
-  }, [offers, accessories]);
+    if (!id) return;
+
+    const list = kind === "acc" ? accessories : offers;
+    const i = list.findIndex(
+      (x) => String(kind === "acc" ? x.id : x.plantId) === String(id)
+    );
+    if (i >= 0) {
+      setActive({ kind, index: i });
+      // Aligne l'ancien `?p=` sur le chemin canonique : le lien recopié
+      // depuis la barre d'adresse est alors le bon.
+      syncUrl(kind, id);
+    }
+  }, [offers, accessories, initKind, initId, syncUrl]);
 
   // Libelle traduit d'une categorie d'accessoire ; on retombe sur la
   // valeur brute si Sanity envoie une categorie hors liste.
@@ -465,18 +499,6 @@ export default function NurseryDetail({ nursery }) {
     const city = isAr ? nursery.cityAr : nursery.city;
     const currency = t("currency");
 
-    // Le texte Pinterest est ce qui sera INDEXÉ : les mots qu'on tape
-    // pour chercher, pas une phrase de marque.
-    const pinText = (name, price, category) =>
-      [
-        `${name} — ${price} ${currency}`,
-        category,
-        [nurseryName, city].filter(Boolean).join(", "),
-        isAr ? "نباتات تونس · Verdora" : "Plantes en Tunisie · Verdora",
-      ]
-        .filter(Boolean)
-        .join(" | ");
-
     if (active.kind === "plant") {
       const o = activeItem;
       return {
@@ -493,10 +515,23 @@ export default function NurseryDetail({ nursery }) {
         nursery: nurseryMini,
         cartOffer: o,
         cartPlant: o.plant,
-        // Partage : l'URL porte le produit, sinon Facebook affiche la pépinière.
-        shareUrl: `/${locale}/marketplace/${nursery.id}?p=${o.plantId}`,
+
+        /* ── Partage ──
+           Chemin de la route produit : c'est CE lien que Facebook va
+           crawler, et il y trouvera les og: de la plante. Le titre part
+           dans og:title côté serveur ET dans `title` ici, pour le partage
+           natif mobile (navigator.share). */
+        shareUrl: productPath(locale, nursery.id, "plant", o.plantId),
         shareTitle: `${o.plant.name} · ${nurseryName}`,
-        shareDescription: pinText(o.plant.name, o.price, t("plantsTitle")),
+        shareDescription: pinDescription({
+          name: o.plant.name,
+          price: o.price,
+          currency,
+          category: t("plantsTitle"),
+          nurseryName,
+          city,
+          locale,
+        }),
       };
     }
 
@@ -520,9 +555,17 @@ export default function NurseryDetail({ nursery }) {
         size: accLabel(a.category),
       },
       cartPlant: { id: `acc-${a.id}`, name: a.name, imageUrl: a.imageUrl },
-      shareUrl: `/${locale}/marketplace/${nursery.id}?a=${a.id}`,
+      shareUrl: productPath(locale, nursery.id, "acc", a.id),
       shareTitle: `${a.name} · ${nurseryName}`,
-      shareDescription: pinText(a.name, a.price, accLabel(a.category)),
+      shareDescription: pinDescription({
+        name: a.name,
+        price: a.price,
+        currency,
+        category: accLabel(a.category),
+        nurseryName,
+        city,
+        locale,
+      }),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, activeItem, isAr, locale, nursery, nurseryMini, accLabel, t]);
@@ -731,8 +774,8 @@ export default function NurseryDetail({ nursery }) {
               </div>
 
               {/* ── Partage de la pépinière ──
-                  L'URL de la page, sans paramètre : ce lien-là parle de la
-                  pépinière, pas d'un produit. */}
+                  L'URL de la page, sans segment produit : ce lien-là parle
+                  de la pépinière, pas d'un produit. */}
               <div className="nd-share">
                 <ShareButtons
                   variant="inline"
