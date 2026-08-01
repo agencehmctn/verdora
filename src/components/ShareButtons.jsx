@@ -2,29 +2,47 @@
 
 // src/components/ShareButtons.jsx
 // ─────────────────────────────────────────────────────────────
-// Partage social — Facebook · Pinterest · Reddit
+// Partage social — Facebook · Pinterest
 // + copie du lien et partage natif (mobile).
 //
-// Deux variantes :
-//   variant="rail"    → rail vertical fixe, centré à gauche, ≥ xl
-//   variant="inline"  → barre horizontale dans le flux (mobile + desktop)
+// Trois variantes :
+//   variant="rail"     → rail vertical fixe, centré à gauche, ≥ xl
+//   variant="inline"   → barre horizontale dans le flux (mobile + desktop)
+//   variant="compact"  → pastilles seules, sans libellé (lightbox produit)
 //
 // Mobile : cibles tactiles de 44px, pastilles déjà colorées (le survol
 // n'existe pas au doigt et resterait "collé" après un tap), bouton de
 // copie masqué quand le partage natif est disponible.
 // Pointeur fin : pastilles discrètes qui se remplissent au survol.
 //
-// ⚠️ Facebook et Pinterest IGNORENT `quote` et `description`. Le titre
-// et la description affichés viennent de og:title / og:description de
-// la page. Seul Reddit respecte le paramètre `title`.
+// ⚠️ Quatre pièges à ne pas réintroduire :
+//   1. `link` DOIT suivre `url` (dépendance + setState inconditionnel) :
+//      dans la lightbox, `url` change à chaque produit. Un `useState(url)`
+//      seul fige la valeur du premier rendu et partage le produit précédent.
+//   2. `noopener` dans la CHAÎNE DE FEATURES fait renvoyer `null` à
+//      window.open même quand la popup s'ouvre → le repli se déclenchait
+//      à tort et ouvrait un second onglet. On coupe `opener` à la main.
+//   3. Pinterest va CHERCHER l'image côté serveur : `media` doit être
+//      absolu et public. Relatif ou localhost → fenêtre sans visuel.
+//   4. Facebook IGNORE `quote` : l'aperçu vient des og: de la page cible.
+//      Préremplir le message de l'utilisateur est contraire aux règles
+//      plateforme, le paramètre est mort.
 // ─────────────────────────────────────────────────────────────
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useTranslations } from "next-intl";
 
-/* ── Glyphes de marque (lucide n'a ni Pinterest ni Reddit) ── */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://verdora.tn";
+
+const absolute = (u) => {
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u)) return u;
+  return `${SITE_URL}${u.startsWith("/") ? "" : "/"}${u}`;
+};
+
+/* ── Glyphes de marque (lucide n'a pas Pinterest) ── */
 
 const FacebookGlyph = (props) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -38,12 +56,6 @@ const PinterestGlyph = (props) => (
   </svg>
 );
 
-const RedditGlyph = (props) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-    <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.01 4.74c.69 0 1.25.56 1.25 1.25a1.25 1.25 0 0 1-2.5.06l-2.6-.55-.8 3.75c1.83.07 3.48.63 4.68 1.49.3-.31.73-.49 1.2-.49.97 0 1.76.79 1.76 1.75 0 .72-.44 1.34-1.01 1.62.03.17.04.35.04.52 0 2.7-3.13 4.87-6.99 4.87s-6.99-2.18-6.99-4.87c0-.18.01-.37.04-.54A1.75 1.75 0 0 1 4.03 12c0-.97.79-1.75 1.75-1.75.46 0 .9.2 1.21.49 1.21-.88 2.88-1.43 4.74-1.49l.89-4.18a.34.34 0 0 1 .14-.2.35.35 0 0 1 .24-.04l2.9.62c.22-.42.66-.71 1.11-.71zM9.25 12c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25S9.94 12 9.25 12zm5.5 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25S16 14.94 16 13.25 15.44 12 14.75 12zm-5.47 3.99a.33.33 0 0 0-.23.09.33.33 0 0 0 0 .47c.84.84 2.48.91 2.96.91s2.11-.06 2.96-.91a.36.36 0 0 0 .03-.47.33.33 0 0 0-.46 0c-.55.53-1.69.73-2.52.73s-1.98-.2-2.51-.73a.33.33 0 0 0-.23-.09z" />
-  </svg>
-);
-
 /* ── Réseaux ───────────────────────────────────────────────── */
 
 const NETWORKS = [
@@ -53,8 +65,8 @@ const NETWORKS = [
     Glyph: FacebookGlyph,
     color: "#1877F2",
     win: [640, 660],
-    build: ({ u, t }) =>
-      `https://www.facebook.com/sharer/sharer.php?u=${u}&quote=${t}`,
+    // `u` seul : tout le reste vient des og: de la page cible.
+    build: ({ u }) => `https://www.facebook.com/sharer/sharer.php?u=${u}`,
   },
   {
     id: "pinterest",
@@ -64,15 +76,9 @@ const NETWORKS = [
     // En dessous de ~950px, le pin builder masque le champ description.
     win: [1000, 760],
     build: ({ u, d, i }) =>
-      `https://www.pinterest.com/pin/create/button/?url=${u}&media=${i}&description=${d}`,
-  },
-  {
-    id: "reddit",
-    name: "Reddit",
-    Glyph: RedditGlyph,
-    color: "#FF4500",
-    win: [880, 720],
-    build: ({ u, t }) => `https://www.reddit.com/submit?url=${u}&title=${t}`,
+      `https://www.pinterest.com/pin/create/button/?url=${u}` +
+      (i ? `&media=${i}` : "") +
+      `&description=${d}`,
   },
 ];
 
@@ -94,7 +100,13 @@ function Bubble({
   children,
 }) {
   // 44px au doigt (cible tactile WCAG), 40px au pointeur.
-  const dim = size === "lg" ? "w-11 h-11" : "w-11 h-11 sm:w-10 sm:h-10";
+  // `sm` : le panneau de la lightbox n'a pas la place d'une rangée de 44px.
+  const dim =
+    size === "lg"
+      ? "w-11 h-11"
+      : size === "sm"
+        ? "w-9 h-9"
+        : "w-11 h-11 sm:w-10 sm:h-10";
   const Tag = href ? "a" : "button";
 
   const shell = [
@@ -171,11 +183,17 @@ export default function ShareButtons({
   const [nativeReady, setNativeReady] = useState(false);
   const rootRef = useRef(null);
 
-  // Repli client si aucune URL canonique n'est fournie par le serveur.
+  // `url` change à chaque produit dans la lightbox : setState inconditionnel,
+  // sinon les boutons restent sur la fiche précédente.
   useEffect(() => {
-    if (!url) setLink(window.location.href.split("#")[0]);
-    setNativeReady(typeof navigator !== "undefined" && !!navigator.share);
+    setLink(url || window.location.href.split("#")[0]);
   }, [url]);
+
+  // navigator.share n'existe pas au rendu serveur : jamais lu pendant
+  // l'hydratation, sinon décalage client/serveur.
+  useEffect(() => {
+    setNativeReady(typeof navigator !== "undefined" && !!navigator.share);
+  }, []);
 
   // Apparition en cascade
   useEffect(() => {
@@ -197,12 +215,16 @@ export default function ShareButtons({
     );
   }, [variant]);
 
-  const params = () => ({
-    u: encodeURIComponent(link),
-    t: encodeURIComponent(title.slice(0, 300)), // limite Reddit
-    d: encodeURIComponent(description || title),
-    i: encodeURIComponent(image),
-  });
+  const params = useCallback(
+    () => ({
+      u: encodeURIComponent(absolute(link)),
+      t: encodeURIComponent(title.slice(0, 300)),
+      // Ce texte est ce que Pinterest indexe : jamais vide.
+      d: encodeURIComponent((description || title).slice(0, 480)),
+      i: encodeURIComponent(absolute(image)),
+    }),
+    [link, title, description, image]
+  );
 
   const openShare = (e, net) => {
     if (!link) return;
@@ -220,21 +242,30 @@ export default function ShareButtons({
     const height = Math.min(h, window.screen.availHeight - 80);
     const left = window.screenX + Math.max(0, (window.outerWidth - width) / 2);
     const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2.4);
+
+    // PAS de `noopener` ici : il ferait renvoyer null même en cas de succès.
     const popup = window.open(
       target,
       `share-${net.id}`,
-      `noopener,noreferrer,width=${width},height=${height},left=${left},top=${top}`
+      `width=${width},height=${height},left=${left},top=${top}`
     );
-    if (!popup) window.open(target, "_blank", "noopener,noreferrer");
+
+    if (popup) {
+      popup.opener = null; // même protection, sans casser la valeur de retour
+      popup.focus();
+    } else {
+      window.open(target, "_blank", "noopener,noreferrer"); // vraie popup bloquée
+    }
   };
 
   const copyLink = async () => {
     if (!link) return;
+    const value = absolute(link);
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(value);
     } catch {
       const ta = document.createElement("textarea");
-      ta.value = link;
+      ta.value = value;
       ta.setAttribute("readonly", "");
       ta.style.position = "fixed";
       ta.style.opacity = "0";
@@ -249,7 +280,7 @@ export default function ShareButtons({
 
   const shareNative = async () => {
     try {
-      await navigator.share({ title, text: description, url: link });
+      await navigator.share({ title, text: description, url: absolute(link) });
     } catch {
       /* annulé par l'utilisateur */
     }
@@ -266,7 +297,9 @@ export default function ShareButtons({
         size={size}
         tooltip={variant === "rail"}
       >
-        <net.Glyph className="w-[15px] h-[15px]" />
+        <net.Glyph
+          className={size === "sm" ? "w-[13px] h-[13px]" : "w-[15px] h-[15px]"}
+        />
       </Bubble>
     ));
 
@@ -304,6 +337,46 @@ export default function ShareButtons({
           {copied ? t("copied") : ""}
         </span>
       </aside>
+    );
+  }
+
+  /* ── Compact (lightbox produit) ──
+     Pas de libellé ni de filet : le panneau est déjà dense, et la ligne
+     doit tenir sous les CTA sans repousser le bouton d'ajout hors du pli
+     sur iOS. */
+  if (variant === "compact") {
+    return (
+      <div ref={rootRef} className={`flex items-center gap-2 ${className}`}>
+        {bubbles("sm")}
+
+        <Bubble
+          color={UTILITY_COLOR}
+          label={copied ? t("copied") : t("copy")}
+          onClick={copyLink}
+          size="sm"
+          solid={false}
+          tooltip={false}
+        >
+          {copied ? <Check size={13} /> : <Link2 size={13} />}
+        </Bubble>
+
+        {nativeReady && (
+          <Bubble
+            color={UTILITY_COLOR}
+            label={t("native")}
+            onClick={shareNative}
+            size="sm"
+            solid={false}
+            tooltip={false}
+          >
+            <Share2 size={13} />
+          </Bubble>
+        )}
+
+        <span aria-live="polite" className="sr-only">
+          {copied ? t("copied") : ""}
+        </span>
+      </div>
     );
   }
 

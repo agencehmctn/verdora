@@ -3672,3 +3672,257 @@ h1,
     transition: none;
   }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   12 · PARTAGE — Facebook et Pinterest
+
+   Même langue visuelle que le reste : angles vifs, filet corail, petites
+   capitales très espacées. Les boutons sont NEUTRES au repos et ne
+   prennent la couleur de la plateforme qu'au survol — une rangée de
+   pastilles bleu/rouge dans une planche d'herbier fait widget collé.
+
+   Deux variantes :
+     · .share--inline  → rangée dans le flux (hero, lightbox, pied de page)
+     · .share--rail    → colonne fixe, ≥ 1280 px uniquement
+
+   À AJOUTER À LA FIN DE globals.css, et à reporter dans le sommaire :
+       12 · PARTAGE ............ Facebook et Pinterest
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 12.1 Socle commun ─────────────────────── */
+
+.share {
+  position: relative;
+  min-width: 0;
+}
+
+.share__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share__btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 40 px : cible tactile minimale, même valeur que .nav-icon-btn */
+  width: 40px;
+  height: 40px;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  border: 1px solid var(--color-outline-variant);
+  background: var(--color-surface-container-lowest);
+  color: var(--color-secondary);
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.share__btn:hover {
+  transform: translateY(-2px);
+}
+
+.share__btn:focus-visible {
+  outline: 2px solid var(--color-on-tertiary-container);
+  outline-offset: 2px;
+}
+
+.share__btn svg {
+  flex: 0 0 auto;
+}
+
+/* Couleurs de marque : au survol seulement */
+.share__btn--fb:hover {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #fff;
+}
+
+.share__btn--pin:hover {
+  background: #e60023;
+  border-color: #e60023;
+  color: #fff;
+}
+
+/* Copier / partage natif : signature maison, pas une marque tierce */
+.share__btn--copy:hover,
+.share__btn--native:hover {
+  background: var(--color-on-tertiary-container);
+  border-color: var(--color-on-tertiary-container);
+  color: #fff;
+}
+
+/* État « copié » : vert du système, pas le corail des actions */
+.share__btn--copy.is-done {
+  border-color: var(--color-secondary);
+  background: var(--color-secondary-container);
+  color: var(--color-secondary);
+}
+
+.share__btn--copy.is-done:hover {
+  background: var(--color-secondary-container);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+  transform: none;
+}
+
+/* Annonce lecteur d'écran — jamais visible */
+.share__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── 12.2 Variante inline ──────────────────── */
+/* Le libellé passe AU-DESSUS sous 400 px : sur 320 px il poussait le
+   quatrième bouton hors du cadre. */
+
+.share--inline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+@media (min-width: 400px) {
+  .share--inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+}
+
+.share__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+}
+
+/* Filet corail : même signature que .market-eyebrow et .ndl__eyebrow */
+.share__label::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 18px;
+  height: 2px;
+  background: var(--color-on-tertiary-container);
+}
+
+@media (min-width: 768px) {
+  .share__label {
+    font-size: 10px;
+  }
+}
+
+/* Confirmation visible. `position:absolute` : elle ne doit pas décaler
+   la rangée quand elle apparaît. */
+.share__toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: 4;
+  padding: 6px 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: share-toast 0.24s ease both;
+}
+
+@keyframes share-toast {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ── 12.3 Variante rail ────────────────────── */
+/* Colonne fixe sur le bord de lecture. Masquée sous 1280 px : en dessous
+   elle recouvre le contenu, et la variante inline est déjà présente. */
+
+.share--rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .share--rail {
+    position: fixed;
+    top: 50%;
+    inset-inline-start: 20px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    transform: translateY(-50%);
+    padding: 18px 12px;
+    border: 1px solid var(--color-outline-variant);
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 24px 60px -34px rgba(5, 25, 14, 0.45);
+  }
+
+  .share--rail .share__row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Le libellé se lit de bas en haut : le regard remonte vers le
+     contenu, pas vers le pied de page. */
+  .share__rail-label {
+    font-family: var(--font-label-sm);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    color: var(--color-on-surface-variant);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+
+  .share__rail-rule {
+    width: 2px;
+    height: 18px;
+    background: var(--color-on-tertiary-container);
+  }
+}
+
+/* L'arabe vertical n'est pas lisible dans Tajawal : en RTL le rail garde
+   les boutons et laisse tomber le libellé. */
+[dir="rtl"] .share__rail-label {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share__btn {
+    transition: none;
+  }
+  .share__btn:hover {
+    transform: none;
+  }
+  .share__toast {
+    animation: none;
+  }
+}

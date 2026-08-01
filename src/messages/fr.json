@@ -1821,7 +1821,10 @@
   "on": "Partager sur {network}",
   "copy": "Copier le lien",
   "copied": "Lien copié",
-  "native": "Autres options"
+  "native": "Autres options",
+  "facebook": "Partager sur Facebook",
+  "pinterest": "Épingler sur Pinterest",
+  "more": "Plus d'options"
 }
 
 

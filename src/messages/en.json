@@ -1782,7 +1782,10 @@
   "on": "Share on {network}",
   "copy": "Copy link",
   "copied": "Link copied",
-  "native": "More options"
+  "native": "More options",
+  "facebook": "Share on Facebook",
+  "pinterest": "Save on Pinterest",
+  "more": "More options"
 }
 
 

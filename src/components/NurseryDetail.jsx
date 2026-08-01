@@ -1,5 +1,18 @@
 "use client";
 
+// src/components/NurseryDetail.jsx
+//
+// Fiche pépinière + lightbox produit.
+//
+// ⚠️ Deux points de structure à ne pas défaire :
+//   1. TOUS les hooks vivent avant le retour « pépinière introuvable ».
+//      Avant, `useMemo(view)` était APRÈS ce retour : c'est un appel de
+//      hook conditionnel, qui ne pardonne pas dès qu'une même instance
+//      passe de `nursery` défini à `null` (navigation client).
+//   2. L'élément ouvert dans la lightbox vit dans l'URL (?p= / ?a=).
+//      Sans ça, Facebook et Pinterest partagent la page pépinière et
+//      affichent le logo de la pépinière quel que soit le produit ouvert.
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
@@ -23,6 +36,7 @@ import {
 import { products } from "@/lib/collection";
 import { buildWhatsAppLink } from "@/lib/nurseries";
 import AddToCartButton from "@/components/AddToCartButton";
+import ShareButtons from "@/components/ShareButtons";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
 
 const ACC_KEYS = ["pot", "soil", "fertilizer", "tool", "other"];
@@ -296,6 +310,21 @@ function ProductLightbox({
               />
             </span>
           </div>
+
+          {/* ── Partage ──
+              `key={view.key}` : remonte les pastilles à chaque produit, ce
+              qui rejoue la cascade gsap et remet l'état « copié » à zéro. */}
+          <div className="ndl__share">
+            <span className="ndl__share-label">{labels.share}</span>
+            <ShareButtons
+              key={view.key}
+              variant="compact"
+              url={view.shareUrl}
+              title={view.shareTitle}
+              description={view.shareDescription}
+              image={view.img}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -319,69 +348,105 @@ export default function NurseryDetail({ nursery }) {
   const [active, setActive] = useState(null);
   const [mounted, setMounted] = useState(false);
   const lastTrigger = useRef(null);
+  const openedFromUrl = useRef(false);
 
   useEffect(() => setMounted(true), []);
+
+  /* ── Donnees derivees ──
+     En useMemo AVANT tout retour conditionnel : ce sont des hooks. */
+
+  // Joint chaque offre du stock a la fiche plante de la collection.
+  const offers = useMemo(
+    () =>
+      (nursery?.stock || []).map((s) => {
+        const local = products.find((p) => p.id === s.plantId);
+        const plant = local || {
+          id: s.plantId,
+          name: s.plantName,
+          image: s.plantImage,
+          imageUrl: s.plantImageUrl,
+        };
+        return { ...s, inStock: s.inStock ?? true, plant };
+      }),
+    [nursery]
+  );
+
+  const accessories = useMemo(
+    () =>
+      (nursery?.accessories || []).map((a) => ({
+        ...a,
+        inStock: a.inStock ?? true,
+      })),
+    [nursery]
+  );
+
+  // Infos minimales de la pepiniere a memoriser dans le panier (autonome).
+  const nurseryMini = useMemo(
+    () => ({
+      id: nursery?.id,
+      name: nursery?.name,
+      nameAr: nursery?.nameAr,
+      whatsapp: nursery?.whatsapp,
+      delivery: nursery?.delivery,
+      deliveryPrice: nursery?.deliveryPrice ?? 0,
+    }),
+    [nursery]
+  );
+
+  /* ── URL de l'element ouvert ──
+     replaceState et pas push : la lightbox n'est pas une page, on ne veut
+     pas piéger le bouton « retour » du navigateur dans la galerie. */
+  const syncUrl = useCallback((kind, id) => {
+    if (typeof window === "undefined") return;
+    const base = window.location.pathname;
+    const next = id
+      ? `${base}?${kind === "acc" ? "a" : "p"}=${encodeURIComponent(id)}`
+      : base;
+    window.history.replaceState(null, "", next);
+  }, []);
 
   const openAt = (kind, index) => (e) => {
     lastTrigger.current = e.currentTarget;
     setActive({ kind, index });
+    const id = kind === "acc" ? accessories[index]?.id : offers[index]?.plantId;
+    if (id) syncUrl(kind, id);
   };
 
   const close = useCallback(() => {
     setActive(null);
+    syncUrl(null, null);
     lastTrigger.current?.focus?.();
-  }, []);
+  }, [syncUrl]);
 
-  if (!nursery) {
-    return (
-      <div className="nd-404">
-        <p className="nd-404__title">{t("notFound")}</p>
-        <Link href="/marketplace" className="nd-404__link">
-          <ArrowLeft size={13} />
-          {t("backToList")}
-        </Link>
-      </div>
-    );
-  }
+  /* Ouverture depuis un lien partagé. Lecture directe de
+     window.location plutôt que useSearchParams : ce dernier impose une
+     frontière <Suspense> au build sur les pages statiques. */
+  useEffect(() => {
+    if (openedFromUrl.current) return;
+    if (!offers.length && !accessories.length) return;
+    openedFromUrl.current = true;
 
-  const name = isAr ? nursery.nameAr : nursery.name;
-  const city = isAr ? nursery.cityAr : nursery.city;
-  const description = isAr ? nursery.descriptionAr : nursery.description;
-  const deliveryNote = isAr ? nursery.deliveryNoteAr : nursery.deliveryNote;
+    const sp = new URLSearchParams(window.location.search);
+    const p = sp.get("p");
+    const a = sp.get("a");
+    if (!p && !a) return;
 
-  // Infos minimales de la pepiniere a memoriser dans le panier (autonome).
-  const nurseryMini = {
-    id: nursery.id,
-    name: nursery.name,
-    nameAr: nursery.nameAr,
-    whatsapp: nursery.whatsapp,
-    delivery: nursery.delivery,
-    deliveryPrice: nursery.deliveryPrice ?? 0,
-  };
-
-  // Joint chaque offre du stock a la fiche plante de la collection.
-  const offers = (nursery.stock || []).map((s) => {
-    const local = products.find((p) => p.id === s.plantId);
-    const plant = local || {
-      id: s.plantId,
-      name: s.plantName,
-      image: s.plantImage,
-      imageUrl: s.plantImageUrl,
-    };
-    return { ...s, inStock: s.inStock ?? true, plant };
-  });
-
-  const accessories = (nursery.accessories || []).map((a) => ({
-    ...a,
-    inStock: a.inStock ?? true,
-  }));
+    if (p) {
+      const i = offers.findIndex((o) => String(o.plantId) === p);
+      if (i >= 0) setActive({ kind: "plant", index: i });
+      return;
+    }
+    const i = accessories.findIndex((x) => String(x.id) === a);
+    if (i >= 0) setActive({ kind: "acc", index: i });
+  }, [offers, accessories]);
 
   // Libelle traduit d'une categorie d'accessoire ; on retombe sur la
   // valeur brute si Sanity envoie une categorie hors liste.
-  const accLabel = (category) =>
-    ACC_KEYS.includes(category)
-      ? t(`accessoryCategories.${category}`)
-      : category;
+  const accLabel = useCallback(
+    (category) =>
+      ACC_KEYS.includes(category) ? t(`accessoryCategories.${category}`) : category,
+    [t]
+  );
 
   // Source d'image d'une offre — meme cascade dans la carte et la lightbox.
   const offerImg = (offer) =>
@@ -389,26 +454,28 @@ export default function NurseryDetail({ nursery }) {
     offer.plant.imageUrl ||
     (offer.plant.image ? `/images/${offer.plant.image}.webp` : FALLBACK_IMG);
 
-  const StockTag = ({ inStock }) => (
-    <span className={inStock ? "nd-tag" : "nd-tag nd-tag--out"}>
-      {inStock ? (
-        <Check size={9} strokeWidth={3} />
-      ) : (
-        <X size={9} strokeWidth={3} />
-      )}
-      {t(inStock ? "inStock" : "outOfStock")}
-    </span>
-  );
-
-  const monogram = (name || "?").trim().charAt(0).toUpperCase();
-  const pad = (n) => String(n).padStart(2, "0");
-
   const activeList = active?.kind === "acc" ? accessories : offers;
   const activeItem = active ? activeList[active.index] : null;
 
   // Modele de vue unique : la lightbox ne connait ni plante ni accessoire.
   const view = useMemo(() => {
-    if (!active || !activeItem) return null;
+    if (!active || !activeItem || !nursery) return null;
+
+    const nurseryName = isAr ? nursery.nameAr : nursery.name;
+    const city = isAr ? nursery.cityAr : nursery.city;
+    const currency = t("currency");
+
+    // Le texte Pinterest est ce qui sera INDEXÉ : les mots qu'on tape
+    // pour chercher, pas une phrase de marque.
+    const pinText = (name, price, category) =>
+      [
+        `${name} — ${price} ${currency}`,
+        category,
+        [nurseryName, city].filter(Boolean).join(", "),
+        isAr ? "نباتات تونس · Verdora" : "Plantes en Tunisie · Verdora",
+      ]
+        .filter(Boolean)
+        .join(" | ");
 
     if (active.kind === "plant") {
       const o = activeItem;
@@ -417,9 +484,7 @@ export default function NurseryDetail({ nursery }) {
         name: o.plant.name,
         eyebrow: t("plantsTitle"),
         sub: o.size || null,
-        desc: isAr
-          ? o.plant.descriptionAr || null
-          : o.plant.description || null,
+        desc: isAr ? o.plant.descriptionAr || null : o.plant.description || null,
         price: o.price,
         inStock: o.inStock,
         img: offerImg(o),
@@ -428,6 +493,10 @@ export default function NurseryDetail({ nursery }) {
         nursery: nurseryMini,
         cartOffer: o,
         cartPlant: o.plant,
+        // Partage : l'URL porte le produit, sinon Facebook affiche la pépinière.
+        shareUrl: `/${locale}/marketplace/${nursery.id}?p=${o.plantId}`,
+        shareTitle: `${o.plant.name} · ${nurseryName}`,
+        shareDescription: pinText(o.plant.name, o.price, t("plantsTitle")),
       };
     }
 
@@ -451,16 +520,57 @@ export default function NurseryDetail({ nursery }) {
         size: accLabel(a.category),
       },
       cartPlant: { id: `acc-${a.id}`, name: a.name, imageUrl: a.imageUrl },
+      shareUrl: `/${locale}/marketplace/${nursery.id}?a=${a.id}`,
+      shareTitle: `${a.name} · ${nurseryName}`,
+      shareDescription: pinText(a.name, a.price, accLabel(a.category)),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, activeItem, isAr, locale]);
+  }, [active, activeItem, isAr, locale, nursery, nurseryMini, accLabel, t]);
 
   const step = (dir) => () =>
     setActive((cur) => {
       if (!cur) return cur;
-      const len = (cur.kind === "acc" ? accessories : offers).length;
-      return { ...cur, index: (cur.index + dir + len) % len };
+      const list = cur.kind === "acc" ? accessories : offers;
+      const len = list.length;
+      const index = (cur.index + dir + len) % len;
+      // L'URL suit la navigation clavier / flèches, sinon on partage
+      // toujours le premier produit ouvert.
+      const id = cur.kind === "acc" ? list[index]?.id : list[index]?.plantId;
+      if (id) syncUrl(cur.kind, id);
+      return { ...cur, index };
     });
+
+  /* ── Retour « introuvable » — APRÈS tous les hooks ── */
+  if (!nursery) {
+    return (
+      <div className="nd-404">
+        <p className="nd-404__title">{t("notFound")}</p>
+        <Link href="/marketplace" className="nd-404__link">
+          <ArrowLeft size={13} />
+          {t("backToList")}
+        </Link>
+      </div>
+    );
+  }
+
+  const name = isAr ? nursery.nameAr : nursery.name;
+  const city = isAr ? nursery.cityAr : nursery.city;
+  const description = isAr ? nursery.descriptionAr : nursery.description;
+  const deliveryNote = isAr ? nursery.deliveryNoteAr : nursery.deliveryNote;
+
+  const StockTag = ({ inStock }) => (
+    <span className={inStock ? "nd-tag" : "nd-tag nd-tag--out"}>
+      {inStock ? (
+        <Check size={9} strokeWidth={3} />
+      ) : (
+        <X size={9} strokeWidth={3} />
+      )}
+      {t(inStock ? "inStock" : "outOfStock")}
+    </span>
+  );
+
+  const monogram = (name || "?").trim().charAt(0).toUpperCase();
+  const pad = (n) => String(n).padStart(2, "0");
 
   return (
     <section className="nd-canvas pb-24 md:pb-32">
@@ -618,6 +728,23 @@ export default function NurseryDetail({ nursery }) {
                     )}
                   </div>
                 )}
+              </div>
+
+              {/* ── Partage de la pépinière ──
+                  L'URL de la page, sans paramètre : ce lien-là parle de la
+                  pépinière, pas d'un produit. */}
+              <div className="nd-share">
+                <ShareButtons
+                  variant="inline"
+                  url={`/${locale}/marketplace/${nursery.id}`}
+                  title={`${name} · Verdora`}
+                  description={[
+                    name,
+                    [city, tGov(nursery.governorate)].filter(Boolean).join(", "),
+                    isAr ? "مشتل نباتات · Verdora" : "Pépinière en Tunisie · Verdora",
+                  ].join(" | ")}
+                  image={nursery.imageUrl || `/images/${nursery.image}.webp`}
+                />
               </div>
             </div>
           </aside>
@@ -803,6 +930,7 @@ export default function NurseryDetail({ nursery }) {
               next: tx("next", "Suivant", "التالي"),
               fitImage: tx("fitImage", "Voir la photo entière", "عرض الصورة كاملة"),
               fillImage: tx("fillImage", "Remplir le cadre", "ملء الإطار"),
+              share: tx("share", "Partager", "مشاركة"),
               viewDetails: tx(
                 "viewDetails",
                 "Voir la fiche complète",
