@@ -53,7 +53,13 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
 
      À savoir : Facebook et Pinterest ignorent le texte envoyé dans
      l'URL, ils relisent og:title / og:description de la page. Seul
-     Reddit respecte le paramètre `title`. */
+     Reddit respecte le paramètre `title`.
+
+     `shareName` (nom NU, sans le suffixe marque) est passé à part :
+     ShareButtons le préfixe à la description Pinterest, seul texte
+     visible dans le pin builder tant que le crawler n'a pas relu
+     og:title de la page. Ne pas le fusionner avec `shareTitle`,
+     sinon « · Verdora » se retrouve au milieu du pin. */
   const shareUrl = `${SITE_URL}/${locale}/plant/${plant.id}`;
 
   const rawImg = imgSrc(plant);
@@ -62,6 +68,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
   const heroDescription = c.heroDescription || "";
 
   const shareTitle = `${displayName} · Verdora`;
+  const shareName = displayName;
   const shareDescription = heroDescription.slice(0, 300);
 
   // Alt : repli de Pinterest quand og:description n'est pas encore lue.
@@ -125,6 +132,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
         variant="rail"
         url={shareUrl}
         title={shareTitle}
+        name={shareName}
         description={shareDescription}
         image={shareImage}
       />
@@ -191,6 +199,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 variant="inline"
                 url={shareUrl}
                 title={shareTitle}
+                name={shareName}
                 description={shareDescription}
                 image={shareImage}
               />
@@ -396,6 +405,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 variant="inline"
                 url={shareUrl}
                 title={shareTitle}
+                name={shareName}
                 description={shareDescription}
                 image={shareImage}
               />

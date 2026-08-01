@@ -32,8 +32,11 @@
 //   3. Pinterest va CHERCHER l'image côté serveur : `media` doit être
 //      absolu et public. Relatif ou localhost → fenêtre sans visuel.
 //   4. Facebook IGNORE `quote` : l'aperçu vient des og: de la page cible.
-//      Préremplir le message de l'utilisateur est contraire aux règles
-//      plateforme, le paramètre est mort.
+//      Idem pour le TITRE Pinterest, qui est relu depuis og:title — il
+//      n'existe AUCUN paramètre `title` dans le pin builder. Le nom est
+//      donc préfixé à la description (`d`) en repli, pour rester visible
+//      tant que le crawler n'est pas passé (fiche neuve, cache froid).
+//      Ne pas retirer ce préfixe en croyant à un doublon.
 // ─────────────────────────────────────────────────────────────
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -82,6 +85,9 @@ const NETWORKS = [
     color: "#E60023",
     // En dessous de ~950px, le pin builder masque le champ description.
     win: [1000, 760],
+    // Pas de `title` : Pinterest n'en accepte pas. Le nom de la plante est
+    // déjà en tête de `d` (voir `params()`), et le titre définitif du pin
+    // provient de og:title une fois la page crawlée.
     build: ({ u, d, i }) =>
       `https://www.pinterest.com/pin/create/button/?url=${u}` +
       (i ? `&media=${i}` : "") +
@@ -164,12 +170,16 @@ function Bubble({
   );
 }
 
-/* ── Composant principal ───────────────────────────────────── */
+/* ── Composant principal ─────────────────────────────────────
+   `title` → titre complet (« Nom · Verdora ») : partage natif, Reddit…
+   `name`  → nom NU de la plante, préfixé à la description Pinterest.
+             Si absent, on retombe sur `title`.                       */
 
 export default function ShareButtons({
   variant = "inline",
   url = "",
   title = "",
+  name = "",
   description = "",
   image = "",
   className = "",
@@ -212,16 +222,27 @@ export default function ShareButtons({
     );
   }, [variant]);
 
-  const params = useCallback(
-    () => ({
+  const params = useCallback(() => {
+    // Le titre du pin vient de og:title de la page cible : aucun paramètre
+    // d'URL ne permet de le forcer. Tant que le crawler Pinterest n'est pas
+    // passé, seule la description s'affiche — on y met donc le nom en tête.
+    // Le test `startsWith` évite le doublon quand la description hero
+    // commence déjà par le nom de la plante.
+    const pinName = (name || title).trim();
+    const pinBody = (description || title).trim();
+    const pinDescription =
+      pinName && pinBody && !pinBody.startsWith(pinName)
+        ? `${pinName} — ${pinBody}`
+        : pinBody || pinName;
+
+    return {
       u: encodeURIComponent(absolute(link)),
       t: encodeURIComponent(title.slice(0, 300)),
       // Ce texte est ce que Pinterest indexe : jamais vide.
-      d: encodeURIComponent((description || title).slice(0, 480)),
+      d: encodeURIComponent(pinDescription.slice(0, 480)),
       i: encodeURIComponent(absolute(image)),
-    }),
-    [link, title, description, image]
-  );
+    };
+  }, [link, title, name, description, image]);
 
   const openShare = (e, net) => {
     if (!link) return;
