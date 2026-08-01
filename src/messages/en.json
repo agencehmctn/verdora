@@ -57,7 +57,10 @@
 "nurseriesPrev": "Previous nursery",
 "nurseriesNext": "Next nursery",
 "nurseriesEmptyHint": "Catalogue coming soon",
-"nurseriesPickup": "Pickup only"
+"nurseriesPickup": "Pickup only",
+"nurseriesShortcutLabel": "Where to buy",
+"nurseriesHintLead": "<n>{count}</n> nurseries available",
+"nurseriesHintCta": "Browse nurseries"
 },
   "Login": {
     "brand": "Verdora",

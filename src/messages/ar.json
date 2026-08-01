@@ -44,7 +44,6 @@
 "edibleTitle": "ما يُؤكل",
 "edibleDescription": "أشجار وخضروات حوض المتوسط",
 "edibleCount": "{count} صنف",
-"nurseriesEyebrow": "السوق",
 "nurseriesTitle": "المشاتل   الشريكة",
 "nurseriesDescription": "وراء كل بطاقة نبتة منتج حقيقي. اكتشف المشاتل الشريكة، ما هو متوفر لديها وبأي سعر — ثم تواصل معها مباشرة.",
 "nurseriesCta": "كل المشاتل",
@@ -57,7 +56,11 @@
 "nurseriesPrev": "المشتل السابق",
 "nurseriesNext": "المشتل التالي",
 "nurseriesEmptyHint": "الكتالوج قيد الإعداد",
-"nurseriesPickup": "الاستلام من المشتل"
+"nurseriesPickup": "الاستلام من المشتل",
+"nurseriesEyebrow": "المشاتل",
+"nurseriesShortcutLabel": "أين تشتري",
+"nurseriesHintLead": "<n>{count}</n> مشاتل متاحة",
+"nurseriesHintCta": "تصفّح المشاتل"
 },
  "Login": {
     "brand": "فيردورا",

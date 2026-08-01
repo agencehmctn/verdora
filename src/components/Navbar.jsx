@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { Search, Heart, Menu, X, ChevronDown, Sprout, Users, Sparkles, HeartPulse } from "lucide-react";
+import { Search, Heart, Menu, X, ChevronDown, Sprout, Sparkles, HeartPulse } from "lucide-react";
 import { gsap } from "gsap";
 import LanguageSwitcher from "./LanguageSwitcher";
 import CartIndicator from "@/components/CartIndicator";
@@ -62,6 +62,51 @@ export function CalendarLeafIcon({ className = "" }) {
 }
 
 /**
+ * GreenhouseIcon — raccourci « Pépinières ».
+ *
+ * Une serre, pas un panier ni une boutique : ce que le visiteur cherche
+ * ici, ce n'est pas un rayon, c'est un lieu où des plantes sont élevées.
+ * Le dessin reprend le vocabulaire de CalendarLeafIcon — trait de 1,5,
+ * pousse en aplat vert — pour que les trois raccourcis du hero se lisent
+ * comme une même famille.
+ */
+export function GreenhouseIcon({ className = "" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Toit à deux pentes */}
+      <path
+        d="M3.6 10.4 L12 4.4 L20.4 10.4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Corps de la serre */}
+      <path
+        d="M4.9 10.1 V19.4 H19.1 V10.1"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Montants vitrés */}
+      <line x1="8.7" y1="11.9" x2="8.7" y2="19.4" stroke="currentColor" strokeWidth="1" opacity="0.45" />
+      <line x1="15.3" y1="11.9" x2="15.3" y2="19.4" stroke="currentColor" strokeWidth="1" opacity="0.45" />
+      {/* Pousse abritée */}
+      <path d="M12 19.4 V15.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M12 16.3 C10.4 15.4, 9.6 14.2, 10 13.4 C10 13.4, 11.6 14, 12 15.6" fill="#6B7F5E" opacity="0.85" />
+      <path d="M12 17.3 C13.6 16.2, 14.6 16.2, 14.2 15.2 C14.2 15.2, 12.8 15.6, 12 16.8" fill="#8A9E78" opacity="0.9" />
+    </svg>
+  );
+}
+
+/**
  * Navbar
  *
  * @param {number}  favoriteCount
@@ -77,6 +122,13 @@ export function CalendarLeafIcon({ className = "" }) {
  * aria-label pour que les lecteurs d'écran les distinguent, et côté HomeView
  * l'instance flottante est rendue `inert` + `aria-hidden` tant qu'elle est
  * hors champ, afin qu'une seule navigation soit active à la fois.
+ *
+ * Juil. 2026 — Barre mobile :
+ * Le logo passe de 32 à 24 px sous lg et le panier remonte à côté de la
+ * recherche. Panier et compte sont des ACTIONS, pas des destinations : ils
+ * doivent rester atteignables en un geste, sans ouvrir le menu. Ils ont donc
+ * été retirés du menu mobile, qui redevient ce qu'il est — une liste de
+ * pages. Le menu ne garde que le sélecteur de langue.
  */
 export default function Navbar({ favoriteCount = 0, embedded = false, floating = false }) {
   const [scrolled, setScrolled] = useState(false);
@@ -258,6 +310,23 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
     setResourcesOpen(false);
   }, [pathname]);
 
+  // Ferme le menu mobile au changement de page — sans ça, une navigation
+  // déclenchée ailleurs (retour navigateur) laissait le panneau ouvert.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Verrouille le défilement du document tant que le menu mobile est ouvert.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [mobileOpen]);
+
   const goToPlant = (id) => {
     closeSearch();
     router.push(`/plant/${id}`);
@@ -288,11 +357,11 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
   ];
 
   // Liens regroupés sous « Ressources »
-const resourceLinks = [
-  { href: "/assistant", label: t("assistant"), icon: Sparkles },
-  { href: "/care", label: t("care"), icon: HeartPulse },
-  { href: "/calendrier", label: t("calendar"), icon: CalendarLeafIcon },
-];
+  const resourceLinks = [
+    { href: "/assistant", label: t("assistant"), icon: Sparkles },
+    { href: "/care", label: t("care"), icon: HeartPulse },
+    { href: "/calendrier", label: t("calendar"), icon: CalendarLeafIcon },
+  ];
 
   const resourcesActive = resourceLinks.some((l) => pathname === l.href);
 
@@ -303,12 +372,7 @@ const resourceLinks = [
   const solid = !isTransparent;
 
   // Libellé du landmark <nav> : distingue les deux instances de la home.
-  // Sur les autres pages, une seule navbar → libellé « principale ».
-  const navLabel = floating
-    ? t("home") // navigation collante réapparue après le hero
-    : embedded
-    ? t("home") // navigation dans le hero
-    : t("home");
+  const navLabel = t("home");
 
   // Classes du conteneur racine selon le mode de rendu
   const rootClass = embedded
@@ -322,9 +386,12 @@ const resourceLinks = [
 
   // Dans le verre, le panneau gère déjà la largeur max et les marges :
   // on suit son padding interne plutôt que de recentrer.
+  // Hauteur mobile ramenée à 64 px — le logo réduit ne justifie plus 72/80.
   const innerClass = embedded
-    ? "w-full px-6 md:px-12 lg:px-16 h-[72px] flex items-center justify-between gap-4 lg:gap-6"
-    : "max-w-container-max mx-auto px-6 md:px-margin-desktop h-20 flex items-center justify-between gap-4 lg:gap-6";
+    ? "w-full px-5 sm:px-6 md:px-12 lg:px-16 h-16 lg:h-[72px] flex items-center justify-between gap-3 lg:gap-6"
+    : "max-w-container-max mx-auto px-5 sm:px-6 md:px-margin-desktop h-16 lg:h-20 flex items-center justify-between gap-3 lg:gap-6";
+
+  const iconTone = solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70";
 
   // Vignette de résultat réutilisable (desktop + mobile)
   const ResultItem = ({ plant, index }) => (
@@ -338,11 +405,8 @@ const resourceLinks = [
       ].join(" ")}
     >
       <span className="w-10 h-10 rounded-md overflow-hidden bg-surface-container-low shrink-0 relative">
-      <Image
-          src={
-            plant.imageUrl ||
-            `/images/${encodeURIComponent(plant.name)}.webp`
-          }
+        <Image
+          src={plant.imageUrl || `/images/${encodeURIComponent(plant.name)}.webp`}
           alt={plant.name}
           fill
           sizes="40px"
@@ -362,18 +426,10 @@ const resourceLinks = [
   return (
     <nav ref={navRef} className={rootClass} aria-label={navLabel}>
       <div className={innerClass}>
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
-          <VerdoraIcon
-            className={`h-8 w-auto transition-colors duration-500 ${solid ? "text-primary" : "text-white"}`}
-          />
-          <span
-            className={`font-display-lg text-headline-md tracking-tight transition-colors duration-500 ${
-              solid ? "text-primary" : "text-white"
-            }`}
-          >
-            Verdora
-          </span>
+        {/* Marque — 24 px sous lg, 32 px au-delà */}
+        <Link href="/" className="nav-brand">
+          <VerdoraIcon className={`nav-brand__mark ${solid ? "text-primary" : "text-white"}`} />
+          <span className={`nav-brand__word ${solid ? "text-primary" : "text-white"}`}>Verdora</span>
         </Link>
 
         {/* Desktop links */}
@@ -388,7 +444,9 @@ const resourceLinks = [
                   className={[
                     "text-[10px] lg:text-[11px] font-label-sm uppercase tracking-[0.1em] lg:tracking-[0.14em] whitespace-nowrap transition-colors duration-200 relative group",
                     active
-                      ? solid ? "text-primary" : "text-white"
+                      ? solid
+                        ? "text-primary"
+                        : "text-white"
                       : solid
                       ? "text-neutral-600 hover:text-primary"
                       : "text-white/80 hover:text-white",
@@ -416,7 +474,9 @@ const resourceLinks = [
               className={[
                 "text-[10px] lg:text-[11px] font-label-sm uppercase tracking-[0.1em] lg:tracking-[0.14em] whitespace-nowrap transition-colors duration-200 relative group inline-flex items-center gap-1",
                 resourcesActive
-                  ? solid ? "text-primary" : "text-white"
+                  ? solid
+                    ? "text-primary"
+                    : "text-white"
                   : solid
                   ? "text-neutral-600 hover:text-primary"
                   : "text-white/80 hover:text-white",
@@ -453,11 +513,7 @@ const resourceLinks = [
                           : "text-on-surface-variant hover:bg-surface-container-low hover:text-primary",
                       ].join(" ")}
                     >
-                      {Icon ? (
-                        <Icon className="h-4 w-auto shrink-0" />
-                      ) : (
-                        <span className="w-4 shrink-0" />
-                      )}
+                      {Icon ? <Icon className="h-4 w-auto shrink-0" /> : <span className="w-4 shrink-0" />}
                       {label}
                     </Link>
                   );
@@ -476,9 +532,7 @@ const resourceLinks = [
               aria-label={t("searchPlaceholder")}
               aria-expanded={searchOpen}
               onClick={() => (searchOpen ? closeSearch() : openSearch())}
-              className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-                solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
-              }`}
+              className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
             >
               {searchOpen ? <X size={18} /> : <Search size={18} />}
             </button>
@@ -523,9 +577,7 @@ const resourceLinks = [
                       {t("searchHint")}
                     </p>
                   ) : results.length > 0 ? (
-                    results.map((plant, index) => (
-                      <ResultItem key={plant.id} plant={plant} index={index} />
-                    ))
+                    results.map((plant, index) => <ResultItem key={plant.id} plant={plant} index={index} />)
                   ) : (
                     <p className="px-4 py-6 text-center font-body-md text-sm text-on-surface-variant">
                       {t("searchNoResults")}
@@ -540,9 +592,7 @@ const resourceLinks = [
           <Link
             href="/favorites"
             aria-label={`${t("favorites")} (${favoriteCount})`}
-            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
-            }`}
+            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
           >
             <Heart size={18} />
             {favoriteCount > 0 && (
@@ -556,9 +606,7 @@ const resourceLinks = [
           <Link
             href="/jardin"
             aria-label={`${t("garden")} (${dueCount})`}
-            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
-            }`}
+            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
           >
             <Sprout size={18} />
             {dueCount > 0 && (
@@ -576,32 +624,41 @@ const resourceLinks = [
           <UserMenu variant={solid ? "dark" : "light"} />
         </div>
 
-        {/* Mobile toggle (< lg) — recherche + avatar + burger */}
-        <div className="flex lg:hidden items-center gap-2">
+        {/* ── Barre mobile (< lg) ──
+            Ordre : chercher · | · panier · compte · menu.
+            Le panier remonte ici parce qu'il change d'état pendant la
+            navigation : l'enterrer dans le menu obligeait à deux gestes
+            pour vérifier une ligne qu'on vient d'ajouter. */}
+        <div className="nav-mobile-actions">
           <button
             type="button"
             aria-label={t("searchPlaceholder")}
+            aria-expanded={searchOpen}
             onClick={() => (searchOpen ? closeSearch() : openSearch())}
-            className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              solid ? "text-neutral-700 hover:text-primary" : "text-white hover:text-white/70"
-            }`}
+            className={`nav-icon-btn ${iconTone}`}
           >
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
+
+          <span className={`nav-mobile-rule ${solid ? "bg-outline-variant/50" : "bg-white/30"}`} />
+
+          <span className="nav-icon-btn">
+            <CartIndicator variant={solid ? "dark" : "light"} />
+          </span>
+
           {/* Avatar visible dès l'entrée : l'utilisateur voit qu'il est connecté */}
           <UserMenu variant={solid ? "dark" : "light"} compact />
+
           <button
             type="button"
             aria-label="Menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
-            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${
-              solid ? "text-primary" : "text-white"
-            }`}
+            className={`nav-icon-btn relative ${solid ? "text-primary" : "text-white"}`}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             {!mobileOpen && dueCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-on-tertiary-container w-2.5 h-2.5 rounded-full" />
+              <span className="absolute top-1.5 right-1.5 bg-on-tertiary-container w-2 h-2 rounded-full" />
             )}
           </button>
         </div>
@@ -611,8 +668,8 @@ const resourceLinks = [
       {searchOpen && (
         <div
           ref={mobileSearchRef}
-          className={`lg:hidden bg-white px-6 py-4 ${
-            embedded ? "border-t border-black/5 rounded-b-[24px]" : "border-t border-black/5"
+          className={`lg:hidden bg-white px-5 sm:px-6 py-4 border-t border-black/5 ${
+            embedded ? "rounded-b-[12px] md:rounded-b-[24px]" : ""
           }`}
         >
           <div className="flex items-center gap-2 px-3 py-2.5 bg-surface-container-low rounded-lg">
@@ -636,9 +693,7 @@ const resourceLinks = [
 
           <div className="mt-2 max-h-[50vh] overflow-y-auto">
             {query.trim() === "" ? null : results.length > 0 ? (
-              results.map((plant, index) => (
-                <ResultItem key={plant.id} plant={plant} index={index} />
-              ))
+              results.map((plant, index) => <ResultItem key={plant.id} plant={plant} index={index} />)
             ) : (
               <p className="px-2 py-4 text-center font-body-md text-sm text-on-surface-variant">
                 {t("searchNoResults")}
@@ -648,16 +703,19 @@ const resourceLinks = [
         </div>
       )}
 
-      {/* Mobile menu (< lg) */}
+      {/* ── Menu mobile (< lg) ──
+          Une liste de PAGES, rien d'autre. Panier et compte vivent dans
+          la barre ; les répéter ici donnait deux chemins vers la même
+          action et allongeait le panneau sans rien apporter. */}
       {mobileOpen && (
         <div
           ref={mobileMenuRef}
           className={[
-            "lg:hidden bg-background/98 backdrop-blur-md border-t border-outline-variant/30 px-6 pt-6 pb-10 flex flex-col overflow-y-auto",
-            embedded ? "max-h-[60vh] rounded-b-[24px]" : "max-h-[calc(100vh-5rem)]",
+            "lg:hidden bg-background/98 backdrop-blur-md border-t border-outline-variant/30",
+            "px-5 sm:px-6 pt-5 pb-8 flex flex-col overflow-y-auto overscroll-contain",
+            embedded ? "max-h-[62vh] rounded-b-[12px] md:rounded-b-[24px]" : "max-h-[calc(100dvh-4rem)]",
           ].join(" ")}
         >
-          {/* Liens simples */}
           <div className="flex flex-col">
             {links.map(({ href, label }, i) => {
               const active = pathname === href;
@@ -669,7 +727,7 @@ const resourceLinks = [
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={[
-                    "group flex items-center justify-between py-4 border-b border-outline-variant/15",
+                    "group flex items-center justify-between py-3.5 border-b border-outline-variant/15",
                     "font-label-sm text-label-md uppercase tracking-[0.2em] transition-colors",
                     active ? "text-primary" : "text-on-surface-variant hover:text-primary",
                   ].join(" ")}
@@ -699,7 +757,7 @@ const resourceLinks = [
               aria-current={pathname === "/favorites" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
               className={[
-                "group flex items-center justify-between py-4 border-b border-outline-variant/15",
+                "group flex items-center justify-between py-3.5 border-b border-outline-variant/15",
                 "font-label-sm text-label-md uppercase tracking-[0.2em] transition-colors",
                 pathname === "/favorites" ? "text-primary" : "text-on-surface-variant hover:text-primary",
               ].join(" ")}
@@ -722,7 +780,7 @@ const resourceLinks = [
               aria-current={pathname === "/jardin" ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
               className={[
-                "group flex items-center justify-between py-4 border-b border-outline-variant/15",
+                "group flex items-center justify-between py-3.5 border-b border-outline-variant/15",
                 "font-label-sm text-label-md uppercase tracking-[0.2em] transition-colors",
                 pathname === "/jardin" ? "text-primary" : "text-on-surface-variant hover:text-primary",
               ].join(" ")}
@@ -745,7 +803,7 @@ const resourceLinks = [
                 aria-expanded={mobileResourcesOpen}
                 onClick={() => setMobileResourcesOpen((v) => !v)}
                 className={[
-                  "w-full flex items-center justify-between py-4",
+                  "w-full flex items-center justify-between py-3.5",
                   "font-label-sm text-label-md uppercase tracking-[0.2em] transition-colors",
                   resourcesActive ? "text-primary" : "text-on-surface-variant hover:text-primary",
                 ].join(" ")}
@@ -754,9 +812,7 @@ const resourceLinks = [
                   <span
                     className={[
                       "h-px transition-all duration-300",
-                      resourcesActive
-                        ? "w-6 bg-on-tertiary-container"
-                        : "w-0 bg-on-tertiary-container",
+                      resourcesActive ? "w-6 bg-on-tertiary-container" : "w-0 bg-on-tertiary-container",
                     ].join(" ")}
                   />
                   {t("resources")}
@@ -784,11 +840,7 @@ const resourceLinks = [
                           active ? "text-primary" : "text-on-surface-variant hover:text-primary",
                         ].join(" ")}
                       >
-                        {Icon ? (
-                          <Icon className="h-4 w-auto shrink-0" />
-                        ) : (
-                          <span className="w-4 shrink-0" />
-                        )}
+                        {Icon ? <Icon className="h-4 w-auto shrink-0" /> : <span className="w-4 shrink-0" />}
                         {label}
                       </Link>
                     );
@@ -798,13 +850,9 @@ const resourceLinks = [
             </div>
           </div>
 
-          {/* Actions */}
-          <div data-menu-item className="mt-8 pt-6 border-t border-outline-variant/20 flex flex-col gap-6">
-            <div className="flex items-center justify-between gap-4">
-              <LanguageSwitcher variant="dark" inline />
-              <CartIndicator variant="dark" />
-            </div>
-            <UserMenu variant="dark" />
+          {/* Seule action restante : la langue. */}
+          <div data-menu-item className="mt-6 pt-5 border-t border-outline-variant/20">
+            <LanguageSwitcher variant="dark" inline />
           </div>
         </div>
       )}

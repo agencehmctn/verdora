@@ -1,10 +1,46 @@
 @import "tailwindcss";
 
-/* Enable class-based dark mode (Tailwind v4 defaults to media-query based) */
+/* ══════════════════════════════════════════════════════════════════════
+   VERDORA — feuille de styles globale
+
+   SOMMAIRE
+   ─────────────────────────────────────────────────────────────────────
+   01 · FONDATIONS ......... thème Material 3, tokens, familles de fontes
+   02 · BASE ............... html / body / titres bruts
+   03 · ÉDITORIAL .......... titres et accroches de section
+   04 · ARABE (RTL) ........ Tajawal, poids et interlignes
+   05 · PARTAGÉ ............ utilitaires, sélection, animations
+   06 · NAVBAR ............. barre mobile
+   07 · HOME · HERO ........ boutons, hint « où acheter », chiffres,
+                             raccourcis
+   08 · HOME · PÉPINIÈRES .. rail et fiches de la section N° 02
+   09 · MARKETPLACE ........ index des pépinières
+   10 · FICHE PÉPINIÈRE .... page détail
+   11 · LIGHTBOX PRODUIT ... planche de spécimen
+
+   CONVENTIONS
+   ─────────────────────────────────────────────────────────────────────
+   · La mise en page structurante vit ICI, pas en utilitaires Tailwind
+     arbitraires : une plaque d'image en `fill` n'a aucune hauteur de
+     contenu, et si l'utilitaire qui la tenait ne compile pas, elle tombe
+     à zéro. Une règle CSS ne peut pas rater comme ça.
+   · Langue visuelle commune : angles vifs, filet corail (2 px), petites
+     capitales très espacées, chiffres en Fraunces. C'est une planche
+     d'herbier, pas un listing SaaS.
+   · Chaque section porte son propre bloc `prefers-reduced-motion` en
+     fin de section, à côté des transitions qu'il neutralise.
+   ══════════════════════════════════════════════════════════════════════ */
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   01 · FONDATIONS
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Mode sombre par classe (Tailwind v4 est en media-query par défaut) */
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* Colors (Material 3 "Botanica" palette) */
+  /* ── Couleurs — palette Material 3 « Botanica » ── */
   --color-secondary-fixed: #cceacf;
   --color-primary-container: #1a2e22;
   --color-on-tertiary: #ffffff;
@@ -53,13 +89,13 @@
   --color-surface-container-high: #e6e9e7;
   --color-tertiary-fixed-dim: #ffb4aa;
 
-  /* Border radius */
+  /* ── Rayons ── */
   --radius: 0.25rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
   --radius-full: 9999px;
 
-  /* Spacing tokens */
+  /* ── Espacements ── */
   --spacing-unit: 8px;
   --spacing-margin-desktop: 64px;
   --spacing-container-max: 1280px;
@@ -67,12 +103,12 @@
   --spacing-margin-mobile: 20px;
 
   /* ─────────────────────────────────────────────
-     Font families
-     Variables injected by next/font in layout.jsx:
-       --font-display   -> Fraunces      (latin titles)
-       --font-body      -> Inter         (latin UI / navbar / body)
-       --font-subtitle  -> Nunito Sans   (latin subtitles / accroches)
-       --font-ar        -> Tajawal       (ALL arabic)
+     Familles de fontes
+     Variables injectées par next/font dans layout.jsx :
+       --font-display   -> Fraunces      (titres latins)
+       --font-body      -> Inter         (UI / navbar / corps latins)
+       --font-subtitle  -> Nunito Sans   (accroches latines)
+       --font-ar        -> Tajawal       (TOUT l'arabe)
      ───────────────────────────────────────────── */
 
   /* Titres : Fraunces (latin) → Tajawal (arabe) */
@@ -90,7 +126,7 @@
   /* Accroche / sous-titre : Nunito Sans (latin) → Tajawal (arabe) */
   --font-subtitle-lg: var(--font-subtitle), var(--font-ar), sans-serif;
 
-  /* Font sizes */
+  /* ── Échelle typographique ── */
   --text-headline-lg: 32px;
   --text-headline-lg--line-height: 1.3;
   --text-headline-lg--font-weight: 600;
@@ -122,6 +158,11 @@
   --text-display-lg-mobile--font-weight: 500;
 }
 
+
+/* ══════════════════════════════════════════════════════════════════════
+   02 · BASE
+   ══════════════════════════════════════════════════════════════════════ */
+
 html {
   scroll-behavior: smooth;
 }
@@ -132,7 +173,7 @@ body {
   font-family: var(--font-body), var(--font-ar), sans-serif;
 }
 
-/* Raw heading tags (without a Tailwind font class) inherit the display font */
+/* Les balises de titre nues (sans classe de fonte) héritent du display */
 h1,
 h2,
 h3,
@@ -140,16 +181,17 @@ h3,
   font-family: var(--font-display), var(--font-ar), serif;
 }
 
-/* Fraunces looks more dramatic at large sizes with optical sizing on */
+/* Fraunces gagne en caractère aux grandes tailles avec l'optical sizing */
 h1,
 .font-display-lg,
 .font-display-lg-mobile {
   font-optical-sizing: auto;
 }
 
-/* ══════════════════════════════════════════════
-   TITRE + ACCROCHE de section (latin élégant)
-   ══════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   03 · ÉDITORIAL — titre + accroche de section
+   ══════════════════════════════════════════════════════════════════════ */
 
 .section-title {
   font-family: var(--font-display), serif;
@@ -176,9 +218,10 @@ h1,
   margin-top: 20px;
 }
 
-/* ══════════════════════════════════════════════
-   ARABE (RTL) — tout en Tajawal, lisible partout
-   ══════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   04 · ARABE (RTL) — tout en Tajawal, lisible partout
+   ══════════════════════════════════════════════════════════════════════ */
 
 /* L'arabe ne prend JAMAIS de letter-spacing (casse les liaisons) */
 [dir="rtl"] * {
@@ -236,13 +279,19 @@ h1,
   line-height: 1.9;
 }
 
-/* Navbar / labels courts */
+/* Navbar / libellés courts */
 [dir="rtl"] nav a,
 [dir="rtl"] .font-label-sm {
   font-weight: 500;
 }
 
-/* ══════════════════════════════════════════════ */
+/* Les inversions RTL locales (flèches, chevrons) restent dans la section
+   du composant concerné — elles se lisent avec la règle qu'elles corrigent. */
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   05 · PARTAGÉ — utilitaires, sélection, animations
+   ══════════════════════════════════════════════════════════════════════ */
 
 .glass-header {
   backdrop-filter: blur(12px);
@@ -258,66 +307,695 @@ h1,
   color: #ffffff;
 }
 
+/* ── Feuille vivante (navbar / badges) ── */
+
 @keyframes leaf-breathe {
-  0%, 100% { transform: scale(1);    opacity: 1;   }
+  0%, 100% { transform: scale(1);    opacity: 1;    }
   50%      { transform: scale(0.82); opacity: 0.55; }
 }
+
 @keyframes leaf-ping {
   0%   { transform: scale(1);   opacity: 0.45; }
   70%  { transform: scale(2.6); opacity: 0;    }
   100% { transform: scale(2.6); opacity: 0;    }
 }
+
 .animate-leaf-breathe { animation: leaf-breathe 2.8s ease-in-out infinite; }
-.animate-leaf-ping    { animation: leaf-ping 2.8s cubic-bezier(0,0,.2,1) infinite; }
+.animate-leaf-ping    { animation: leaf-ping 2.8s cubic-bezier(0, 0, .2, 1) infinite; }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-leaf-breathe, .animate-leaf-ping { animation: none; }
-}
+/* ── Point de spécimen vivant (SpecDot) ── */
 
-/* ── Point de spécimen vivant ── */
 @keyframes spec-breathe {
   0%, 100% { transform: scale(1);    opacity: 1;   }
-  50%      { transform: scale(0.82); opacity: 0.6;  }
+  50%      { transform: scale(0.82); opacity: 0.6; }
 }
+
 @keyframes spec-ping {
   0%   { transform: scale(1);   opacity: 0.5; }
   70%  { transform: scale(2.6); opacity: 0;   }
   100% { transform: scale(2.6); opacity: 0;   }
 }
+
 .animate-spec-breathe { animation: spec-breathe 2.8s ease-in-out infinite; }
-.animate-spec-ping    { animation: spec-ping 2.8s cubic-bezier(0,0,.2,1) infinite; }
+.animate-spec-ping    { animation: spec-ping 2.8s cubic-bezier(0, 0, .2, 1) infinite; }
 
 /* ── Indice de scroll du hero ── */
+
 @keyframes scroll-hint {
   0%   { transform: translateY(-100%); }
   100% { transform: translateY(200%);  }
 }
+
 .animate-scroll-hint { animation: scroll-hint 2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-leaf-breathe,
+  .animate-leaf-ping,
   .animate-spec-breathe,
   .animate-spec-ping,
-  .animate-scroll-hint { animation: none; }
+  .animate-scroll-hint {
+    animation: none;
+  }
 }
-/* ══════════════════════════════════════════════
-   FICHES PÉPINIÈRES — section « Pépinières » (home)
-   À coller à la fin de globals.css.
 
-   Tout est ici, en CSS : le JSX ne porte plus que des noms de classes.
-   Raison : la plaque du logo n'a AUCUNE hauteur de contenu (l'image
-   next/image en `fill` est en position absolue). Sa hauteur venait
-   d'un utilitaire Tailwind ; le jour où cet utilitaire ne compile pas,
-   la plaque tombe à 0 et le logo disparaît. Une règle CSS ne peut pas
-   rater comme ça.
 
-   Parti pris visuel : plaque CLAIRE, pas un aplat vert foncé.
-   Les visuels de pépinières sont des logos sur fond blanc — posés sur
-   du #05190e ils font un trou noir dans une page claire. Sur un gris
-   très pâle avec un liseré corail, ça lit comme une étiquette d'herbier
-   et le logo garde ses couleurs.
-   ══════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════
+   06 · NAVBAR — barre mobile
 
-/* ── Rail ──────────────────────────────────── */
+   Le logo perd 25 % de sa hauteur sous lg : la barre doit tenir marque +
+   recherche + panier + compte + burger sur 390 px sans que rien ne se
+   compresse. Panier et compte sont des ACTIONS, pas des destinations —
+   ils vivent ici, jamais dans le menu.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nav-brand:hover {
+  opacity: 0.8;
+}
+
+.nav-brand__mark {
+  flex: 0 0 auto;
+  height: 24px;
+  width: auto;
+  transition: color 0.5s ease;
+}
+
+.nav-brand__word {
+  font-family: var(--font-display), var(--font-ar), serif;
+  font-optical-sizing: auto;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.5s ease;
+}
+
+@media (min-width: 1024px) {
+  .nav-brand {
+    gap: 8px;
+  }
+  .nav-brand__mark {
+    height: 32px;
+  }
+  .nav-brand__word {
+    font-size: var(--text-headline-md);
+  }
+}
+
+/* Actions mobiles : cibles tactiles de 40 px, jamais compressées
+   par le titre de la marque. */
+.nav-mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 400px) {
+  .nav-mobile-actions {
+    gap: 6px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav-mobile-actions {
+    display: none;
+  }
+}
+
+.nav-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  transition: color 0.5s ease;
+}
+
+/* Filet de séparation avant le panier : sépare « chercher »
+   de « ce que j'ai choisi ». */
+.nav-mobile-rule {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 18px;
+  margin-inline: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-brand,
+  .nav-brand__mark,
+  .nav-brand__word,
+  .nav-icon-btn {
+    transition: none;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   07 · HOME · HERO
+
+   Ordre de lecture du bloc : les boutons d'abord (l'action), le hint
+   ensuite (où acheter), puis le pied — chiffres et raccourcis.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 7.1 Boutons ───────────────────────────── */
+/* Largeur de contenu, jamais 100 % : en pleine largeur les deux CTA
+   formaient deux barres de 56 px empilées qui repoussaient les chiffres
+   et le hint sous le pli. Le secondaire passe en contour — une seule
+   masse pleine dans le hero, donc une seule action évidente. */
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  font-family: var(--font-label-sm);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease,
+    gap 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .hero-ctas {
+    gap: 12px;
+  }
+  .hero-cta {
+    min-height: 42px;
+    padding: 0 16px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+}
+
+.hero-cta:focus-visible {
+  outline: 2px solid var(--color-on-tertiary-container);
+  outline-offset: 3px;
+}
+
+/* Primaire — la seule masse pleine du hero */
+.hero-cta--solid {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-primary);
+  box-shadow: 0 14px 40px -16px rgba(0, 0, 0, 0.5);
+}
+
+.hero-cta--solid:hover {
+  background: var(--color-on-tertiary-container);
+  color: #fff;
+  gap: 12px;
+}
+
+/* Secondaire — contour corail, même poids typographique, zéro aplat */
+.hero-cta--ghost {
+  border: 1px solid var(--color-on-tertiary-container);
+  color: var(--color-tertiary-fixed-dim);
+  background: rgba(255, 85, 70, 0.1);
+}
+
+.hero-cta--ghost:hover {
+  background: var(--color-on-tertiary-container);
+  color: #fff;
+}
+
+.hero-cta svg {
+  flex: 0 0 auto;
+}
+
+[dir="rtl"] .hero-cta svg {
+  transform: scaleX(-1);
+}
+
+/* ── 7.2 Hint « où acheter » ───────────────── */
+/* Le hero explique ce qu'est Verdora ; ce hint répond à la question qui
+   suit immédiatement — « et je les achète où ? ». Il porte un chiffre
+   réel (nombre de pépinières disponibles), donc il informe au lieu de
+   promettre. Filet corail à gauche : même signature que les planches. */
+
+.hero-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 100%;
+  margin-top: 18px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-inline-start: 2px solid var(--color-on-tertiary-container);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.hero-hint:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.3);
+  border-inline-start-color: var(--color-on-tertiary-container);
+}
+
+.hero-hint:focus-visible {
+  outline: 2px solid var(--color-on-tertiary-container);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .hero-hint {
+    margin-top: 22px;
+    padding: 11px 16px;
+    gap: 13px;
+  }
+}
+
+.hero-hint__mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: rgba(255, 85, 70, 0.16);
+  transition: background 0.4s ease;
+}
+
+.hero-hint:hover .hero-hint__mark {
+  background: rgba(255, 85, 70, 0.3);
+}
+
+.hero-hint__mark svg {
+  width: 16px;
+  height: auto;
+  color: #fff;
+}
+
+.hero-hint__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* La phrase porte l'information. Une seule ligne, quelle que soit la
+   langue : au-delà, c'est une accroche, plus un hint. */
+.hero-hint__lead {
+  font-family: var(--font-body), var(--font-ar), sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.86);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .hero-hint__lead {
+    font-size: 13px;
+  }
+}
+
+.hero-hint__lead b {
+  font-family: var(--font-display), var(--font-ar), serif;
+  font-optical-sizing: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .hero-hint__lead b {
+  font-weight: 700;
+}
+
+.hero-hint__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-tertiary-fixed-dim);
+  transition: gap 0.3s ease, color 0.3s ease;
+}
+
+.hero-hint:hover .hero-hint__cta {
+  gap: 10px;
+  color: #fff;
+}
+
+[dir="rtl"] .hero-hint__cta svg {
+  transform: scaleX(-1);
+}
+
+/* ── 7.3 Pied du hero ──────────────────────── */
+/* La rangée portait 5 objets de natures différentes (2 chiffres,
+   3 raccourcis) tenus par un seul `flex-wrap`. Sur 390 px ils se
+   cassaient n'importe où — un raccourci orphelin sur sa ligne, une
+   barre verticale flottant dans le vide. Deux registres explicites :
+
+     · les chiffres    → toujours côte à côte, en serif
+     · les raccourcis  → grille de 3 sur mobile (icône au-dessus du
+                          libellé), rangée horizontale dès lg. */
+
+.hero-meta {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (min-width: 768px) {
+  .hero-meta {
+    margin-top: 44px;
+    padding-top: 22px;
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-meta {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 40px;
+  }
+}
+
+/* Chiffres */
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .hero-stats {
+    gap: 28px;
+  }
+}
+
+.hero-stats__rule {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.hero-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+}
+
+.hero-stat__value {
+  font-family: var(--font-display), var(--font-ar), serif;
+  font-optical-sizing: auto;
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 768px) {
+  .hero-stat__value {
+    font-size: 1.9rem;
+  }
+}
+
+[dir="rtl"] .hero-stat__value {
+  font-weight: 700;
+}
+
+.hero-stat__label {
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.7);
+  max-width: 7.5rem;
+}
+
+@media (min-width: 768px) {
+  .hero-stat__label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    max-width: 9rem;
+  }
+}
+
+/* Raccourcis */
+
+.hero-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+/* Deux raccourcis seulement (aucune pépinière publiée) :
+   colonnes de même largeur, alignées à gauche. */
+.hero-shortcuts:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1024px) {
+  .hero-shortcuts,
+  .hero-shortcuts:has(> :nth-child(2):last-child) {
+    display: flex;
+    grid-template-columns: none;
+    gap: 32px;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+.hero-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: rgba(255, 255, 255, 0.82);
+  transition: color 0.3s ease;
+}
+
+.hero-shortcut:hover {
+  color: #fff;
+}
+
+.hero-shortcut:focus-visible {
+  outline: 2px solid var(--color-on-tertiary-container);
+  outline-offset: 6px;
+}
+
+@media (min-width: 1024px) {
+  .hero-shortcut {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+.hero-shortcut__mark {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  transition: border-color 0.5s ease, background 0.5s ease;
+}
+
+@media (min-width: 768px) {
+  .hero-shortcut__mark {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.hero-shortcut:hover .hero-shortcut__mark {
+  border-color: var(--color-on-tertiary-container);
+  background: rgba(255, 85, 70, 0.2);
+}
+
+.hero-shortcut__mark svg {
+  width: 18px;
+  height: auto;
+  color: #fff;
+}
+
+@media (min-width: 768px) {
+  .hero-shortcut__mark svg {
+    width: 19px;
+  }
+}
+
+/* Bandeau chiffré collé au bas de la pastille : mois courant,
+   nombre de pépinières. Jamais décoratif. */
+.hero-shortcut__badge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-on-tertiary-container);
+  font-family: var(--font-label-sm);
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Point vivant (assistant) */
+.hero-shortcut__dot {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+}
+
+.hero-shortcut__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+@media (min-width: 1024px) {
+  .hero-shortcut__text {
+    align-items: flex-start;
+  }
+}
+
+/* L'eyebrow ne survit pas à 3 colonnes de 110 px : sur mobile le
+   libellé porte seul l'information. */
+.hero-shortcut__eyebrow {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hero-shortcut__eyebrow {
+    display: block;
+    font-family: var(--font-label-sm);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+.hero-shortcut__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .hero-shortcut__label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-align: start;
+  }
+}
+
+/* La flèche est une micro-récompense de survol : inutile là
+   où il n'y a pas de survol. */
+.hero-shortcut__arrow {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hero-shortcut__arrow {
+    display: block;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  [dir="rtl"] .hero-shortcut__arrow {
+    transform: translateX(4px) scaleX(-1);
+  }
+  .hero-shortcut:hover .hero-shortcut__arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  [dir="rtl"] .hero-shortcut:hover .hero-shortcut__arrow {
+    transform: translateX(0) scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta,
+  .hero-hint,
+  .hero-hint__mark,
+  .hero-hint__cta,
+  .hero-shortcut,
+  .hero-shortcut__mark,
+  .hero-shortcut__arrow {
+    transition: none;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   08 · HOME · PÉPINIÈRES — section N° 02
+
+   Parti pris : plaque CLAIRE, pas un aplat vert foncé. Les visuels de
+   pépinières sont des logos sur fond blanc — posés sur du #05190e ils
+   font un trou noir dans une page claire. Sur un gris très pâle avec un
+   liseré corail, ça lit comme une étiquette d'herbier et le logo garde
+   ses couleurs.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 8.1 Rail ──────────────────────────────── */
 
 .nursery-rail {
   display: flex;
@@ -354,7 +1032,7 @@ h1,
   .nursery-rail {
     gap: 20px;
     /* Entre md et lg la section passe en padding margin-desktop :
-       le bleed doit suivre, sinon décalage de 40px. */
+       le bleed doit suivre, sinon décalage de 40 px. */
     margin-inline: calc(var(--spacing-margin-desktop) * -1);
     padding-inline: var(--spacing-margin-desktop);
     scroll-padding-inline: var(--spacing-margin-desktop);
@@ -381,7 +1059,7 @@ h1,
   }
 }
 
-/* ── Carte ─────────────────────────────────── */
+/* ── 8.2 Carte ─────────────────────────────── */
 
 .nursery-card {
   display: flex;
@@ -404,7 +1082,7 @@ h1,
   outline-offset: 2px;
 }
 
-/* ── Plaque du logo ────────────────────────── */
+/* Plaque du logo */
 
 .nursery-card__plate {
   position: relative;
@@ -441,9 +1119,9 @@ h1,
 }
 
 /* Le logo occupe TOUTE la plaque, bord à bord — même traitement que la
-   fiche détail. Les visuels de pépinières portent déjà leur propre fond
-   (dégradé clair, cercle, etc.), donc `cover` les cadre proprement au
-   lieu de les laisser flotter au milieu d'un aplat.
+   fiche détail. Les visuels portent déjà leur propre fond (dégradé clair,
+   cercle…), donc `cover` les cadre proprement au lieu de les laisser
+   flotter au milieu d'un aplat.
    next/image en `fill` pose position/inset en style inline ; object-fit
    et object-position ne le sont pas, donc ces règles passent. */
 .nursery-card__logo {
@@ -473,7 +1151,7 @@ h1,
   color: var(--color-primary);
 }
 
-/* ── Corps ─────────────────────────────────── */
+/* Corps */
 
 .nursery-card__body {
   display: flex;
@@ -568,7 +1246,7 @@ h1,
   width: 46px;
 }
 
-/* ── Aperçu des offres ─────────────────────── */
+/* Aperçu des offres */
 
 .nursery-card__offers {
   display: flex;
@@ -668,7 +1346,7 @@ h1,
   gap: 10px;
 }
 
-/* ── Flèches du rail ───────────────────────── */
+/* ── 8.3 Flèches du rail ───────────────────── */
 
 .nursery-arrow {
   display: inline-flex;
@@ -694,7 +1372,7 @@ h1,
   pointer-events: none;
 }
 
-/* ── CTA marketplace ───────────────────────── */
+/* ── 8.4 CTA marketplace ───────────────────── */
 
 .nursery-link {
   display: inline-flex;
@@ -716,6 +1394,7 @@ h1,
 
 @media (prefers-reduced-motion: reduce) {
   .nursery-card,
+  .nursery-card__logo,
   .nursery-card__rule,
   .nursery-card__cta,
   .nursery-arrow,
@@ -725,26 +1404,24 @@ h1,
   .nursery-card:hover {
     transform: none;
   }
+  .nursery-card:hover .nursery-card__logo {
+    transform: none;
+  }
 }
-/* ══════════════════════════════════════════════
-   MARKETPLACE — pépinières
-   À coller à la fin de globals.css, après le bloc « FICHES PÉPINIÈRES ».
 
-   Parti pris : la page marketplace parle la MÊME langue visuelle que les
-   fiches de la home — planche d'herbier. Angles vifs, filets corail,
-   petites capitales très espacées, chiffres en serif. Les cartes rondes
-   avec badges pilules faisaient « annuaire SaaS » ; ici on veut une
-   collection de spécimens, pas un listing.
 
-   Comme pour .nursery-card, la mise en page vit en CSS et pas en
-   utilitaires Tailwind arbitraires : une carte ne peut pas s'effondrer
-   parce qu'une classe n'a pas compilé.
-   ══════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════
+   09 · MARKETPLACE — index des pépinières
 
-/* ── Fond de page ──────────────────────────── */
-/* Trois couches, toutes très basses en opacité : un halo vert qui donne
-   de la profondeur derrière le titre, un écho corail au coin, et la trame
-   de points de l'herbier. Les cartes sont en blanc pur : posées sur cette
+   La page parle la MÊME langue que les fiches de la home. Les cartes
+   rondes avec badges pilules faisaient « annuaire SaaS » ; ici on veut
+   une collection de spécimens, pas un listing.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 9.1 Fond de page ──────────────────────── */
+/* Trois couches très basses en opacité : un halo vert qui donne de la
+   profondeur derrière le titre, un écho corail au coin, et la trame de
+   points de l'herbier. Les cartes sont en blanc pur : posées sur cette
    trame, elles se lisent comme des spécimens montés sur une planche.
    Rien n'est animé — le fond est une matière, pas un effet. */
 
@@ -778,7 +1455,7 @@ h1,
   background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 
-/* ── En-tête éditorial ─────────────────────── */
+/* ── 9.2 En-tête éditorial ─────────────────── */
 
 .market-head {
   max-width: 62ch;
@@ -804,9 +1481,8 @@ h1,
   background: var(--color-on-tertiary-container);
 }
 
-/* Le titre descend à 1,7 rem sur un petit écran : à 2,2 rem il mangeait
-   la moitié du premier écran et repoussait les cartes sous la ligne de
-   flottaison. */
+/* Interligne et approche se resserrent seulement à partir de md :
+   sur un petit écran le titre a besoin de respirer verticalement. */
 .market-title {
   font-family: var(--font-display), var(--font-ar), serif;
   font-optical-sizing: auto;
@@ -834,8 +1510,8 @@ h1,
   }
 }
 
-/* Un mot en italique suffit à donner le ton : mets <em>…</em> autour de ce
-   mot dans le message. Fraunces italic est très typée, ne pas en abuser. */
+/* Un mot en italique suffit à donner le ton : mets <em>…</em> autour de
+   ce mot dans le message. Fraunces italic est très typée, ne pas abuser. */
 .market-title em {
   font-style: italic;
   font-weight: 400;
@@ -866,10 +1542,10 @@ h1,
   line-height: 1.9;
 }
 
-/* ── Bandeau de chiffres ───────────────────── */
+/* ── 9.3 Bandeau de chiffres ───────────────── */
+/* Sans filet ni cadre : les colonnes se séparent par l'espace. Les
+   chiffres en Fraunces et les libellés en petites capitales suffisent. */
 
-/* Sans filet ni cadre : les colonnes se séparent par l'espace. Les chiffres
-   en Fraunces et les libellés en petites capitales suffisent à les tenir. */
 .market-stats {
   display: grid;
   grid-auto-flow: column;
@@ -919,7 +1595,7 @@ h1,
   }
 }
 
-/* ── Barre d'outils : recherche + livraison ── */
+/* ── 9.4 Barre d'outils ────────────────────── */
 
 .market-toolbar {
   display: flex;
@@ -1008,7 +1684,7 @@ h1,
   color: var(--color-on-tertiary-container);
 }
 
-/* ── Puces de gouvernorat ──────────────────── */
+/* ── 9.5 Puces de gouvernorat ──────────────── */
 
 .market-filters {
   display: flex;
@@ -1073,7 +1749,7 @@ h1,
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Ligne de résultats ────────────────────── */
+/* ── 9.6 Ligne de résultats ────────────────── */
 
 .market-meta {
   display: flex;
@@ -1111,7 +1787,7 @@ h1,
   border-color: var(--color-on-tertiary-container);
 }
 
-/* ── Grille ────────────────────────────────── */
+/* ── 9.7 Grille ────────────────────────────── */
 
 .market-grid {
   display: grid;
@@ -1133,7 +1809,7 @@ h1,
   }
 }
 
-/* ── Carte ─────────────────────────────────── */
+/* ── 9.8 Carte ─────────────────────────────── */
 
 .market-card {
   display: flex;
@@ -1157,7 +1833,7 @@ h1,
   outline-offset: 3px;
 }
 
-/* ── Planche (visuel) ──────────────────────── */
+/* Planche (visuel) */
 
 .market-card__plate {
   position: relative;
@@ -1203,7 +1879,7 @@ h1,
   );
 }
 
-/* Repli quand la pépinière n'a pas de visuel : texture d'herbier + initiale */
+/* Repli sans visuel : texture d'herbier + initiale */
 .market-card__fallback {
   position: absolute;
   inset: 0;
@@ -1305,7 +1981,7 @@ h1,
   opacity: 1;
 }
 
-/* ── Corps ─────────────────────────────────── */
+/* Corps */
 
 .market-card__body {
   display: flex;
@@ -1442,7 +2118,7 @@ h1,
   transform: scaleX(-1);
 }
 
-/* ── État vide ─────────────────────────────── */
+/* ── 9.9 État vide ─────────────────────────── */
 
 .market-empty {
   margin-top: 32px;
@@ -1485,16 +2161,17 @@ h1,
   border-color: var(--color-outline-variant);
 }
 
-/* ── Accessibilité motrice ─────────────────── */
-
 @media (prefers-reduced-motion: reduce) {
   .market-card,
   .market-card__img,
+  .market-card__name,
   .market-card__rule,
   .market-card__cta,
   .market-chip,
   .market-toggle,
-  .market-reset {
+  .market-reset,
+  .market-search,
+  .market-search__clear {
     transition: none;
   }
   .market-card:hover {
@@ -1504,14 +2181,15 @@ h1,
     transform: none;
   }
 }
-/* ══════════════════════════════════════════════
-   FICHE PÉPINIÈRE — page détail
-   ══════════════════════════════════════════════ */
 
-/* ── Toile de fond ─────────────────────────── */
-/* PAS d'overflow:hidden ici : il neutraliserait le position:sticky
-   de la carte d'identité. Les dégradés sont en inset:0, ils ne
-   débordent pas de toute façon. */
+
+/* ══════════════════════════════════════════════════════════════════════
+   10 · FICHE PÉPINIÈRE — page détail
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 10.1 Toile de fond ────────────────────── */
+/* PAS d'overflow:hidden ici : il neutraliserait le position:sticky de la
+   carte d'identité. Les dégradés sont en inset:0, ils ne débordent pas. */
 
 .nd-canvas {
   position: relative;
@@ -1543,7 +2221,7 @@ h1,
   background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 
-/* ── Hero ──────────────────────────────────── */
+/* ── 10.2 Hero ─────────────────────────────── */
 /* Hauteur tenue court : le hero n'est plus qu'une bannière de titre.
    Les chiffres sont descendus dans la carte d'identité. */
 
@@ -1642,8 +2320,8 @@ h1,
   }
 }
 
-/* display:flex + width:fit-content => element de bloc.
-   En inline-flex ils se suivaient sur la meme ligne. */
+/* display:flex + width:fit-content => élément de bloc.
+   En inline-flex ils se suivaient sur la même ligne. */
 .nd-back {
   display: flex;
   width: fit-content;
@@ -1737,12 +2415,11 @@ h1,
   color: var(--color-tertiary-fixed-dim);
 }
 
-/* ── Corps ─────────────────────────────────── */
-/* --nd-lift : de combien la carte d'identite mord sur le hero.
-   La valeur sert deux fois — en marge negative sur le conteneur,
-   et en padding compensatoire sur la colonne de droite, pour que
-   « La collection » reste SOUS le vert. Toucher aux deux ou a
-   aucune, jamais a une seule. */
+/* ── 10.3 Corps ────────────────────────────── */
+/* --nd-lift : de combien la carte d'identité mord sur le hero. La valeur
+   sert deux fois — en marge négative sur le conteneur, et en padding
+   compensatoire sur la colonne de droite, pour que « La collection »
+   reste SOUS le vert. Toucher aux deux ou à aucune, jamais à une seule. */
 
 .nd-body {
   --nd-lift: 60px;
@@ -1778,8 +2455,8 @@ h1,
   }
 }
 
-/* min-width:0 : sans lui une grille d'items a texte long fait
-   deborder la colonne au lieu de la contraindre. */
+/* min-width:0 : sans lui une grille d'items à texte long fait déborder
+   la colonne au lieu de la contraindre. */
 .nd-main {
   min-width: 0;
 }
@@ -1790,7 +2467,7 @@ h1,
   }
 }
 
-/* ── Carte d'identité ──────────────────────── */
+/* ── 10.4 Carte d'identité ─────────────────── */
 
 .nd-ident {
   position: relative;
@@ -1868,9 +2545,8 @@ h1,
   color: var(--color-primary);
 }
 
-/* ── Bandeau de chiffres ───────────────────── */
-/* Descendu du hero : il raccourcit le vert et remplit la colonne
-   gauche, qui etait vide sur les fiches sans description longue. */
+/* Bandeau de chiffres — descendu du hero : il raccourcit le vert et
+   remplit la colonne gauche, vide sur les fiches sans description. */
 
 .nd-facts {
   display: grid;
@@ -1930,7 +2606,7 @@ h1,
   line-height: 1.95;
 }
 
-/* ── Livraison ─────────────────────────────── */
+/* ── 10.5 Livraison ────────────────────────── */
 
 .nd-delivery {
   display: flex;
@@ -1994,7 +2670,7 @@ h1,
   color: var(--color-on-tertiary-container);
 }
 
-/* ── Contact ───────────────────────────────── */
+/* ── 10.6 Contact ──────────────────────────── */
 
 .nd-actions {
   display: flex;
@@ -2075,7 +2751,7 @@ h1,
   color: #fff;
 }
 
-/* ── En-tête de section ────────────────────── */
+/* ── 10.7 En-tête de section ───────────────── */
 
 .nd-sec {
   display: flex;
@@ -2130,7 +2806,7 @@ h1,
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Grille de spécimens ───────────────────── */
+/* ── 10.8 Grille de spécimens ──────────────── */
 
 .nd-collection {
   display: grid;
@@ -2186,6 +2862,27 @@ h1,
   opacity: 0.72;
 }
 
+/* La planche et le nom sont des <button> (ils ouvrent la lightbox) :
+   le reset d'agent utilisateur — bordure, fond gris, texte centré —
+   est neutralisé ici, dans la règle qui les définit. */
+.nd-item__plate,
+.nd-item__name {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.nd-item__plate:focus-visible,
+.nd-item__name:focus-visible {
+  outline: 2px solid var(--color-on-tertiary-container);
+  outline-offset: -2px;
+}
+
 .nd-item__plate {
   position: relative;
   display: flex;
@@ -2239,6 +2936,42 @@ h1,
   z-index: 2;
 }
 
+/* Loupe : l'affordance « cliquable » de la planche. Discrète au repos,
+   elle se révèle au survol et reste à demi-opacité au toucher (aucun
+   survol sur mobile). */
+.nd-item__loupe {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 9px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--color-primary);
+  opacity: 0.55;
+  transform: translateY(-2px);
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease,
+    color 0.3s ease;
+}
+
+@media (hover: hover) {
+  .nd-item__loupe {
+    opacity: 0;
+  }
+  .nd-item:hover .nd-item__loupe,
+  .nd-item__plate:focus-visible .nd-item__loupe {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .nd-item:hover .nd-item__loupe {
+    background: var(--color-on-tertiary-container);
+    color: #fff;
+  }
+}
+
 .nd-tag {
   position: absolute;
   top: 9px;
@@ -2286,6 +3019,7 @@ h1,
   font-weight: 400;
   line-height: 1.3;
   color: var(--color-primary);
+  background: none;
   transition: color 0.3s ease;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -2354,9 +3088,9 @@ h1,
   color: var(--color-on-surface-variant);
 }
 
-/* ── État vide ─────────────────────────────── */
-/* Etoffe : une pepiniere sans stock laissait un rectangle vide de
-   80px de haut a cote d'une carte de 900px. */
+/* ── 10.9 État vide ────────────────────────── */
+/* Étoffé : une pépinière sans stock laissait un rectangle vide de 80 px
+   de haut à côté d'une carte de 900 px. */
 
 .nd-empty {
   display: flex;
@@ -2398,7 +3132,7 @@ h1,
   line-height: 1.9;
 }
 
-/* ── Page introuvable ──────────────────────── */
+/* ── 10.10 Page introuvable ────────────────── */
 
 .nd-404 {
   padding: 180px 24px 140px;
@@ -2437,12 +3171,11 @@ h1,
   transform: scaleX(-1);
 }
 
-/* ── Accessibilité motrice ─────────────────── */
-
 @media (prefers-reduced-motion: reduce) {
   .nd-item,
   .nd-item__img,
   .nd-item__name,
+  .nd-item__loupe,
   .nd-back,
   .nd-btn,
   .nd-social__link,
@@ -2456,91 +3189,18 @@ h1,
     transform: none;
   }
 }
-/* ══════════════════════════════════════════════
-   LIGHTBOX PRODUIT — planche de spécimen
-   À coller à la FIN de globals.css, après le bloc
-   « FICHE PÉPINIÈRE — page détail ».
 
-   Parti pris : la lightbox n'est pas une visionneuse
-   photo, c'est la planche d'herbier sortie du tiroir.
-   Même langue que les cartes — angles vifs, filet
-   corail, petites capitales espacées, chiffres en
-   serif. La photo est cadrée en `contain` par défaut :
-   on ouvre la fiche pour VOIR la plante entière, pas
-   pour la recadrer. Le bouton loupe passe en `cover`
-   pour ceux qui veulent remplir le cadre.
-   ══════════════════════════════════════════════ */
 
-/* ── Cartes : la planche devient un bouton ─── */
-/* Les <Link> ont été remplacés par des <button> pour ouvrir
-   la lightbox. Sans ce reset, l'agent utilisateur ajoute
-   bordure, fond gris et centrage de texte. */
+/* ══════════════════════════════════════════════════════════════════════
+   11 · LIGHTBOX PRODUIT — planche de spécimen
 
-.nd-item__plate,
-.nd-item__name {
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  background: none;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-}
+   Ce n'est pas une visionneuse photo, c'est la planche d'herbier sortie
+   du tiroir. La photo est cadrée en `contain` par défaut : on ouvre la
+   fiche pour VOIR la plante entière, pas pour la recadrer. Le bouton
+   loupe passe en `cover` pour ceux qui veulent remplir le cadre.
+   ══════════════════════════════════════════════════════════════════════ */
 
-.nd-item__plate {
-  width: 100%;
-  background: var(--color-surface-container-low);
-}
-
-.nd-item__name {
-  width: 100%;
-}
-
-.nd-item__plate:focus-visible,
-.nd-item__name:focus-visible {
-  outline: 2px solid var(--color-on-tertiary-container);
-  outline-offset: -2px;
-}
-
-/* Loupe : l'affordance « cliquable » de la planche. Discrète au
-   repos, elle se révèle au survol et reste visible au toucher
-   (aucun survol sur mobile → on la laisse à demi-opacité). */
-.nd-item__loupe {
-  position: absolute;
-  top: 9px;
-  inset-inline-end: 9px;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--color-primary);
-  opacity: 0.55;
-  transform: translateY(-2px);
-  transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease,
-    color 0.3s ease;
-}
-
-@media (hover: hover) {
-  .nd-item__loupe {
-    opacity: 0;
-  }
-  .nd-item:hover .nd-item__loupe,
-  .nd-item__plate:focus-visible .nd-item__loupe {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  .nd-item:hover .nd-item__loupe {
-    background: var(--color-on-tertiary-container);
-    color: #fff;
-  }
-}
-
-/* ── Overlay ───────────────────────────────── */
+/* ── 11.1 Overlay ──────────────────────────── */
 
 .ndl {
   position: fixed;
@@ -2588,9 +3248,9 @@ h1,
   }
 }
 
-/* ── Coque ─────────────────────────────────── */
-/* dvh et pas vh : sur iOS la barre d'URL mangeait le bas du
-   panneau, donc le bouton « ajouter » passait sous le pli. */
+/* ── 11.2 Coque ────────────────────────────── */
+/* dvh et pas vh : sur iOS la barre d'URL mangeait le bas du panneau,
+   donc le bouton « ajouter » passait sous le pli. */
 
 .ndl__shell {
   position: relative;
@@ -2606,7 +3266,7 @@ h1,
   animation: ndl-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* ── Planche (photo) ───────────────────────── */
+/* ── 11.3 Planche (photo) ──────────────────── */
 
 .ndl__plate {
   position: relative;
@@ -2683,7 +3343,7 @@ h1,
   color: var(--color-on-surface-variant);
 }
 
-/* ── Commandes flottantes ──────────────────── */
+/* ── 11.4 Commandes flottantes ─────────────── */
 
 .ndl__close,
 .ndl__zoom,
@@ -2747,8 +3407,8 @@ h1,
   inset-inline-end: 12px;
 }
 
-/* En RTL, « précédent » reste à gauche de la lecture : le chevron
-   doit donc pointer dans l'autre sens. */
+/* En RTL, « précédent » reste à gauche de la lecture : le chevron doit
+   donc pointer dans l'autre sens. */
 [dir="rtl"] .ndl__nav svg {
   transform: scaleX(-1);
 }
@@ -2772,7 +3432,7 @@ h1,
   margin: 0 2px;
 }
 
-/* ── Panneau ───────────────────────────────── */
+/* ── 11.5 Panneau ──────────────────────────── */
 
 .ndl__panel {
   display: flex;
@@ -2870,7 +3530,7 @@ h1,
   color: var(--color-on-surface-variant);
 }
 
-/* ── Actions ───────────────────────────────── */
+/* ── 11.6 Actions ──────────────────────────── */
 
 .ndl__actions {
   display: flex;
@@ -2913,8 +3573,8 @@ h1,
   transform: scaleX(-1);
 }
 
-/* AddToCartButton en variante icône : on lui donne un carré propre
-   aligné sur la hauteur du bouton principal. */
+/* AddToCartButton en variante icône : un carré propre aligné sur la
+   hauteur du bouton principal. */
 .ndl__cart {
   flex: 0 0 auto;
   display: inline-flex;
@@ -2929,7 +3589,7 @@ h1,
   margin: 0;
 }
 
-/* ── Tablette et plus : deux colonnes ──────── */
+/* ── 11.7 Tablette et plus : deux colonnes ─── */
 
 @media (min-width: 900px) {
   .ndl {
@@ -2999,8 +3659,6 @@ h1,
   }
 }
 
-/* ── Accessibilité motrice ─────────────────── */
-
 @media (prefers-reduced-motion: reduce) {
   .ndl__scrim,
   .ndl__shell {
@@ -3010,8 +3668,7 @@ h1,
   .ndl__close,
   .ndl__zoom,
   .ndl__nav,
-  .ndl__link,
-  .nd-item__loupe {
+  .ndl__link {
     transition: none;
   }
 }

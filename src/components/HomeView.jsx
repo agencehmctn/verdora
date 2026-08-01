@@ -32,6 +32,18 @@
 // une fois les univers présentés, le visiteur veut savoir QUI vend.
 // NurseriesPreview se retire seul si aucune pépinière n'a d'offre.
 // Les sections suivantes ont été renumérotées en conséquence (N° 03 → 07).
+//
+// Août 2026 — Pied du hero (`.hero-meta`, cf. globals.css) :
+// Trois raccourcis au lieu de deux — Calendrier, Assistant, Pépinières.
+// Ce sont les trois questions qu'un visiteur se pose en arrivant : « que
+// fait-on ce mois-ci ? », « qu'a ma plante ? », « où j'achète ? ». Chaque
+// pastille porte un bandeau chiffré qui encode une vraie donnée (numéro du
+// mois, nombre de pépinières référencées). Le raccourci Pépinières ne
+// s'affiche que si `nurseries` contient au moins une entrée — même règle
+// que NurseriesPreview, pour ne jamais mener à une page vide.
+// La mise en page de cette rangée est passée en CSS : sur mobile les
+// raccourcis forment une grille de 3 (icône au-dessus du libellé), et
+// non plus un `flex-wrap` qui cassait n'importe où.
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -48,7 +60,7 @@ import {
   Package,
 } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
-import Navbar, { CalendarLeafIcon } from "@/components/Navbar";
+import Navbar, { CalendarLeafIcon, GreenhouseIcon } from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import FavoriteButton from "@/components/FavoriteButton";
@@ -77,6 +89,38 @@ const ACTION_ICON = {
   taille: Scissors,
   recolte: Package,
 };
+
+/* Les icônes du hero sont dimensionnées par .hero-shortcut__mark svg.
+   Les icônes lucide ont besoin d'un composant stable (défini hors rendu),
+   sinon React démonte et remonte le SVG à chaque passe. */
+const StethoscopeMark = (props) => <Stethoscope {...props} />;
+
+/* ── Raccourci du hero ──
+   Un seul composant pour les trois : la pastille, le bandeau chiffré
+   optionnel, l'eyebrow (masqué sous lg) et le libellé. Toute la mise en
+   page vit dans .hero-shortcut — le JSX ne porte plus que la donnée. */
+function HeroShortcut({ href, icon: Icon, badge, dot = false, eyebrow, label }) {
+  return (
+    <Link href={href} className="hero-shortcut">
+      <span className="hero-shortcut__mark">
+        <Icon aria-hidden="true" />
+        {badge != null && <span className="hero-shortcut__badge">{badge}</span>}
+        {dot && (
+          <span className="hero-shortcut__dot">
+            <SpecDot />
+          </span>
+        )}
+      </span>
+      <span className="hero-shortcut__text">
+        <span className="hero-shortcut__eyebrow">{eyebrow}</span>
+        <span className="hero-shortcut__label">
+          {label}
+          <ArrowRight size={11} aria-hidden="true" className="hero-shortcut__arrow" />
+        </span>
+      </span>
+    </Link>
+  );
+}
 
 /* Galerie paginée réutilisable */
 function ProductGallery({ items, favorites, toggle, t }) {
@@ -111,9 +155,7 @@ function ProductGallery({ items, favorites, toggle, t }) {
           {hasMore && (
             <button
               type="button"
-              onClick={() =>
-                setVisibleCount((c) => Math.min(c + PAGE_SIZE, items.length))
-              }
+              onClick={() => setVisibleCount((c) => Math.min(c + PAGE_SIZE, items.length))}
               className="group inline-flex items-center gap-2.5 px-7 md:px-9 py-3.5 min-h-[48px] bg-primary text-white font-label-sm text-[11px] uppercase tracking-[0.2em] hover:bg-on-tertiary-container transition-colors duration-300 shadow-[0_10px_30px_-12px_rgba(5,25,14,0.5)]"
             >
               {t("loadMore")}
@@ -159,7 +201,11 @@ function SectionHeader({ n, eyebrow, title, href, ctaLabel, light = false }) {
           }`}
         >
           {ctaLabel}
-          <ArrowRight size={13} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight
+            size={13}
+            aria-hidden="true"
+            className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform"
+          />
         </Link>
       </div>
       <div className={`mt-5 md:mt-6 h-px w-full ${light ? "bg-on-primary-container/20" : "bg-outline-variant/60"}`} />
@@ -199,8 +245,7 @@ function AssistantBlock() {
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.04]"
         style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+          backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
           backgroundSize: "28px 28px",
         }}
       />
@@ -213,9 +258,7 @@ function AssistantBlock() {
           <h2 className="font-display-lg text-[1.6rem] md:text-[2.6rem] font-light tracking-[-0.02em] text-white mt-4 md:mt-5 mb-5">
             {t("title")}
           </h2>
-          <p className="text-primary-fixed/80 text-body-md leading-relaxed">
-            {t("subtitle")}
-          </p>
+          <p className="text-primary-fixed/80 text-body-md leading-relaxed">{t("subtitle")}</p>
         </Reveal>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-gutter">
@@ -275,8 +318,7 @@ function CalendarHint() {
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.5]"
         style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, rgba(5,25,14,0.06) 1px, transparent 0)",
+          backgroundImage: "radial-gradient(circle at 1px 1px, rgba(5,25,14,0.06) 1px, transparent 0)",
           backgroundSize: "26px 26px",
         }}
       />
@@ -293,9 +335,7 @@ function CalendarHint() {
         {/* Ruban des 12 mois — scrollable sur mobile, mois courant surligné.
             -mx-6 / px-6 pour laisser le scroll filer bord à bord sur petit écran. */}
         <Reveal delay={0.05}>
-          <ul
-            className="flex gap-1.5 md:gap-2 mb-6 md:mb-10 overflow-x-auto md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
+          <ul className="flex gap-1.5 md:gap-2 mb-6 md:mb-10 overflow-x-auto md:flex-wrap -mx-6 px-6 md:mx-0 md:px-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {MONTHS.map((m) => {
               const isCurrent = m === month;
               const isPast = m < month;
@@ -333,8 +373,7 @@ function CalendarHint() {
                 aria-hidden="true"
                 className="absolute inset-0 opacity-[0.06]"
                 style={{
-                  backgroundImage:
-                    "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+                  backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
                   backgroundSize: "24px 24px",
                 }}
               />
@@ -388,9 +427,7 @@ function CalendarHint() {
                   </ul>
                 </>
               ) : (
-                <p className="font-body-md text-body-md text-on-surface-variant">
-                  {t("empty")}
-                </p>
+                <p className="font-body-md text-body-md text-on-surface-variant">{t("empty")}</p>
               )}
 
               {/* CTA en pied de carte — hors du panneau vert pour ne pas
@@ -440,9 +477,13 @@ export default function HomeView({
   // du Bento ni la section — la home reste exactement comme avant.
   const hasEdible = ediblePlants.length > 0;
 
-  const categoryCount = new Set(
-    allPlants.map((p) => p.category).filter(Boolean)
-  ).size;
+  // Même garde-fou pour le raccourci du hero : pas de pépinière avec offre,
+  // pas de raccourci. Il ne doit jamais mener à une page vide.
+  const nurseryItems = nurseries?.items || [];
+  const hasNurseries = nurseryItems.length > 0;
+  const nurseryTotal = nurseries?.totalCount ?? nurseryItems.length;
+
+  const categoryCount = new Set(allPlants.map((p) => p.category).filter(Boolean)).size;
 
   useEffect(() => {
     if (!heroRef.current) return;
@@ -477,10 +518,10 @@ export default function HomeView({
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setPastHero(!entry.isIntersecting),
-      { rootMargin: "-80px 0px 0px 0px", threshold: 0 }
-    );
+    const io = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), {
+      rootMargin: "-80px 0px 0px 0px",
+      threshold: 0,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -506,7 +547,7 @@ export default function HomeView({
         {/* ── Hero glassmorphisme (Navbar incluse dans le verre) ── */}
         <section
           ref={heroRef}
-          className="relative min-h-[100svh] flex items-center justify-center px-4 md:px-6 py-3 md:py-5 overflow-hidden"
+          className="relative min-h-[100svh] flex items-center justify-center px-3 sm:px-4 md:px-6 py-3 md:py-5 overflow-hidden"
         >
           {/* Image plein cadre, nette */}
           <div className="absolute inset-0 z-0" data-hero-image>
@@ -548,7 +589,7 @@ export default function HomeView({
             </div>
 
             {/* Contenu du hero */}
-            <div className="relative flex-grow flex flex-col justify-center px-6 py-10 md:px-12 md:py-14 lg:px-16 lg:py-16">
+            <div className="relative flex-grow flex flex-col justify-center px-5 py-8 sm:px-6 sm:py-10 md:px-12 md:py-14 lg:px-16 lg:py-16">
               <span
                 data-hero-item
                 className="inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-white/90 mb-5 md:mb-7"
@@ -560,7 +601,7 @@ export default function HomeView({
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-end">
                 <h1
                   data-hero-item
-                  className="font-display-lg text-[2rem] sm:text-[2.6rem] md:text-[3.4rem] lg:text-[4rem] font-light leading-[1.05] tracking-[-0.035em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,.45)]"
+                  className="font-display-lg text-[1.85rem] sm:text-[2.6rem] md:text-[3.4rem] lg:text-[4rem] font-light leading-[1.08] tracking-[-0.035em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,.45)]"
                 >
                   {t("heroTitle")}
                 </h1>
@@ -568,110 +609,91 @@ export default function HomeView({
                 <div>
                   <p
                     data-hero-item
-                    className="text-white/85 font-display-lg text-[1rem] md:text-[1.15rem] font-light leading-relaxed tracking-[-0.01em] mb-6 md:mb-8"
+                    className="text-white/85 font-display-lg text-[0.95rem] sm:text-[1rem] md:text-[1.15rem] font-light leading-relaxed tracking-[-0.01em] mb-6 md:mb-8"
                   >
                     {t("heroDescription")}
                   </p>
-                  <div data-hero-item className="flex flex-col sm:flex-row flex-wrap gap-3">
-                    <Link
-                      href="/collection"
-                      className="group inline-flex items-center justify-center gap-2.5 px-7 md:px-8 py-3.5 min-h-[48px] rounded-full text-[11px] tracking-[0.22em] bg-white/90 text-primary uppercase backdrop-blur-sm transition-colors hover:bg-on-tertiary-container hover:text-white shadow-[0_14px_40px_-14px_rgba(0,0,0,0.5)]"
-                    >
+               <div data-hero-item className="hero-ctas">
+                    <Link href="/collection" className="hero-cta hero-cta--solid">
                       {t("heroPrimaryCta")}
-                      <ArrowRight size={14} aria-hidden="true" className="rtl:-scale-x-100 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight size={13} aria-hidden="true" />
                     </Link>
-                    <Link
-                      href="/assistant"
-                      className="inline-flex items-center justify-center px-7 md:px-8 py-3.5 min-h-[48px] rounded-full text-[11px] tracking-[0.14em] bg-on-tertiary-container text-white normal-case font-label-sm transition-colors hover:bg-on-tertiary-container/85 shadow-[0_14px_40px_-14px_rgba(255,85,70,0.6)]"
-                    >
+                    <Link href="/assistant" className="hero-cta hero-cta--ghost">
                       {t("heroSecondaryCta")}
                     </Link>
                   </div>
+                  {/* Où acheter — ne s'affiche que si des pépinières ont
+                      une offre en ligne. Ne jamais promettre un marché vide. */}
+                  {hasNurseries && (
+                    <div data-hero-item>
+                      <Link href="/marketplace" className="hero-hint">
+                        <span className="hero-hint__mark">
+                          <GreenhouseIcon aria-hidden="true" />
+                        </span>
+                        <span className="hero-hint__text">
+                         <span className="hero-hint__lead">
+                            {t.rich("nurseriesHintLead", {
+                              count: nurseryTotal,
+                              n: (chunks) => <b>{chunks}</b>,
+                            })}
+                          </span>
+                          <span className="hero-hint__cta">
+                            {t("nurseriesHintCta")}
+                            <ArrowRight size={11} aria-hidden="true" />
+                          </span>
+                        </span>
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Compteurs + raccourcis */}
-              <div
-                data-hero-item
-                className="flex flex-wrap items-center gap-x-8 md:gap-x-10 gap-y-6 border-t border-white/20 pt-5 mt-10 md:mt-12"
-              >
-                {/* Espèces référencées */}
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-display-lg text-[1.6rem] md:text-3xl font-light text-white tabular-nums leading-none">
-                    {String(allPlants.length).padStart(2, "0")}
-                  </span>
-                  <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
-                    {t("statsSpeciesLabel")}
-                  </span>
+              {/* ── Pied du hero : chiffres + raccourcis ──
+                  Mise en page pilotée par .hero-meta / .hero-shortcuts
+                  (globals.css) : grille de 3 sur mobile, rangée dès lg. */}
+              <div data-hero-item className="hero-meta">
+                <div className="hero-stats">
+                  {/* Espèces référencées */}
+                  <div className="hero-stat">
+                    <span className="hero-stat__value">{String(allPlants.length).padStart(2, "0")}</span>
+                    <span className="hero-stat__label">{t("statsSpeciesLabel")}</span>
+                  </div>
+
+                  <span aria-hidden="true" className="hero-stats__rule" />
+
+               
                 </div>
 
-                <span className="h-8 w-px bg-white/25" />
+                <div className="hero-shortcuts">
+                  {/* Calendrier — le bandeau porte le numéro du mois */}
+                  <HeroShortcut
+                    href="/calendrier"
+                    icon={CalendarLeafIcon}
+                    badge={String(currentMonth).padStart(2, "0")}
+                    eyebrow={tc("eyebrow")}
+                    label={tc(`months.${currentMonth}`)}
+                  />
 
-                {/* Univers explorés */}
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-display-lg text-[1.6rem] md:text-3xl font-light text-white tabular-nums leading-none">
-                    {String(categoryCount).padStart(2, "0")}
-                  </span>
-                  <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/70 max-w-[7rem] md:max-w-[9rem] leading-tight">
-                    {t("statsCategoriesLabel")}
-                  </span>
+                  {/* Assistant — la pastille vivante signale un outil actif */}
+                  <HeroShortcut
+                    href="/assistant?mode=problem"
+                    icon={StethoscopeMark}
+                    dot
+                    eyebrow={td("eyebrow")}
+                    label={td("problemStep")}
+                  />
+
+                  {/* Pépinières — le bandeau porte le nombre de lieux référencés */}
+                  {hasNurseries && (
+                    <HeroShortcut
+                      href="/marketplace"
+                      icon={GreenhouseIcon}
+                      badge={nurseryTotal > 0 ? String(nurseryTotal).padStart(2, "0") : undefined}
+                      eyebrow={t("nurseriesEyebrow")}
+                      label={t("nurseriesShortcutLabel")}
+                    />
+                  )}
                 </div>
-
-                <span className="hidden md:block h-8 w-px bg-white/25" />
-
-                {/* Raccourci — Calendrier de semis (mois courant) */}
-                <Link
-                  href="/calendrier"
-                  className="group flex items-center gap-3 text-white/80 hover:text-white transition-colors"
-                >
-                  <span className="relative shrink-0 w-11 h-11 rounded-full border border-white/25 bg-white/[0.06] flex items-center justify-center overflow-hidden transition-all duration-500 group-hover:border-on-tertiary-container group-hover:bg-on-tertiary-container/20">
-                    <CalendarLeafIcon className="h-5 w-auto text-white" />
-                    <span className="absolute -bottom-px inset-x-0 h-3.5 bg-on-tertiary-container flex items-center justify-center">
-                      <span className="font-label-sm text-[7px] font-bold text-white tabular-nums leading-none">
-                        {String(currentMonth).padStart(2, "0")}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="flex flex-col leading-tight">
-                    <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/55">
-                      {tc("eyebrow")}
-                    </span>
-                    <span className="font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
-                      {tc(`months.${currentMonth}`)}
-                      <ArrowRight
-                        size={11}
-                        aria-hidden="true"
-                        className="rtl:-scale-x-100 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
-                      />
-                    </span>
-                  </span>
-                </Link>
-
-                {/* Raccourci — Assistant (diagnostic) */}
-                <Link
-                  href="/assistant?mode=problem"
-                  className="group flex items-center gap-3 text-white/80 hover:text-white transition-colors"
-                >
-                  <span className="relative shrink-0 w-11 h-11 rounded-full border border-white/25 bg-white/[0.06] flex items-center justify-center transition-all duration-500 group-hover:border-on-tertiary-container group-hover:bg-on-tertiary-container/20">
-                    <Stethoscope size={17} aria-hidden="true" className="text-white" />
-                    <span className="absolute top-0 right-0">
-                      <SpecDot />
-                    </span>
-                  </span>
-                  <span className="flex flex-col leading-tight">
-                    <span className="font-label-sm text-[9px] md:text-[10px] uppercase tracking-[0.2em] text-white/55">
-                      {td("eyebrow")}
-                    </span>
-                    <span className="font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
-                      {td("problemStep")}
-                      <ArrowRight
-                        size={11}
-                        aria-hidden="true"
-                        className="rtl:-scale-x-100 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
-                      />
-                    </span>
-                  </span>
-                </Link>
               </div>
             </div>
           </div>
@@ -692,13 +714,11 @@ export default function HomeView({
               découle des lignes de la grille (`auto-rows-[272px]`), sans
               dépendre d'un `h-full` hérité à travers Reveal — c'est ce qui
               cassait l'alignement. */}
-          <div
-            className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-gutter md:auto-rows-[272px]"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-gutter md:auto-rows-[272px]">
             {/* ── Tuile 1 · Intérieur (grande, à gauche) ── */}
             <Reveal className={`md:col-span-7 md:h-full ${hasEdible ? "md:row-span-3" : "md:row-span-2"}`}>
               <Link href="/collection?category=indoor" className="group cursor-pointer block h-full">
-                <div className="relative h-[380px] md:h-full overflow-hidden">
+                <div className="relative h-[340px] sm:h-[380px] md:h-full overflow-hidden">
                   <Image
                     src="/images/plante_indoor.webp"
                     alt={t("indoorImageAlt")}
@@ -712,7 +732,7 @@ export default function HomeView({
                   </span>
                   <div className="absolute bottom-8 md:bottom-10 left-6 right-6 md:left-10 md:right-10 flex justify-between items-end gap-4">
                     <div>
-                      <h2 className="font-headline-lg text-[1.6rem] md:text-[1.9rem] font-light tracking-[-0.02em] text-white mb-1.5">
+                      <h2 className="font-headline-lg text-[1.45rem] sm:text-[1.6rem] md:text-[1.9rem] font-light tracking-[-0.02em] text-white mb-1.5">
                         {t("luxuryIndoorTitle")}
                       </h2>
                       <p className="text-white/75 font-body-md text-body-sm">{t("luxuryIndoorDescription")}</p>
@@ -731,18 +751,22 @@ export default function HomeView({
             {/* ── Tuile 2 · Extérieur ── */}
             <Reveal delay={0.1} className="md:col-span-5 md:h-full">
               <Link href="/collection?category=outdoor" className="block group cursor-pointer h-full">
-                <div className="relative h-[240px] md:h-full overflow-hidden">
+                <div className="relative h-[220px] sm:h-[240px] md:h-full overflow-hidden">
                   <Image
                     src="/images/plante_outdoor.webp"
                     alt={t("outdoorImageAlt")}
                     fill
-                    sizes="(min-width: 768px) 40vw, 50vw"
+                    sizes="(min-width: 768px) 40vw, 100vw"
                     className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-0 bg-primary/35 group-hover:bg-primary/20 transition-colors duration-500 flex items-center justify-center">
                     <div className="text-center px-3">
-                      <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">{t("exoticOutdoorTitle")}</h3>
-                      <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">{t("exploreVarieties")}</p>
+                      <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">
+                        {t("exoticOutdoorTitle")}
+                      </h3>
+                      <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">
+                        {t("exploreVarieties")}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -752,18 +776,22 @@ export default function HomeView({
             {/* ── Tuile 3 · Espèces rares ── */}
             <Reveal delay={0.2} className="md:col-span-5 md:h-full">
               <Link href="/collection/rare" className="block group cursor-pointer h-full">
-                <div className="relative h-[240px] md:h-full overflow-hidden">
+                <div className="relative h-[220px] sm:h-[240px] md:h-full overflow-hidden">
                   <Image
                     src="/images/Black Orchid.webp"
                     alt={t("rareImageAlt")}
                     fill
-                    sizes="(min-width: 768px) 40vw, 50vw"
+                    sizes="(min-width: 768px) 40vw, 100vw"
                     className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-0 bg-primary/35 group-hover:bg-primary/20 transition-colors duration-500 flex items-center justify-center">
                     <div className="text-center px-3">
-                      <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">{t("rareSpeciesTitle")}</h3>
-                      <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">{t("exploreRare")}</p>
+                      <h3 className="font-headline-md text-[1.2rem] md:text-[1.4rem] font-light text-white mb-1.5">
+                        {t("rareSpeciesTitle")}
+                      </h3>
+                      <p className="text-white/75 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.22em]">
+                        {t("exploreRare")}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -774,9 +802,7 @@ export default function HomeView({
                 Aplat vert signature au lieu d'une photo : l'œil la lit comme
                 une nouveauté, pas comme une 3e catégorie interchangeable.
                 L'icône Sprout occupe une colonne DÉDIÉE à droite — posée en
-                filigrane derrière le texte, elle rendait le titre illisible.
-                `col-span-2` sur mobile : largeur entière sous les deux tuiles
-                photo, pour éviter une case orpheline. */}
+                filigrane derrière le texte, elle rendait le titre illisible. */}
             {hasEdible && (
               <Reveal delay={0.3} className="md:col-span-5 md:h-full">
                 <Link
@@ -788,16 +814,12 @@ export default function HomeView({
                     aria-hidden="true"
                     className="absolute inset-0 opacity-[0.06]"
                     style={{
-                      backgroundImage:
-                        "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+                      backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
                       backgroundSize: "22px 22px",
                     }}
                   />
                   {/* Liseré corail : rappelle la pastille de signature */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[3px] bg-on-tertiary-container"
-                  />
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px] bg-on-tertiary-container" />
 
                   <div className="relative h-full flex items-stretch">
                     {/* Colonne texte */}
@@ -812,9 +834,7 @@ export default function HomeView({
                           {t("edibleTitle")}
                         </h3>
                         <span className="inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-primary-fixed/70">
-                          <span className="tabular-nums">
-                            {t("edibleCount", { count: ediblePlants.length })}
-                          </span>
+                          <span className="tabular-nums">{t("edibleCount", { count: ediblePlants.length })}</span>
                           <ArrowRight
                             size={13}
                             aria-hidden="true"
@@ -847,7 +867,7 @@ export default function HomeView({
             la question suivante est « qui vend, et quoi ? ». Le composant
             se retire seul si aucune pépinière n'a d'offre en stock. */}
         <NurseriesPreview
-          nurseries={nurseries?.items || []}
+          nurseries={nurseryItems}
           totalCount={nurseries?.totalCount}
           governorateCount={nurseries?.governorateCount}
           sectionNumber={2}
@@ -856,7 +876,13 @@ export default function HomeView({
         {/* ── N° 03 · Nouveautés ── */}
         <section className="py-20 md:py-28 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={3} eyebrow={t("newArrivals")} title={t("summerArchive")} href="/collection" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader
+              n={3}
+              eyebrow={t("newArrivals")}
+              title={t("summerArchive")}
+              href="/collection"
+              ctaLabel={t("viewAllProducts")}
+            />
             <ProductGallery items={recentPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
@@ -873,7 +899,13 @@ export default function HomeView({
         {/* ── N° 05 · Intérieur ── */}
         <section className="py-20 md:py-36 bg-background">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={5} eyebrow={t("luxuryIndoorTitle")} title={t("luxuryIndoorDescription")} href="/collection?category=indoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader
+              n={5}
+              eyebrow={t("luxuryIndoorTitle")}
+              title={t("luxuryIndoorDescription")}
+              href="/collection?category=indoor"
+              ctaLabel={t("viewAllProducts")}
+            />
             <ProductGallery items={indoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
@@ -881,7 +913,13 @@ export default function HomeView({
         {/* ── N° 06 · Extérieur ── */}
         <section className="py-20 md:py-36 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
-            <SectionHeader n={6} eyebrow={t("exoticOutdoorTitle")} title={t("exploreVarieties")} href="/collection?category=outdoor" ctaLabel={t("viewAllProducts")} />
+            <SectionHeader
+              n={6}
+              eyebrow={t("exoticOutdoorTitle")}
+              title={t("exploreVarieties")}
+              href="/collection?category=outdoor"
+              ctaLabel={t("viewAllProducts")}
+            />
             <ProductGallery items={outdoorPlants} favorites={favorites} toggle={toggle} t={t} />
           </div>
         </section>
@@ -908,8 +946,7 @@ export default function HomeView({
             aria-hidden="true"
             className="absolute inset-0 opacity-[0.04]"
             style={{
-              backgroundImage:
-                "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
+              backgroundImage: "radial-gradient(circle at 1px 1px, #ffffff 1px, transparent 0)",
               backgroundSize: "28px 28px",
             }}
           />
