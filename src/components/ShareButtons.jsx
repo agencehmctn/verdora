@@ -10,10 +10,17 @@
 //   variant="inline"   → barre horizontale dans le flux (mobile + desktop)
 //   variant="compact"  → pastilles seules, sans libellé (lightbox produit)
 //
-// Mobile : cibles tactiles de 44px, pastilles déjà colorées (le survol
-// n'existe pas au doigt et resterait "collé" après un tap), bouton de
-// copie masqué quand le partage natif est disponible.
-// Pointeur fin : pastilles discrètes qui se remplissent au survol.
+// PARTI PRIS VISUEL (révision) : pastilles DISCRÈTES partout.
+//   Les blobs pleins bleu/rouge de 44 px faisaient « widget collé » dans
+//   une planche d'herbier. Au repos : contour hairline, fond transparent,
+//   glyphe à la couleur de la marque (la reconnaissance passe par la
+//   FORME + la teinte du trait, pas par un aplat). Le remplissage plein
+//   ne survient qu'au survol, sur pointeur fin.
+//
+//   Le cercle visible descend à 28–36 px, mais la CIBLE TACTILE reste
+//   ≥ 44 px grâce au pseudo-élément `after` (-inset-1.5 + gap accordé).
+//   Ne pas retirer ce pseudo-élément en pensant « nettoyer » : c'est lui
+//   qui tient l'accessibilité au doigt.
 //
 // ⚠️ Quatre pièges à ne pas réintroduire :
 //   1. `link` DOIT suivre `url` (dépendance + setState inconditionnel) :
@@ -85,8 +92,10 @@ const NETWORKS = [
 const UTILITY_COLOR = "#0F2A1D";
 
 /* ── Bulle ─────────────────────────────────────────────────────
-   solid=true  → pastille pleine au doigt, remplissage au survol au pointeur
-   solid=false → pastille discrète partout (boutons utilitaires)          */
+   `brand=true`  → le glyphe porte la couleur du réseau au repos
+   `brand=false` → glyphe neutre (boutons utilitaires)
+   Dans les deux cas : fond transparent au repos, remplissage plein
+   au survol seulement (donc jamais au doigt).                    */
 
 function Bubble({
   color,
@@ -94,48 +103,34 @@ function Bubble({
   href,
   onClick,
   size = "md",
-  solid = true,
+  brand = true,
   tooltip = true,
   className = "",
   children,
 }) {
-  // 44px au doigt (cible tactile WCAG), 40px au pointeur.
-  // `sm` : le panneau de la lightbox n'a pas la place d'une rangée de 44px.
+  // Cercle VISIBLE. La cible tactile est étendue par `after` ci-dessous.
   const dim =
-    size === "lg"
-      ? "w-11 h-11"
-      : size === "sm"
-        ? "w-9 h-9"
-        : "w-11 h-11 sm:w-10 sm:h-10";
+    size === "lg" ? "w-9 h-9" : size === "sm" ? "w-7 h-7" : "w-8 h-8";
   const Tag = href ? "a" : "button";
 
   const shell = [
     "group/bubble relative isolate flex items-center justify-center shrink-0 rounded-full",
     dim,
-    "backdrop-blur-sm select-none",
+    "border border-outline-variant bg-transparent select-none",
+    // Cible tactile ≥ 44px sans grossir le cercle.
+    "after:content-[''] after:absolute after:-inset-1.5 after:rounded-full",
     "transition-[color,transform,border-color,box-shadow] duration-300 ease-out",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-tertiary-container focus-visible:ring-offset-2",
     "motion-reduce:transition-none",
-    solid
-      ? // Tactile : pastille déjà pleine, icône blanche.
-        "border border-transparent text-white " +
-        // Pointeur : contour discret, l'icône ne devient blanche qu'au survol.
-        "[@media(hover:hover)]:border-outline-variant [@media(hover:hover)]:bg-background/70 " +
-        "[@media(hover:hover)]:text-on-surface-variant [@media(hover:hover)]:hover:text-white " +
-        "[@media(hover:hover)]:hover:border-transparent [@media(hover:hover)]:hover:-translate-y-0.5 " +
-        "[@media(hover:hover)]:hover:shadow-lg"
-      : // Utilitaires : toujours discrets, remplissage au survol seulement.
-        "border border-outline-variant bg-background/70 text-on-surface-variant " +
-        "[@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:border-transparent " +
-        "[@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-lg",
+    // Le survol n'existe pas au doigt : réservé au pointeur fin.
+    "[@media(hover:hover)]:hover:text-white [@media(hover:hover)]:hover:border-transparent",
+    "[@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:shadow-md",
     className,
   ].join(" ");
 
   const fill = [
-    "absolute inset-0 -z-10 rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none",
-    solid ? "scale-100 opacity-100" : "scale-0 opacity-0",
-    // Au pointeur, le remplissage repart de zéro et n'apparaît qu'au survol.
-    "[@media(hover:hover)]:scale-0 [@media(hover:hover)]:opacity-0",
+    "absolute inset-0 -z-10 rounded-full scale-0 opacity-0",
+    "transition-transform duration-300 ease-out motion-reduce:transition-none",
     "[@media(hover:hover)]:group-hover/bubble:scale-100 [@media(hover:hover)]:group-hover/bubble:opacity-100",
     "[@media(hover:hover)]:group-focus-visible/bubble:scale-100 [@media(hover:hover)]:group-focus-visible/bubble:opacity-100",
   ].join(" ");
@@ -150,6 +145,8 @@ function Bubble({
       aria-label={label}
       title={label}
       className={shell}
+      // Teinte de repos : marque pour les réseaux, neutre pour le reste.
+      style={{ color: brand ? color : "var(--color-on-surface-variant)" }}
     >
       <span aria-hidden="true" className={fill} style={{ backgroundColor: color }} />
       {children}
@@ -202,13 +199,13 @@ export default function ShareButtons({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.fromTo(
       el.querySelectorAll("[data-share-item]"),
-      { opacity: 0, y: 10, scale: 0.9 },
+      { opacity: 0, y: 8, scale: 0.92 },
       {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: 0.5,
-        stagger: 0.07,
+        duration: 0.45,
+        stagger: 0.06,
         ease: "power3.out",
         delay: variant === "rail" ? 0.6 : 0.3,
       }
@@ -286,6 +283,11 @@ export default function ShareButtons({
     }
   };
 
+  // Le glyphe reste à ~44 % du cercle : en dessous il devient un point,
+  // au-dessus la pastille paraît pleine même sans aplat.
+  const glyph = (size) =>
+    size === "lg" ? 15 : size === "sm" ? 12 : 13;
+
   const bubbles = (size) =>
     NETWORKS.map((net) => (
       <Bubble
@@ -298,7 +300,7 @@ export default function ShareButtons({
         tooltip={variant === "rail"}
       >
         <net.Glyph
-          className={size === "sm" ? "w-[13px] h-[13px]" : "w-[15px] h-[15px]"}
+          style={{ width: glyph(size), height: glyph(size) }}
         />
       </Bubble>
     ));
@@ -313,24 +315,24 @@ export default function ShareButtons({
       >
         <span
           data-share-item
-          className="[writing-mode:vertical-rl] rotate-180 font-label-sm text-[10px] uppercase tracking-[0.32em] text-on-surface-variant/70 select-none"
+          className="[writing-mode:vertical-rl] rotate-180 font-label-sm text-[9px] uppercase tracking-[0.3em] text-on-surface-variant/70 select-none"
         >
           {t("label")}
         </span>
-        <span data-share-item className="w-px h-8 bg-outline-variant" />
+        <span data-share-item className="w-px h-7 bg-outline-variant" />
 
         {bubbles("lg")}
 
-        <span data-share-item className="w-px h-8 bg-outline-variant" />
+        <span data-share-item className="w-px h-7 bg-outline-variant" />
 
         <Bubble
           color={UTILITY_COLOR}
           label={copied ? t("copied") : t("copy")}
           onClick={copyLink}
           size="lg"
-          solid={false}
+          brand={false}
         >
-          {copied ? <Check size={15} /> : <Link2 size={15} />}
+          {copied ? <Check size={14} /> : <Link2 size={14} />}
         </Bubble>
 
         <span aria-live="polite" className="sr-only">
@@ -343,10 +345,10 @@ export default function ShareButtons({
   /* ── Compact (lightbox produit) ──
      Pas de libellé ni de filet : le panneau est déjà dense, et la ligne
      doit tenir sous les CTA sans repousser le bouton d'ajout hors du pli
-     sur iOS. */
+     sur iOS. gap-3 : les cibles tactiles étendues ne se chevauchent pas. */
   if (variant === "compact") {
     return (
-      <div ref={rootRef} className={`flex items-center gap-2 ${className}`}>
+      <div ref={rootRef} className={`flex items-center gap-3 ${className}`}>
         {bubbles("sm")}
 
         <Bubble
@@ -354,10 +356,10 @@ export default function ShareButtons({
           label={copied ? t("copied") : t("copy")}
           onClick={copyLink}
           size="sm"
-          solid={false}
+          brand={false}
           tooltip={false}
         >
-          {copied ? <Check size={13} /> : <Link2 size={13} />}
+          {copied ? <Check size={12} /> : <Link2 size={12} />}
         </Bubble>
 
         {nativeReady && (
@@ -366,10 +368,10 @@ export default function ShareButtons({
             label={t("native")}
             onClick={shareNative}
             size="sm"
-            solid={false}
+            brand={false}
             tooltip={false}
           >
-            <Share2 size={13} />
+            <Share2 size={12} />
           </Bubble>
         )}
 
@@ -381,21 +383,23 @@ export default function ShareButtons({
   }
 
   /* ── Barre inline (dans le flux) ──
-     inline-flex : le parent peut la centrer avec justify-center. */
+     inline-flex : le parent peut la centrer avec justify-center.
+     Sur mobile : libellé plus discret, filets masqués, gap-3 pour laisser
+     respirer les cibles tactiles étendues. */
   return (
     <div
       ref={rootRef}
       className={`inline-flex flex-wrap items-center gap-x-3 gap-y-2 ${className}`}
     >
-      <span className="font-label-sm text-[10px] uppercase tracking-[0.24em] sm:tracking-[0.28em] text-on-surface-variant">
+      <span className="font-label-sm text-[9px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.26em] text-on-surface-variant/80">
         {t("label")}
       </span>
-      <span aria-hidden="true" className="hidden sm:block h-px w-6 bg-outline-variant" />
+      <span aria-hidden="true" className="hidden sm:block h-px w-5 bg-outline-variant" />
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3 sm:gap-2.5">
         {bubbles("md")}
 
-        <span aria-hidden="true" className="hidden sm:block mx-1 h-5 w-px bg-outline-variant" />
+        <span aria-hidden="true" className="hidden sm:block mx-0.5 h-4 w-px bg-outline-variant" />
 
         {/* Le partage natif couvre déjà la copie : on masque le bouton
             copier au doigt pour garder la barre sur une seule ligne. */}
@@ -403,11 +407,11 @@ export default function ShareButtons({
           color={UTILITY_COLOR}
           label={copied ? t("copied") : t("copy")}
           onClick={copyLink}
-          solid={false}
+          brand={false}
           tooltip={false}
           className={nativeReady ? "hidden sm:flex" : ""}
         >
-          {copied ? <Check size={15} /> : <Link2 size={15} />}
+          {copied ? <Check size={13} /> : <Link2 size={13} />}
         </Bubble>
 
         {nativeReady && (
@@ -415,10 +419,10 @@ export default function ShareButtons({
             color={UTILITY_COLOR}
             label={t("native")}
             onClick={shareNative}
-            solid={false}
+            brand={false}
             tooltip={false}
           >
-            <Share2 size={15} />
+            <Share2 size={13} />
           </Bubble>
         )}
       </div>
@@ -427,7 +431,7 @@ export default function ShareButtons({
       <span
         aria-live="polite"
         className={[
-          "hidden sm:inline font-label-sm text-[10px] uppercase tracking-[0.16em] text-on-tertiary-container",
+          "hidden sm:inline font-label-sm text-[9px] uppercase tracking-[0.16em] text-on-tertiary-container",
           "transition-opacity duration-300",
           copied ? "opacity-100" : "opacity-0",
         ].join(" ")}

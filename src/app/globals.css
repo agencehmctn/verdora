@@ -3926,3 +3926,95 @@ h1,
     animation: none;
   }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   10.11 · PARTAGE DANS LA FICHE ET DANS LA LIGHTBOX
+
+   À COLLER dans globals.css :
+     · ce bloc juste APRÈS la section « 10.6 Contact » (avant 10.7),
+     · rien à changer ailleurs.
+
+   Pourquoi ce bloc existe
+   ─────────────────────────────────────────────────────────────────────
+   `.nd-share` et `.ndl__share` étaient posées dans le JSX mais n'avaient
+   AUCUNE règle : les rangées de partage héritaient donc de zéro marge et
+   se collaient aux pastilles Instagram / Facebook juste au-dessus.
+
+   Le problème est aggravé — et invisible à l'œil — par la cible tactile
+   étendue des pastilles de partage : le cercle fait 32 px, la zone
+   cliquable 44 px, soit 6 px qui débordent VERS LE HAUT. Sans séparation,
+   ces 6 px recouvrent la rangée des réseaux sociaux et volent le tap.
+   La marge ci-dessous n'est donc pas cosmétique : elle sépare deux zones
+   cliquables.
+
+   Le partage est aussi un REGISTRE différent du contact : « écrire à la
+   pépinière » et « faire circuler la fiche » ne sont pas la même action.
+   D'où le filet pointillé, le même que celui qui isole la livraison.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.nd-share {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--color-outline-variant);
+}
+
+/* La barre est en `inline-flex` côté composant : ce wrapper lui rend la
+   largeur pleine, sinon elle ne peut pas passer à la ligne sur 320 px. */
+.nd-share > * {
+  display: flex;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .nd-share {
+    margin-top: 26px;
+    padding-top: 20px;
+  }
+}
+
+/* ── Lightbox produit ──
+   Même logique, valeurs resserrées : le panneau est déjà dense et le
+   bouton « ajouter » ne doit pas passer sous le pli sur iOS. */
+
+.ndl__share {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-outline-variant);
+}
+
+.ndl__share-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  font-family: var(--font-label-sm);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+}
+
+/* Filet corail : même signature que .ndl__eyebrow et .market-eyebrow */
+.ndl__share-label::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 16px;
+  height: 2px;
+  background: var(--color-on-tertiary-container);
+}
+
+[dir="rtl"] .ndl__share-label {
+  letter-spacing: 0;
+}
+
+@media (min-width: 900px) {
+  .ndl__share {
+    margin-top: 22px;
+    padding-top: 18px;
+  }
+}
