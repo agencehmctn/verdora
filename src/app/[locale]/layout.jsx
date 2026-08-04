@@ -8,7 +8,6 @@ import { CartProvider } from "@/context/CartContext";
 import AuthProvider from "@/app/providers";
 import "../globals.css";
 import { Fraunces, Inter, Nunito_Sans, Tajawal } from "next/font/google";
-import CookieConsent from "@/components/CookieConsent";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
 import Script from "next/script";
 
@@ -210,8 +209,6 @@ export default async function RootLayout({
               <CartProvider>{children}</CartProvider>
             </FavoritesProvider>
           </AuthProvider>
-
-          <CookieConsent />
          <AnalyticsLoader gaId="G-DKEJT4E310" metaPixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />
         </NextIntlClientProvider>
       </body>
