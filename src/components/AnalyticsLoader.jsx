@@ -1,9 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
-import { useCookieConsent } from "@/hooks/useCookieConsent";
 
 function MetaPixel({ pixelId }) {
   if (!pixelId) return null;
@@ -25,6 +23,7 @@ function MetaPixel({ pixelId }) {
         `}
       </Script>
       <noscript>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           height="1"
           width="1"
@@ -38,12 +37,10 @@ function MetaPixel({ pixelId }) {
 }
 
 export default function AnalyticsLoader({ gaId, metaPixelId }) {
-  const { consent } = useCookieConsent();
-
   return (
     <>
-      {gaId && consent?.analytics && <GoogleAnalytics gaId={gaId} />}
-      {metaPixelId && consent?.marketing && <MetaPixel pixelId={metaPixelId} />}
+      {gaId && <GoogleAnalytics gaId={gaId} />}
+      {metaPixelId && <MetaPixel pixelId={metaPixelId} />}
     </>
   );
 }
