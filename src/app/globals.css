@@ -4018,3 +4018,73 @@ h1,
     padding-top: 18px;
   }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   11.8 · LIGHTBOX — panneau sans défilement (mobile)
+
+   `.ndl__panel` était plafonné à 56 % de la coque ET en `overflow-y:
+   auto` : tout ce qui dépassait — prix, panier, lien, partage — partait
+   dans le scroll. Or c'est exactement ce qu'on vient faire dans cette
+   lightbox : il ne doit pas falloir un geste pour l'atteindre.
+
+   La coque est en `grid-template-rows: minmax(0, 1fr) auto` : la rangée
+   du panneau est déjà en `auto`. Sans plafond, il prend donc la hauteur
+   de son contenu, et la photo — le `1fr` — absorbe la différence.
+
+   Deux garde-fous, sans lesquels lever le plafond casserait autre chose :
+     · min-height sur la planche, sinon une fiche très bavarde réduit la
+       photo à rien ;
+     · clamp sur la description, seul contenu de hauteur imprévisible.
+       C'est LUI qui garantit que le panneau reste borné. Ne pas le
+       retirer en gardant le reste.
+
+   `overflow-y: auto` est conservé : il ne produit plus de barre puisque
+   le contenu tient, et il reste le filet de sécurité si l'utilisateur a
+   grossi la police du système.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 899px) {
+  .ndl__panel {
+    max-height: none;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* La photo garde toujours un tiers de la coque. */
+  .ndl__plate {
+    min-height: 32dvh;
+  }
+
+  /* Deux lignes suffisent à donner le ton ; pour la suite, le bouton
+     « voir la fiche complète » est juste dessous. */
+  .ndl__desc {
+    margin-top: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Interlignes resserrés : on récupère une trentaine de pixels sans
+     rien retirer à l'écran. */
+  .ndl__name {
+    margin-top: 10px;
+    font-size: 1.35rem;
+  }
+
+  .ndl__sub {
+    margin-top: 6px;
+  }
+
+  .ndl__price {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .ndl__actions {
+    margin-top: 14px;
+  }
+
+  .ndl__share {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
