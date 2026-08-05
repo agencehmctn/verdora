@@ -117,15 +117,41 @@ export function resolveOffer(nursery, plantId) {
   );
   if (!s) return null;
 
+  // L'entrée locale apporte light / watering / care / origin, utiles à la
+  // lightbox. Sanity reste la source de vérité pour le nom et la photo :
+  // les champs projetés écrasent donc ceux de collection.js.
   const local = products.find((p) => p.id === s.plantId);
-  const plant = local || {
+  const plant = {
+    ...(local || {}),
     id: s.plantId,
-    name: s.plantName,
-    image: s.plantImage,
+    name: s.plantName || local?.name,
+    nameAr: s.plantNameAr,
+    image: s.plantImage || local?.image,
     imageUrl: s.plantImageUrl,
+    // { fr, ar, en } — projeté par NURSERY_PROJECTION.
+    hero: s.plantHero || {},
   };
   return { ...s, inStock: s.inStock ?? true, plant };
 }
+
+/* Nom d'une plante d'offre selon la langue. La route /p/[plantId]
+   affichait `offer.plant.name` en dur : le titre partagé restait en
+   français même sur une page arabe. */
+export const plantNameFor = (plant, locale) =>
+  (locale === "ar" && plant?.nameAr) || plant?.name || "";
+
+/* Texte éditorial d'une plante d'offre, repli FR puis EN.
+   Remplace `offer.plant.description` / `descriptionAr`, deux champs qui
+   n'existent ni dans collection.js ni dans le schéma plant — la
+   description partagée retombait donc toujours sur pinDescription. */
+export const plantHeroFor = (plant, locale) => {
+  const h = plant?.hero || {};
+  for (const lg of [locale, "fr", "en"]) {
+    const v = h[lg];
+    if (typeof v === "string" && v.trim()) return v;
+  }
+  return "";
+};
 
 export function resolveAccessory(nursery, accId) {
   const a = (nursery?.accessories || []).find(

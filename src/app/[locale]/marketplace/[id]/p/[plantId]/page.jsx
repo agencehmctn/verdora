@@ -8,6 +8,32 @@
 // La coque (Navbar / main / Footer) est identique à celle de
 // marketplace/[id]/page.jsx : une page produit ouverte depuis Facebook
 // doit être une vraie page du site, pas un fragment orphelin.
+//
+// ── CORRECTIONS ───────────────────────────────────────────────────────
+// 1. L'image passe par `shareImage(offerImgSources(offer))` au lieu
+//    d'`absolute(offerImg(offer))`. `absolute()` rend l'URL absolue mais
+//    laisse le WebP intact ; Pinterest télécharge l'image côté serveur
+//    pour créer le pin, et un WebP donne un pin sans visuel.
+//    `offerImgSources` renvoie la cascade complète — shareImage y prend
+//    le premier asset Sanity, convertible en JPEG.
+//
+// 2. `offer.plant.description` / `descriptionAr` n'existent NI dans
+//    lib/collection.js NI dans le schéma plant. La description partagée
+//    retombait donc TOUJOURS sur pinDescription, même pour une plante
+//    dont le texte éditorial était rédigé. `plantHeroFor()` lit le vrai
+//    contenu, projeté par NURSERY_PROJECTION sous `plantHero`.
+//
+// 3. `offer.plant.name` était affiché en dur : le titre partagé restait
+//    en français même sur une page arabe. `plantNameFor()` corrige.
+//
+// 4. `ogImages()` déclare width/height/type. Sans les dimensions, le
+//    crawler doit télécharger le fichier pour choisir son format de
+//    carte ; s'il traîne ou échoue, il retombe sur l'aperçu texte seul.
+//
+// ⚠️ Deux 404 possibles, aucun n'est un bug de balises :
+//    · pépinière non publiée  → getNurseryById renvoie null
+//    · offre introuvable      → resolveOffer renvoie null
+//    Un réseau social ne construit aucun aperçu sur une 404.
 
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -23,7 +49,13 @@ import {
   absolute,
   resolveOffer,
   offerImg,
+  offerImgSources,
+  shareImage,
+  ogImages,
+  plantNameFor,
+  plantHeroFor,
   pinDescription,
+  PRODUCT_ROBOTS,
 } from "@/lib/share-meta";
 
 export const dynamic = "force-dynamic";
@@ -40,19 +72,19 @@ export async function generateMetadata({ params }) {
   const nurseryName = locale === "ar" ? nursery.nameAr : nursery.name;
   const city = locale === "ar" ? nursery.cityAr : nursery.city;
   const currency = t("currency");
+  const plantName = plantNameFor(offer.plant, locale);
 
   // LE TITRE PARTAGÉ. C'est lui que Facebook affiche en gras sous
   // l'image — pas `quote`, que la plateforme ignore depuis 2017.
-  const title = `${offer.plant.name} · ${nurseryName}`;
+  const title = `${plantName} · ${nurseryName}`;
 
   // Description : le texte éditorial de la plante s'il existe, sinon la
   // ligne indexable (nom, prix, pépinière, ville).
-  const editorial =
-    locale === "ar" ? offer.plant.descriptionAr : offer.plant.description;
+  const editorial = plantHeroFor(offer.plant, locale);
   const description = (
     editorial ||
     pinDescription({
-      name: offer.plant.name,
+      name: plantName,
       price: offer.price,
       currency,
       category: t("plantsTitle"),
@@ -63,7 +95,7 @@ export async function generateMetadata({ params }) {
   ).slice(0, 200);
 
   const url = `${SITE_URL}/${locale}/marketplace/${id}/p/${plantId}`;
-  const image = absolute(offerImg(offer));
+  const image = shareImage(offerImgSources(offer));
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -85,7 +117,7 @@ export async function generateMetadata({ params }) {
       alternateLocale: LOCALES.filter((l) => l !== locale).map(
         (l) => OG_LOCALE[l]
       ),
-      images: [{ url: image, alt: offer.plant.name }],
+      images: ogImages(image, plantName),
     },
     twitter: {
       card: "summary_large_image",
@@ -93,11 +125,7 @@ export async function generateMetadata({ params }) {
       description,
       images: [image],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large" },
-    },
+    robots: PRODUCT_ROBOTS,
   };
 }
 
@@ -112,18 +140,26 @@ export default async function NurseryProductPage({ params }) {
 
   const t = await getTranslations({ locale, namespace: "Marketplace" });
   const nurseryName = locale === "ar" ? nursery.nameAr : nursery.name;
+  const plantName = plantNameFor(offer.plant, locale);
 
   // Rich Pins Pinterest + extrait enrichi Google. Une seule offre ici :
   // celle de CETTE pépinière, avec son prix réel.
+  //
+  // Deux images : celle de partage (JPEG) puis la photo réelle, quel que
+  // soit son format. Google lit le WebP sans difficulté, et Pinterest
+  // pioche dans cette liste quand og:image ne lui convient pas.
+  const images = [
+    ...new Set(
+      [shareImage(offerImgSources(offer)), absolute(offerImg(offer))].filter(Boolean)
+    ),
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: offer.plant.name,
-    image: [absolute(offerImg(offer))],
-    description:
-      (locale === "ar"
-        ? offer.plant.descriptionAr
-        : offer.plant.description) || undefined,
+    name: plantName,
+    image: images,
+    description: plantHeroFor(offer.plant, locale) || undefined,
     url: `${SITE_URL}/${locale}/marketplace/${id}/p/${plantId}`,
     brand: { "@type": "Brand", name: SITE_NAME },
     offers: {

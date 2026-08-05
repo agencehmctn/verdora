@@ -25,7 +25,14 @@
 //    `image` et `plantImage` sont TOUJOURS des noms sans extension.
 //    Le bug restait invisible tant qu'`imageUrl` était rempli.
 //
-// 3. `plantStatus` était projeté mais jamais utilisé. Il sert désormais
+// 3. `plantNameAr` et `plantHero` ajoutés au stock. La route /p/[plantId]
+//    lisait `offer.plant.description` / `descriptionAr` — deux champs qui
+//    n'existent NI dans lib/collection.js NI dans le schéma plant. La
+//    description partagée retombait donc TOUJOURS sur pinDescription
+//    (« Nom — 25 TND | Plantes | Pépinière, Ville »), et le titre restait
+//    en français même en arabe. Ces deux champs corrigent les deux.
+//
+// 4. `plantStatus` était projeté mais jamais utilisé. Il sert désormais
 //    à repérer les offres dont la plante n'est pas publiée : leur fiche
 //    /plant/<slug> répond 404 alors que l'offre reste visible dans la
 //    pépinière. Voir le commentaire sur HIDE_UNPUBLISHED_OFFERS.
@@ -89,6 +96,11 @@ const NURSERY_PROJECTION = `{
     "plantStatus": plant->status,
     "plantImage": coalesce(plant->image.asset->originalFilename, plant->imageFileName),
     "plantImageUrl": plant->image.asset->url,
+    "plantHero": {
+      "fr": plant->content.fr.heroDescription,
+      "ar": plant->content.ar.heroDescription,
+      "en": plant->content.en.heroDescription
+    },
     price,
     inStock,
     size,
