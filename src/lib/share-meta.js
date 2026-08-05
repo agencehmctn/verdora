@@ -8,12 +8,29 @@
 //
 //   Pinterest  → reçoit tout dans l'URL de partage (media=, description=)
 //                Le client suffit donc, c'est pourquoi ça marchait déjà.
+//                MAIS il TÉLÉCHARGE ensuite l'image côté serveur pour
+//                fabriquer le pin — d'où la contrainte de format.
 //   Facebook   → ne reçoit que `u=` puis CRAWLE la page. Il n'exécute
 //                pas le JS : la lightbox n'existe pas pour lui, il lit
 //                uniquement les balises og: rendues côté serveur.
 //
 // D'où les routes /p/[plantId] et /a/[accId] : elles donnent au crawler
 // une vraie page HTML dont les og: parlent du PRODUIT.
+//
+// ── TROIS RÈGLES APPRISES À LA DURE ──────────────────────────
+// 1. Une page en 404 ne produit AUCUN aperçu, quelles que soient les
+//    balises. Trois filtres peuvent renvoyer 404 sans rien casser de
+//    visible dans le Studio :
+//      · plant.status  != "published"   (getPlantBySlug)
+//      · nursery.published != true      (getNurseryById)
+//      · offre ou accessoire introuvable dans le stock projeté
+//    TOUJOURS vérifier le statut avant de soupçonner les balises.
+// 2. `absolute()` rend l'URL absolue mais NE CHANGE PAS le format.
+//    Pour les og:, passer par `shareImage()` — les deux sont nécessaires
+//    et ne font pas le même travail.
+// 3. Le WebP casse Pinterest, qui télécharge l'image pour créer le pin.
+//    Le CDN Sanity convertit en JPEG à la volée ; une photo locale
+//    /public/images/*.webp, non.
 // ─────────────────────────────────────────────────────────────
 
 import { products } from "@/lib/collection";
@@ -25,20 +42,75 @@ export const LOCALES = ["fr", "ar", "en"];
 export const OG_LOCALE = { fr: "fr_TN", ar: "ar_TN", en: "en_US" };
 export const ACC_KEYS = ["pot", "soil", "fertilizer", "tool", "other"];
 
-const FALLBACK_IMG = "/images/lavender.webp";
+/* Image de marque — PNG, donc lisible par tous les crawlers.
+   Remplace l'ancien FALLBACK_IMG (/images/lavender.webp), qui faisait
+   passer toutes les offres sans photo pour le même produit ET restait
+   inexploitable par Pinterest. */
+export const BRAND_IMAGE = `${SITE_URL}/og-image.png`;
 
 /* Facebook comme Pinterest REFUSENT les chemins relatifs : toute image
-   et toute URL partagée passe par ici. */
+   et toute URL partagée passe par ici.
+   Ne suffit PAS pour les og: — voir shareImage() ci-dessous. */
 export const absolute = (u) => {
   if (!u) return "";
   if (/^https?:\/\//i.test(u)) return u;
   return `${SITE_URL}${u.startsWith("/") ? "" : "/"}${u}`;
 };
 
+/* ── Image de PARTAGE ─────────────────────────────────────────
+   1200×630 : format de carte attendu par Facebook, Pinterest, Twitter.
+   Déclarer width/height dans openGraph.images évite au crawler de
+   télécharger le fichier pour choisir son format d'affichage — sans ça,
+   un délai dépassé le fait retomber sur l'aperçu texte seul. */
+
+const SHARE_FIT = {
+  // Photo de produit : recadrage plein cadre.
+  photo: "w=1200&h=630&fit=crop&q=80",
+  // Logo de pépinière : souvent carré ou transparent. Recadrer le
+  // décapiterait — on remplit avec un fond crème.
+  logo: "w=1200&h=630&fit=fill&bg=F5F3EC&q=80",
+};
+
+/* Prend une source ou un tableau de sources, renvoie la première qui
+   soit un asset Sanity (donc convertible en JPEG), sinon l'image de
+   marque. Ne renvoie JAMAIS de chaîne vide : une carte au visuel
+   générique vaut mieux qu'une carte sans image.
+
+   ⚠️ Les plantes de lib/collection.js n'ont que des photos LOCALES
+   (/public/images/*.webp) : elles retomberont toutes sur BRAND_IMAGE.
+   Pour avoir les vraies photos dans les partages, il faut charger les
+   images comme assets Sanity, ou générer des JPEG dans /public/og/. */
+export const shareImage = (sources, mode = "photo") => {
+  for (const raw of [].concat(sources)) {
+    if (typeof raw === "string" && raw.includes("cdn.sanity.io")) {
+      return `${raw}?${SHARE_FIT[mode] || SHARE_FIT.photo}&fm=jpg`;
+    }
+  }
+  return BRAND_IMAGE;
+};
+
+/* Bloc openGraph.images prêt à l'emploi — évite d'oublier les
+   dimensions d'une route à l'autre. */
+export const ogImages = (image, alt) => [
+  {
+    url: image,
+    width: 1200,
+    height: 630,
+    alt: alt || SITE_NAME,
+    type: image.endsWith(".png") ? "image/png" : "image/jpeg",
+  },
+];
+
 /* ── Résolution d'une offre ──
    Même jointure stock ↔ collection que dans NurseryDetail. Dupliquer
    cette cascade, c'est se retrouver avec une photo dans la carte et une
-   autre dans l'aperçu Facebook. */
+   autre dans l'aperçu Facebook.
+
+   `nursery.stock` n'est PAS un champ du schéma Sanity : il est
+   reconstruit par NURSERY_PROJECTION dans lib/nurseries-data.js, à
+   partir des documents `offer` qui référencent la pépinière. Chaque
+   entrée porte plantId (= slug de la plante), plantName, plantImageUrl
+   et offerImageUrl. Ne pas chercher `stock` dans sanity/schemas/. */
 export function resolveOffer(nursery, plantId) {
   const s = (nursery?.stock || []).find(
     (x) => String(x.plantId) === String(plantId)
@@ -62,12 +134,31 @@ export function resolveAccessory(nursery, accId) {
   return a ? { ...a, inStock: a.inStock ?? true } : null;
 }
 
-/* Source d'image d'une offre — même cascade dans la carte, la lightbox
-   et les og:. */
+/* Sources d'image d'une offre, par ordre de préférence. Renvoie un
+   TABLEAU : shareImage() y cherche le premier asset Sanity.
+   L'ancien offerImg() s'arrêtait à la première valeur non vide, même
+   inexploitable par les crawlers — un offerImageUrl absent laissait
+   passer le WebP local avant d'avoir regardé plant.imageUrl. */
+export const offerImgSources = (offer) => [
+  offer?.offerImageUrl,
+  offer?.plant?.imageUrl,
+  offer?.plant?.image ? `/images/${offer.plant.image}.webp` : null,
+];
+
+/* Sources d'image d'un accessoire, avec repli sur le visuel de la
+   pépinière : un accessoire sans photo vaut mieux avec un aperçu de
+   marque qu'avec un carré vide. */
+export const accessoryImgSources = (acc, nursery) => [
+  acc?.imageUrl,
+  nursery?.imageUrl,
+  nursery?.image ? `/images/${nursery.image}.webp` : null,
+];
+
+/* Image d'AFFICHAGE (cartes, lightbox) : la vraie photo quel que soit
+   son format, le navigateur lit le WebP sans difficulté.
+   NE PAS utiliser pour les og: — passer par shareImage(). */
 export const offerImg = (offer) =>
-  offer.offerImageUrl ||
-  offer.plant.imageUrl ||
-  (offer.plant.image ? `/images/${offer.plant.image}.webp` : FALLBACK_IMG);
+  offerImgSources(offer).find(Boolean) || BRAND_IMAGE;
 
 /* ── Texte indexé par Pinterest ──
    Ce sont les mots qu'on tape pour chercher, pas une phrase de marque.
@@ -96,3 +187,10 @@ export function pinDescription({
    lightbox ne correspond à aucune page crawlable. */
 export const productPath = (locale, nurseryId, kind, id) =>
   `/${locale}/marketplace/${nurseryId}/${kind === "acc" ? "a" : "p"}/${id}`;
+
+/* Bloc `robots` identique sur toutes les fiches produit. */
+export const PRODUCT_ROBOTS = {
+  index: true,
+  follow: true,
+  googleBot: { index: true, follow: true, "max-image-preview": "large" },
+};

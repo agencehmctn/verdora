@@ -3,12 +3,24 @@
 // Fiche pépinière. Les og: décrivent LA PÉPINIÈRE — les produits ont
 // leurs propres routes (/p/:plantId, /a/:accId).
 //
-// Ajouts par rapport à la version précédente :
-//   · `openGraph.images` — sans balise explicite, Facebook attrapait la
-//     première image venue de la page (souvent le logo du header).
-//   · `openGraph.url` + `metadataBase` — sans base absolue, une image en
-//     chemin relatif est ignorée par Facebook comme par Pinterest.
-//   · nom et description dans la langue active.
+// ── CORRECTIONS PARTAGE SOCIAL ────────────────────────────────────────
+// · L'image passe par `shareImage(..., "logo")` au lieu d'`absolute()`.
+//   `absolute()` rend l'URL absolue mais laisse le WebP intact ; or
+//   Pinterest télécharge l'image côté serveur pour créer le pin, et un
+//   WebP donne un pin sans visuel.
+// · Mode "logo" et non "photo" : un logo de pépinière est souvent carré
+//   ou transparent. Recadrer en 1200×630 (`fit=crop`) le décapiterait —
+//   on remplit avec un fond crème (`fit=fill`).
+// · `ogImages()` déclare width/height/type. Sans les dimensions, le
+//   crawler doit télécharger le fichier pour choisir son format de
+//   carte ; s'il traîne ou échoue, il retombe sur l'aperçu texte seul.
+// · Les `...(image && { images })` disparaissent : shareImage() ne
+//   renvoie jamais de valeur vide, elle retombe sur BRAND_IMAGE.
+//
+// ⚠️ Une pépinière avec `published != true` renvoie 404 (getNurseryById).
+//    Aucun réseau social ne construit d'aperçu sur une 404 : si un
+//    partage sort vide, VÉRIFIER LA PUBLICATION DANS LE STUDIO avant de
+//    chercher un bug dans les balises.
 
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -21,7 +33,9 @@ import {
   SITE_NAME,
   LOCALES,
   OG_LOCALE,
-  absolute,
+  shareImage,
+  ogImages,
+  PRODUCT_ROBOTS,
 } from "@/lib/share-meta";
 
 export const dynamic = "force-dynamic";
@@ -47,10 +61,7 @@ export async function generateMetadata({ params }) {
       : `${name}${city ? ` à ${city}` : ""} — pépinière sur Verdora.`)
   ).slice(0, 200);
 
-  const image = absolute(
-    nursery.imageUrl ||
-      (nursery.image ? `/images/${nursery.image}.webp` : "")
-  );
+  const image = shareImage(nursery.imageUrl, "logo");
   const title = `${name} · ${SITE_NAME}`;
 
   return {
@@ -73,19 +84,15 @@ export async function generateMetadata({ params }) {
       alternateLocale: LOCALES.filter((l) => l !== locale).map(
         (l) => OG_LOCALE[l]
       ),
-      ...(image && { images: [{ url: image, alt: name }] }),
+      images: ogImages(image, name),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(image && { images: [image] }),
+      images: [image],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large" },
-    },
+    robots: PRODUCT_ROBOTS,
   };
 }
 

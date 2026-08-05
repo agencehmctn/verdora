@@ -12,12 +12,44 @@
 // `name`   : nom français (source du slug, du tri et du preview Studio).
 // `nameAr` : nom arabe, affiché à la place de `name` quand locale === "ar".
 //            Peut être absent — les composants font le repli sur `name`.
+//
+// ── CORRECTIONS PARTAGE SOCIAL ────────────────────────────────────────
+// 1. `shareImage` : URL absolue en JPEG 1200×630 pour les balises og:.
+//    Les crawlers Facebook et surtout Pinterest gèrent mal le WebP —
+//    Pinterest télécharge l'image côté serveur pour créer le pin, et
+//    un WebP produit un pin sans visuel. Le CDN Sanity convertit à la
+//    volée via `fm=jpg`. Vaut `null` quand la photo n'est pas un asset
+//    Sanity : la page retombe alors sur l'image de marque.
+//    NE PAS remplacer par `imageUrl` dans les og: en croyant simplifier.
+//
+// 2. `image` renvoyait `originalFilename`, qui inclut l'extension
+//    (« Euphorbia.webp »). Les composants reconstruisent ensuite
+//    `/images/${plant.image}.webp` → « Euphorbia.webp.webp ».
+//    Le bug restait invisible tant qu'`imageUrl` était rempli.
+//    `stripExt()` normalise : `image` est TOUJOURS un nom sans extension.
 
 import { sanityRead } from "./sanity";
 
 // Langues gérées + langue de repli.
 const LOCALES = ["fr", "ar", "en"];
 const FALLBACK = "fr";
+
+// Transformation CDN Sanity appliquée aux images de partage.
+// 1200×630 = format de carte attendu par Facebook, Pinterest et Twitter.
+const SHARE_PARAMS = "w=1200&h=630&fit=crop&fm=jpg&q=80";
+
+// `originalFilename` inclut l'extension, `imageFileName` ne devrait pas
+// en avoir — on normalise les deux vers un nom nu.
+const stripExt = (f) =>
+  typeof f === "string" ? f.replace(/\.(webp|jpe?g|png|avif|gif)$/i, "") : f;
+
+// URL de partage : uniquement pour les assets Sanity (le CDN sait
+// convertir). Une photo locale /public/images/*.webp ne peut pas être
+// transformée ici — on renvoie null et la page utilise son repli.
+const shareImageFor = (imageUrl) =>
+  typeof imageUrl === "string" && imageUrl.includes("cdn.sanity.io")
+    ? `${imageUrl}?${SHARE_PARAMS}`
+    : null;
 
 // Fusionne la branche traduite avec le français :
 // chaque champ vide/absent dans la traduction retombe sur le FR.
@@ -37,9 +69,12 @@ function mergeContent(fr, loc) {
 // Garde-fou commun : certaines plantes créées par des pépinières peuvent
 // ne pas avoir light/watering/care. On met des valeurs neutres pour que
 // les filtres ne plantent pas (plant.light.level lu côté composant).
+// Normalise aussi `image` et calcule `shareImage`.
 function withDefaults(p) {
   return {
     ...p,
+    image: stripExt(p.image),
+    shareImage: shareImageFor(p.imageUrl),
     light: p.light || { level: "medium", labelKey: "" },
     watering: p.watering || { level: "medium", labelKey: "" },
     care: p.care || { level: "easy" },
@@ -94,6 +129,11 @@ export async function getRecentPlants(limit = 8) {
 //
 // locale : "fr" | "ar" | "en" (défaut "fr"). La carte de contenu renvoyée
 // est déjà aplatie : le composant lit plant.content.heroDescription, etc.
+//
+// Renvoie null si la plante n'est pas en status "published" — c'est ce
+// qui déclenche le notFound() de la page. Une fiche "pending" existe donc
+// dans le Studio mais renvoie 404 en ligne : les crawlers sociaux ne
+// peuvent alors construire aucun aperçu.
 export async function getPlantBySlug(slug, locale = FALLBACK) {
   const lang = LOCALES.includes(locale) ? locale : FALLBACK;
 
@@ -115,6 +155,8 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
   );
   if (!plant) return null;
 
+  plant.image = stripExt(plant.image);
+  plant.shareImage = shareImageFor(plant.imageUrl);
   plant.light = plant.light || { level: "medium", labelKey: "" };
   plant.watering = plant.watering || { level: "medium", labelKey: "" };
   plant.care = plant.care || { level: "easy" };

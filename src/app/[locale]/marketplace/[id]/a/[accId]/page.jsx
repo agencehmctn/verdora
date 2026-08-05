@@ -4,6 +4,25 @@
 // Un accessoire n'a pas de fiche produit dans la collection : sans cette
 // route, il n'existe aucune URL crawlable qui le décrive, et Facebook
 // retombait forcément sur le logo de la pépinière.
+//
+// ── CORRECTIONS PARTAGE SOCIAL ────────────────────────────────────────
+// · L'image passe par `shareImage(accessoryImgSources(...))` au lieu
+//   d'`absolute()`. `absolute()` rend l'URL absolue mais laisse le WebP
+//   intact ; Pinterest télécharge l'image côté serveur pour créer le pin,
+//   et un WebP donne un pin sans visuel.
+// · `accessoryImgSources()` garde la cascade accessoire → pépinière et
+//   la centralise dans share-meta : la carte, la lightbox et les og:
+//   piochent dans la même liste, dans le même ordre.
+// · `ogImages()` déclare width/height/type. Sans les dimensions, le
+//   crawler doit télécharger le fichier pour choisir son format de
+//   carte ; s'il traîne ou échoue, il retombe sur l'aperçu texte seul.
+// · Les `...(image && { images })` disparaissent : shareImage() ne
+//   renvoie jamais de valeur vide, elle retombe sur BRAND_IMAGE.
+//
+// ⚠️ Deux 404 possibles, aucun n'est un bug de balises :
+//    · pépinière non publiée      → getNurseryById renvoie null
+//    · accessoire introuvable     → resolveAccessory renvoie null
+//    Un réseau social ne construit aucun aperçu sur une 404.
 
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -19,7 +38,11 @@ import {
   ACC_KEYS,
   absolute,
   resolveAccessory,
+  accessoryImgSources,
+  shareImage,
+  ogImages,
   pinDescription,
+  PRODUCT_ROBOTS,
 } from "@/lib/share-meta";
 
 export const dynamic = "force-dynamic";
@@ -59,13 +82,9 @@ export async function generateMetadata({ params }) {
 
   const url = `${SITE_URL}/${locale}/marketplace/${id}/a/${accId}`;
 
-  // Repli sur le visuel de la pépinière : un accessoire sans photo vaut
-  // mieux avec un aperçu de marque qu'avec un carré vide.
-  const image = absolute(
-    acc.imageUrl ||
-      nursery.imageUrl ||
-      (nursery.image ? `/images/${nursery.image}.webp` : "")
-  );
+  // Cascade accessoire → pépinière : un accessoire sans photo vaut mieux
+  // avec un aperçu de marque qu'avec un carré vide.
+  const image = shareImage(accessoryImgSources(acc, nursery));
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -87,19 +106,15 @@ export async function generateMetadata({ params }) {
       alternateLocale: LOCALES.filter((l) => l !== locale).map(
         (l) => OG_LOCALE[l]
       ),
-      ...(image && { images: [{ url: image, alt: acc.name }] }),
+      images: ogImages(image, acc.name),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(image && { images: [image] }),
+      images: [image],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large" },
-    },
+    robots: PRODUCT_ROBOTS,
   };
 }
 
@@ -115,11 +130,22 @@ export default async function NurseryAccessoryPage({ params }) {
   const t = await getTranslations({ locale, namespace: "Marketplace" });
   const nurseryName = locale === "ar" ? nursery.nameAr : nursery.name;
 
+  // JSON-LD : deux images, celle de partage puis la photo réelle.
+  // Google lit le WebP sans difficulté, et Pinterest pioche dans cette
+  // liste quand og:image ne lui convient pas.
+  const images = [
+    ...new Set(
+      [shareImage(accessoryImgSources(acc, nursery)), absolute(acc.imageUrl)].filter(
+        Boolean
+      )
+    ),
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: acc.name,
-    ...(acc.imageUrl && { image: [absolute(acc.imageUrl)] }),
+    image: images,
     description: acc.description || undefined,
     category: accLabel(t, acc.category),
     url: `${SITE_URL}/${locale}/marketplace/${id}/a/${accId}`,
