@@ -7,11 +7,19 @@
 // pépinière. Ajouter une plante d'une autre pépinière demande
 // d'abord à vider le panier (géré dans AddToCartButton).
 //
+// ⚠️ Identité d'une ligne : `lineId`, JAMAIS `plantId`.
+//    Une même plante peut être vendue en plusieurs offres par la même
+//    pépinière — pot 20 cm à 35 DT et pot 40 cm à 80 DT. Avec `plantId`
+//    en clé, ajouter le 40 cm incrémentait la quantité du 20 cm : le
+//    client commandait un grand sujet et payait le prix du petit.
+//    `lineId` vaut l'_id de l'offre Sanity quand il existe, sinon
+//    `plantId::taille`.
+//
 // Forme du state :
 //   {
 //     nurseryId: string|null,
 //     nursery:   { id, name, nameAr, whatsapp } | null,  // infos minimales
-//     items: [{ plantId, name, price, image, imageUrl, size, qty }]
+//     items: [{ lineId, plantId, name, price, image, imageUrl, size, qty }]
 //   }
 //
 // On stocke `nursery` directement dans le panier pour ne PAS dépendre
@@ -32,6 +40,22 @@ const STORAGE_KEY = "tn-plant-cart";
 
 const emptyCart = { nurseryId: null, nursery: null, items: [] };
 
+// Clé d'une ligne. Le repli reconstruit la même valeur que celle posée à
+// l'ajout : les paniers déjà en localStorage, qui n'ont pas de `lineId`,
+// restent donc utilisables sans être vidés.
+const lineKey = (i) =>
+  i?.lineId ||
+  `${i?.plantId ?? ""}::${String(i?.size ?? "").trim().toLowerCase()}`;
+
+/* Cible d'une suppression / d'un changement de quantité.
+   On vise d'abord la ligne exacte. Si aucune ne correspond, on retombe
+   sur le plantId — c'est ce qu'envoient les écrans écrits avant l'ajout
+   du lineId, et leur intention était bien « retire cette plante ». */
+const matcher = (items, key) => {
+  const exact = items.some((i) => lineKey(i) === key);
+  return exact ? (i) => lineKey(i) === key : (i) => i.plantId === key;
+};
+
 export function CartProvider({ children }) {
   const [cart, setCart] = useState(emptyCart);
   const [hydrated, setHydrated] = useState(false);
@@ -43,11 +67,12 @@ export function CartProvider({ children }) {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.items)) {
-          // Normalise les anciens paniers qui n'avaient pas `nursery`
+          // Normalise les anciens paniers : ni `nursery`, ni `lineId`.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setCart({
             nurseryId: parsed.nurseryId ?? null,
             nursery: parsed.nursery ?? null,
-            items: parsed.items,
+            items: parsed.items.map((i) => ({ ...i, lineId: lineKey(i) })),
           });
         }
       }
@@ -87,12 +112,15 @@ export function CartProvider({ children }) {
             ? { nurseryId, nursery, items: [] }
             : prev;
 
-        const existing = base.items.find((i) => i.plantId === item.plantId);
+        const key = lineKey(item);
+        const line = { ...item, lineId: key };
+
+        const existing = base.items.some((i) => lineKey(i) === key);
         const items = existing
           ? base.items.map((i) =>
-              i.plantId === item.plantId ? { ...i, qty: i.qty + 1 } : i
+              lineKey(i) === key ? { ...i, qty: i.qty + 1 } : i
             )
-          : [...base.items, { ...item, qty: 1 }];
+          : [...base.items, { ...line, qty: 1 }];
 
         return {
           nurseryId,
@@ -105,26 +133,25 @@ export function CartProvider({ children }) {
     []
   );
 
-  const removeItem = useCallback((plantId) => {
+  // `key` : un lineId de préférence, un plantId accepté (cf. matcher).
+  const removeItem = useCallback((key) => {
     setCart((prev) => {
-      const items = prev.items.filter((i) => i.plantId !== plantId);
-      return items.length
-        ? { ...prev, items }
-        : emptyCart;
+      const hit = matcher(prev.items, key);
+      const items = prev.items.filter((i) => !hit(i));
+      return items.length ? { ...prev, items } : emptyCart;
     });
   }, []);
 
-  const setQty = useCallback((plantId, qty) => {
+  const setQty = useCallback((key, qty) => {
     setCart((prev) => {
+      const hit = matcher(prev.items, key);
       if (qty <= 0) {
-        const items = prev.items.filter((i) => i.plantId !== plantId);
+        const items = prev.items.filter((i) => !hit(i));
         return items.length ? { ...prev, items } : emptyCart;
       }
       return {
         ...prev,
-        items: prev.items.map((i) =>
-          i.plantId === plantId ? { ...i, qty } : i
-        ),
+        items: prev.items.map((i) => (hit(i) ? { ...i, qty } : i)),
       };
     });
   }, []);
@@ -144,7 +171,13 @@ export function CartProvider({ children }) {
     clear,
     count,
     total,
+    // Cette plante figure au panier, quelle que soit la taille.
     isInCart: (plantId) => cart.items.some((i) => i.plantId === plantId),
+    // CETTE offre précise figure au panier.
+    isLineInCart: (lineId) => cart.items.some((i) => lineKey(i) === lineId),
+    lineQty: (lineId) =>
+      cart.items.find((i) => lineKey(i) === lineId)?.qty ?? 0,
+    lineKey,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

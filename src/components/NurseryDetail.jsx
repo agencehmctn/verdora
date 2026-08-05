@@ -4,7 +4,7 @@
 //
 // Fiche pépinière + lightbox produit.
 //
-// ⚠️ Trois points de structure à ne pas défaire :
+// ⚠️ Quatre points de structure à ne pas défaire :
 //   1. TOUS les hooks vivent avant le retour « pépinière introuvable ».
 //      Avant, `useMemo(view)` était APRÈS ce retour : c'est un appel de
 //      hook conditionnel, qui ne pardonne pas dès qu'une même instance
@@ -17,6 +17,11 @@
 //      Les routes /p/ et /a/ rendent ces og: côté serveur.
 //   3. `initialItem` vient de ces routes : c'est ainsi que la lightbox
 //      s'ouvre déjà sur le bon produit quand on arrive par un lien partagé.
+//   4. Une offre s'identifie par `uid`, JAMAIS par `plantId`. Une même
+//      plante peut légitimement apparaître plusieurs fois dans le stock
+//      (pot 20 cm et pot 40 cm), et deux fiches fusionnées peuvent avoir
+//      apporté chacune leur offre. `plantId` en clé React provoquait
+//      « two children with the same key » et des cartes dupliquées.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -47,6 +52,17 @@ import { FaFacebook, FaInstagram } from "react-icons/fa";
 
 const ACC_KEYS = ["pot", "soil", "fertilizer", "tool", "other"];
 const FALLBACK_IMG = "/images/lavender.webp";
+
+/* Identité d'une offre. `offerId` (l'_id Sanity de l'offre) est la bonne
+   valeur ; le repli ne sert qu'aux stocks locaux et aux projections qui
+   ne l'exposent pas encore. Ce repli inclut l'index, donc il se décale si
+   l'ordre du stock change : un lien `?o=` partagé peut alors rouvrir la
+   mauvaise taille. Raison de plus pour exposer `"offerId": _id` dans la
+   projection de getNurseryById. */
+const offerUid = (s, i) =>
+  s.offerId ||
+  s._id ||
+  `${s.plantId}::${(s.size || "").trim().toLowerCase()}::${i}`;
 
 /* Retire le segment produit d'un chemin : /fr/marketplace/b1/p/42 →
    /fr/marketplace/b1. Sert à reconstruire l'URL quelle que soit la route
@@ -325,7 +341,9 @@ function ProductLightbox({
 
           {/* ── Partage ──
               `key={view.key}` : remonte les pastilles à chaque produit, ce
-              qui rejoue la cascade gsap et remet l'état « copié » à zéro. */}
+              qui rejoue la cascade gsap et remet l'état « copié » à zéro.
+              La clé est bâtie sur l'uid de l'offre, pas sur le plantId :
+              passer du pot 20 cm au pot 40 cm doit remonter le bloc. */}
           <div className="ndl__share">
             <span className="ndl__share-label">{labels.share}</span>
             <ShareButtons
@@ -375,7 +393,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
   // Joint chaque offre du stock a la fiche plante de la collection.
   const offers = useMemo(
     () =>
-      (nursery?.stock || []).map((s) => {
+      (nursery?.stock || []).map((s, i) => {
         const local = products.find((p) => p.id === s.plantId);
         const plant = local || {
           id: s.plantId,
@@ -383,10 +401,23 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
           image: s.plantImage,
           imageUrl: s.plantImageUrl,
         };
-        return { ...s, inStock: s.inStock ?? true, plant };
+        return { ...s, uid: offerUid(s, i), inStock: s.inStock ?? true, plant };
       }),
     [nursery]
   );
+
+  /* Plantes portées par PLUSIEURS offres — deux tailles, deux
+     conditionnements, ou un doublon hérité d'une fusion de fiches. Elles
+     seules ont besoin d'être départagées dans l'URL : pour toutes les
+     autres, /p/:plantId reste sans ambiguïté et les liens déjà partagés
+     restent intacts. */
+  const ambiguous = useMemo(() => {
+    const seen = new Map();
+    for (const o of offers) seen.set(o.plantId, (seen.get(o.plantId) || 0) + 1);
+    return new Set(
+      [...seen].filter(([, n]) => n > 1).map(([plantId]) => plantId)
+    );
+  }, [offers]);
 
   const accessories = useMemo(
     () =>
@@ -414,22 +445,34 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
      On écrit le CHEMIN de la route produit, pas un `?p=`. La barre
      d'adresse affiche donc en permanence l'URL qui sera partagée — celle
      dont le serveur sait rendre les og:.
+     `?o=` ne s'ajoute que pour départager deux offres d'une même plante.
+     Le serveur l'ignore : les og: restent ceux de la plante, c'est bien
+     elle qu'on partage. Seul le client s'en sert pour rouvrir la bonne
+     carte.
      replaceState et pas push : la lightbox n'est pas une navigation, on
      ne veut pas piéger le bouton « retour » dans la galerie. */
-  const syncUrl = useCallback((kind, id) => {
+  const syncUrl = useCallback((kind, id, uid = null) => {
     if (typeof window === "undefined") return;
     const base = stripItemSegment(window.location.pathname);
-    const next = id
-      ? `${base}/${kind === "acc" ? "a" : "p"}/${encodeURIComponent(id)}`
-      : base || "/";
-    window.history.replaceState(null, "", next);
+    if (!id) {
+      window.history.replaceState(null, "", base || "/");
+      return;
+    }
+    const path = `${base}/${kind === "acc" ? "a" : "p"}/${encodeURIComponent(id)}`;
+    window.history.replaceState(
+      null,
+      "",
+      uid ? `${path}?o=${encodeURIComponent(uid)}` : path
+    );
   }, []);
 
   const openAt = (kind, index) => (e) => {
     lastTrigger.current = e.currentTarget;
     setActive({ kind, index });
-    const id = kind === "acc" ? accessories[index]?.id : offers[index]?.plantId;
-    if (id) syncUrl(kind, id);
+    const item = kind === "acc" ? accessories[index] : offers[index];
+    const id = kind === "acc" ? item?.id : item?.plantId;
+    if (!id) return;
+    syncUrl(kind, id, kind === "plant" && ambiguous.has(id) ? item.uid : null);
   };
 
   const close = useCallback(() => {
@@ -439,9 +482,10 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
   }, [syncUrl]);
 
   /* ── Ouverture depuis un lien partagé ──
-     Deux sources, dans cet ordre :
+     Trois sources, dans cet ordre :
        1. `initialItem` — routes /p/:plantId et /a/:accId (cas normal) ;
-       2. `?p=` / `?a=` — anciens liens déjà partagés sur Facebook et
+       2. `?o=` — désigne l'offre exacte quand la plante en a plusieurs ;
+       3. `?p=` / `?a=` — anciens liens déjà partagés sur Facebook et
           Pinterest. Ne pas retirer ce repli : ces URLs circulent encore.
      Lecture directe de window.location plutôt que useSearchParams, qui
      imposerait une frontière <Suspense> au build sur les pages statiques. */
@@ -450,11 +494,11 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
     if (!offers.length && !accessories.length) return;
     openedOnce.current = true;
 
+    const sp = new URLSearchParams(window.location.search);
     let kind = initKind;
     let id = initId;
 
     if (!id) {
-      const sp = new URLSearchParams(window.location.search);
       const p = sp.get("p");
       const a = sp.get("a");
       kind = p ? "plant" : a ? "acc" : null;
@@ -463,16 +507,30 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
     if (!id) return;
 
     const list = kind === "acc" ? accessories : offers;
-    const i = list.findIndex(
-      (x) => String(kind === "acc" ? x.id : x.plantId) === String(id)
-    );
+
+    // L'offre exacte d'abord, la plante ensuite : sans `?o=`, on ouvre la
+    // première offre de la plante, ce qui reste un comportement correct.
+    const wantedUid = kind === "acc" ? null : sp.get("o");
+    let i = -1;
+    if (wantedUid) i = offers.findIndex((x) => String(x.uid) === wantedUid);
+    if (i < 0) {
+      i = list.findIndex(
+        (x) => String(kind === "acc" ? x.id : x.plantId) === String(id)
+      );
+    }
+
     if (i >= 0) {
       setActive({ kind, index: i });
       // Aligne l'ancien `?p=` sur le chemin canonique : le lien recopié
       // depuis la barre d'adresse est alors le bon.
-      syncUrl(kind, id);
+      const item = list[i];
+      syncUrl(
+        kind,
+        id,
+        kind === "plant" && ambiguous.has(item.plantId) ? item.uid : null
+      );
     }
-  }, [offers, accessories, initKind, initId, syncUrl]);
+  }, [offers, accessories, ambiguous, initKind, initId, syncUrl]);
 
   // Libelle traduit d'une categorie d'accessoire ; on retombe sur la
   // valeur brute si Sanity envoie une categorie hors liste.
@@ -502,7 +560,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
     if (active.kind === "plant") {
       const o = activeItem;
       return {
-        key: `p-${o.plantId}`,
+        key: `p-${o.uid}`,
         name: o.plant.name,
         eyebrow: t("plantsTitle"),
         sub: o.size || null,
@@ -520,9 +578,18 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
            Chemin de la route produit : c'est CE lien que Facebook va
            crawler, et il y trouvera les og: de la plante. Le titre part
            dans og:title côté serveur ET dans `title` ici, pour le partage
-           natif mobile (navigator.share). */
+           natif mobile (navigator.share).
+           La taille entre dans le titre quand la plante a plusieurs
+           offres : « Monstera · 20 cm · Pépinière X » plutôt que deux
+           partages rigoureusement identiques. */
         shareUrl: productPath(locale, nursery.id, "plant", o.plantId),
-        shareTitle: `${o.plant.name} · ${nurseryName}`,
+        shareTitle: [
+          o.plant.name,
+          ambiguous.has(o.plantId) && o.size ? o.size : null,
+          nurseryName,
+        ]
+          .filter(Boolean)
+          .join(" · "),
         shareDescription: pinDescription({
           name: o.plant.name,
           price: o.price,
@@ -568,7 +635,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
       }),
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, activeItem, isAr, locale, nursery, nurseryMini, accLabel, t]);
+  }, [active, activeItem, isAr, locale, nursery, nurseryMini, accLabel, ambiguous, t]);
 
   const step = (dir) => () =>
     setActive((cur) => {
@@ -578,8 +645,15 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
       const index = (cur.index + dir + len) % len;
       // L'URL suit la navigation clavier / flèches, sinon on partage
       // toujours le premier produit ouvert.
-      const id = cur.kind === "acc" ? list[index]?.id : list[index]?.plantId;
-      if (id) syncUrl(cur.kind, id);
+      const item = list[index];
+      const id = cur.kind === "acc" ? item?.id : item?.plantId;
+      if (id) {
+        syncUrl(
+          cur.kind,
+          id,
+          cur.kind === "plant" && ambiguous.has(id) ? item.uid : null
+        );
+      }
       return { ...cur, index };
     });
 
@@ -811,7 +885,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
               <div className="nd-collection">
                 {offers.map((offer, i) => (
                   <article
-                    key={offer.plantId}
+                    key={offer.uid}
                     className={
                       offer.inStock ? "nd-item" : "nd-item nd-item--out"
                     }
@@ -820,11 +894,13 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
                       type="button"
                       className="nd-item__plate"
                       onClick={openAt("plant", i)}
-                      aria-label={`${offer.plant.name} — ${tx(
-                        "openPreview",
-                        "Agrandir la photo",
-                        "تكبير الصورة"
-                      )}`}
+                      aria-label={[
+                        offer.plant.name,
+                        offer.size,
+                        tx("openPreview", "Agrandir la photo", "تكبير الصورة"),
+                      ]
+                        .filter(Boolean)
+                        .join(" — ")}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img

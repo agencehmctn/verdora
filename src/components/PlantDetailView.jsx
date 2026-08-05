@@ -299,7 +299,12 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                               </span>
                               {s.size && <span className="block text-xs text-on-surface-variant mt-0.5">{s.size}</span>}
                             </div>
-                            <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-primary group-hover:bg-on-tertiary-container group-hover:text-white transition-colors">
+                            {/* Pastille d'affordance, pas un bouton : elle reste
+                                claire dans les deux états. La carte signale déjà
+                                le survol (bordure, ombre, translation) — un cercle
+                                qui bascule au vert foncé en plus alourdissait le
+                                mouvement. */}
+                            <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-on-tertiary-container/10 text-on-tertiary-container ring-1 ring-on-tertiary-container/20 group-hover:bg-on-tertiary-container/20 group-hover:ring-on-tertiary-container/40 transition-colors">
                               <ArrowLeft size={16} className={isRtl ? "" : "rotate-180"} />
                             </span>
                           </div>

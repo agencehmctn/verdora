@@ -1,6 +1,8 @@
 // src/app/[locale]/dashboard/collection/page.jsx
-// Admin : gérer les plantes (créer, modifier, retirer/publier, supprimer).
-// Affiche TOUTES les plantes (published + pending) pour pouvoir agir.
+// Admin : gérer les plantes (créer, modifier, retirer/publier, fusionner,
+// supprimer). Affiche TOUTES les plantes actives (published + pending).
+// Les fiches fusionnées (status "merged") sont exclues : elles n'existent
+// plus que comme trace dans le Studio.
 
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -21,16 +23,21 @@ export default async function AdminCollectionPage({ params }) {
   if (!session?.user) redirect(`/${locale}/login?callbackUrl=/dashboard/collection`);
   if (session.user.role !== "admin") redirect(`/${locale}/dashboard`);
 
-  // Toutes les plantes (publiées + retirées), pour gestion.
+  // Toutes les plantes actives (publiées + retirées), pour gestion.
+  // `offersCount` sert à la fusion : c'est le nombre d'offres de pépinières
+  // qui décide laquelle des deux fiches mérite d'être conservée.
   const plants = await sanityReadFresh.fetch(
-    `*[_type == "plant"] | order(status asc, name asc){
+    `*[_type == "plant" && status != "merged"] | order(status asc, name asc){
       _id,
       name,
+      nameAr,
       category,
       status,
       "slug": slug.current,
       "image": coalesce(image.asset->originalFilename, imageFileName),
-      "imageUrl": image.asset->url
+      "imageUrl": image.asset->url,
+      "offersCount": count(*[_type == "offer" && plant._ref == ^._id]),
+      "createdBy": createdByNursery->name
     }`
   );
 

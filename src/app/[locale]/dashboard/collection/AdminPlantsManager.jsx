@@ -1,9 +1,10 @@
 "use client";
 
 // src/app/[locale]/dashboard/collection/AdminPlantsManager.jsx
-// Liste éditable des plantes (admin) : recherche, modifier TOUS les champs
-// (base + nom arabe + entretien + contenu éditorial FR + photo), basculer
-// publié/retiré, supprimer. Tout via la route admin /api/admin/plants/update.
+// Liste éditable des plantes (admin) : recherche, détection des doublons,
+// fusion, modifier TOUS les champs (base + nom arabe + entretien + contenu
+// éditorial FR + photo), basculer publié/retiré, supprimer. Tout via la
+// route admin /api/admin/plants/update, sauf la fusion (/merge).
 // Les origines viennent de ./origins.js (source unique, partagée avec le
 // formulaire de création). withCurrentOrigin conserve une origine absente de
 // la liste au lieu de la vider silencieusement.
@@ -11,9 +12,10 @@
 import { useState, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Pencil, Trash2, Check, X, Eye, EyeOff, ImagePlus, Loader2, Search,
+  Pencil, Trash2, Check, X, Eye, EyeOff, ImagePlus, Loader2, Search, Copy, Store,
 } from "lucide-react";
 import { withCurrentOrigin } from "./origins";
+import MergePlantsDialog from "./MergePlantsDialog";
 
 const MAX_BYTES = 1 * 1024 * 1024;
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
@@ -37,7 +39,27 @@ const FR_FIELDS = [
   "quote", "tip1Title", "tip1Body", "tip2Title", "tip2Body", "tip3Title", "tip3Body",
 ];
 
-function PlantRow({ plant }) {
+/* ── Détection des doublons ──────────────────────────────────────────
+   Une pépinière ne saisit jamais le nom exactement comme toi : « Monstera
+   Deliciosa », « monstera deliciosa », « Monstera deliciosa (grand pot) ».
+   La signature retenue = les DEUX premiers mots significatifs, sans
+   accents, triés. Ça rapproche ces trois-là sans confondre Monstera
+   deliciosa et Monstera adansonii, qui sont deux plantes différentes. */
+const STOP = new Set(["de", "du", "la", "le", "les", "des", "plante", "et", "a"]);
+
+function dupKey(name = "") {
+  const words = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 1 && !STOP.has(w));
+  if (!words.length) return "";
+  return words.slice(0, 2).sort().join(" ");
+}
+
+function PlantRow({ plant, suspect }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -252,6 +274,7 @@ function PlantRow({ plant }) {
                   <option value="">— Catégorie —</option>
                   <option value="indoor">Intérieur</option>
                   <option value="outdoor">Extérieur</option>
+                  <option value="edible">Potager / Fruitier</option>
                 </select>
 
                 <select value={status} onChange={(e) => setStatus(e.target.value)} className="border border-outline-variant px-3 py-2 text-sm bg-white">
@@ -390,7 +413,7 @@ function PlantRow({ plant }) {
 
   // ── Ligne compacte ──
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-4">
+    <div className={`flex items-center justify-between gap-4 px-5 py-4 ${suspect ? "border-l-2 border-amber-500" : ""}`}>
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-11 h-11 rounded-lg overflow-hidden bg-surface-container-low border border-outline-variant shrink-0">
           {(plant.imageUrl || plant.image) && (
@@ -416,9 +439,16 @@ function PlantRow({ plant }) {
             )}
           </p>
           <p className="text-xs text-on-surface-variant">
-            {plant.category === "indoor" ? "Intérieur" : plant.category === "outdoor" ? "Extérieur" : "—"}
+            {plant.category === "indoor" ? "Intérieur" : plant.category === "outdoor" ? "Extérieur" : plant.category === "edible" ? "Potager" : "—"}
+            {plant.offersCount > 0 && (
+              <span className="ml-2 inline-flex items-center gap-1">
+                <Store size={11} /> {plant.offersCount}
+              </span>
+            )}
+            {plant.createdBy && <span className="ml-2">· {plant.createdBy}</span>}
             {!plant.nameAr && <span className="ml-2 text-amber-700">· nom AR manquant</span>}
             {plant.status === "pending" && <span className="ml-2 text-amber-700">· retiré</span>}
+            {suspect && <span className="ml-2 text-amber-700">· doublon probable</span>}
           </p>
         </div>
       </div>
@@ -427,6 +457,7 @@ function PlantRow({ plant }) {
         <button type="button" disabled={busy} onClick={quickToggleStatus} title={plant.status === "published" ? "Retirer du public" : "Publier"} className="inline-flex items-center justify-center w-9 h-9 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50">
           {plant.status === "published" ? <Eye size={15} /> : <EyeOff size={15} />}
         </button>
+        <MergePlantsDialog compact source={plant} />
         <button type="button" onClick={openEdit} title="Modifier" className="inline-flex items-center justify-center w-9 h-9 border border-outline-variant text-on-surface-variant hover:bg-surface-container-low">
           <Pencil size={14} />
         </button>
@@ -458,23 +489,49 @@ function ConfirmDelete({ onConfirm, busy }) {
 
 export default function AdminPlantsManager({ plants }) {
   const [query, setQuery] = useState("");
+  const [onlyDuplicates, setOnlyDuplicates] = useState(false);
+
+  // Ids des plantes qui partagent leur signature avec au moins une autre.
+  const suspects = useMemo(() => {
+    const groups = new Map();
+    for (const p of plants || []) {
+      const key = dupKey(p.name);
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p._id);
+    }
+    const ids = new Set();
+    for (const list of groups.values()) {
+      if (list.length > 1) list.forEach((id) => ids.add(id));
+    }
+    return ids;
+  }, [plants]);
 
   const filtered = useMemo(() => {
+    const base = onlyDuplicates
+      ? (plants || []).filter((p) => suspects.has(p._id))
+      : plants || [];
+
     const raw = query.trim();
     const q = raw.toLowerCase();
-    if (!q) return plants || [];
-    return (plants || []).filter((p) =>
+    if (!q) {
+      // En vue doublons, on regroupe les fiches jumelles côte à côte.
+      return onlyDuplicates
+        ? [...base].sort((a, b) => dupKey(a.name).localeCompare(dupKey(b.name)))
+        : base;
+    }
+    return base.filter((p) =>
       p.name?.toLowerCase().includes(q) ||
       p.nameAr?.includes(raw) ||
       p.slug?.toLowerCase().includes(q) ||
       p.category?.toLowerCase().includes(q)
     );
-  }, [plants, query]);
+  }, [plants, query, onlyDuplicates, suspects]);
 
   return (
     <div>
       {/* Barre de recherche */}
-      <div className="relative mb-5">
+      <div className="relative mb-3">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" />
         <input
           type="text"
@@ -485,6 +542,33 @@ export default function AdminPlantsManager({ plants }) {
         />
       </div>
 
+      {/* Filtre doublons */}
+      {suspects.size > 0 && (
+        <button
+          type="button"
+          onClick={() => setOnlyDuplicates((v) => !v)}
+          aria-pressed={onlyDuplicates}
+          className={
+            "inline-flex items-center gap-2 px-3 py-2 mb-5 text-[11px] uppercase tracking-[0.14em] border transition-colors " +
+            (onlyDuplicates
+              ? "bg-amber-600 text-white border-amber-600"
+              : "border-amber-300 text-amber-700 hover:bg-amber-50")
+          }
+        >
+          <Copy size={13} />
+          {onlyDuplicates
+            ? "Voir toute la collection"
+            : `${suspects.size} doublon${suspects.size > 1 ? "s" : ""} probable${suspects.size > 1 ? "s" : ""}`}
+        </button>
+      )}
+
+      {onlyDuplicates && (
+        <p className="text-xs text-on-surface-variant mb-4 -mt-2">
+          Fiches dont les deux premiers mots du nom se recoupent. À vérifier une
+          par une : ce sont des candidates, pas une certitude.
+        </p>
+      )}
+
       {!filtered.length ? (
         <p className="text-on-surface-variant py-12">
           {query ? "Aucune plante ne correspond." : "Aucune plante."}
@@ -492,7 +576,7 @@ export default function AdminPlantsManager({ plants }) {
       ) : (
         <div className="border border-outline-variant bg-white divide-y divide-outline-variant/50">
           {filtered.map((p) => (
-            <PlantRow key={p._id} plant={p} />
+            <PlantRow key={p._id} plant={p} suspect={suspects.has(p._id)} />
           ))}
         </div>
       )}
