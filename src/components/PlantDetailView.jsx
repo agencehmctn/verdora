@@ -20,7 +20,11 @@ import ShareButtons from "@/components/ShareButtons";
 import { Link } from "@/i18n/navigation";
 import { useFavorites } from "@/context/FavoritesContext";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://verdora.tn";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.verdora.tn";
+
+// Image de marque, PNG : lisible par tous les crawlers, jamais vide.
+const BRAND_IMAGE = `${SITE_URL}/og-image.png`;
 
 const imgSrc = (p) =>
   p.imageUrl || (p.image ? `/images/${p.image}.webp` : "/images/placeholder.webp");
@@ -62,8 +66,17 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
      sinon « · Verdora » se retrouve au milieu du pin. */
   const shareUrl = `${SITE_URL}/${locale}/plant/${plant.id}`;
 
-  const rawImg = imgSrc(plant);
-  const shareImage = rawImg.startsWith("http") ? rawImg : `${SITE_URL}${rawImg}`;
+  /* Image de PARTAGE — NE PAS utiliser imgSrc() ici.
+     imgSrc() renvoie l'image d'AFFICHAGE : asset Sanity brut, au format
+     et a la resolution d'upload (souvent WebP, plusieurs Mo). Pinterest
+     telecharge `media` cote serveur pour fabriquer le pin : sur ce
+     fichier-la il expire, et son front renvoie
+     « Unexpected token 'u', "upstream r"... is not valid JSON »
+     (= son propre 504 en texte brut, non parsable).
+     `plant.shareImage` est le JPEG 1200x630 calcule par getPlantBySlug
+     (CDN Sanity, fm=jpg). Vaut null si la photo n'est pas un asset
+     Sanity -> repli sur l'image de marque, jamais sur un WebP local. */
+  const shareImage = plant.shareImage || BRAND_IMAGE;
 
   const heroDescription = c.heroDescription || "";
 

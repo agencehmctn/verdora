@@ -44,46 +44,16 @@ import { Check, Link2, Share2 } from "lucide-react";
 import { gsap } from "gsap";
 import { useTranslations } from "next-intl";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://verdora.tn";
+// Hote CANONIQUE. Doit correspondre a celui reellement servi : l'apex
+// verdora.tn repond 308 vers www, et une redirection sur `media` coute
+// un aller-retour au robot Pinterest — parfois celui de trop.
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.verdora.tn";
 
 const absolute = (u) => {
   if (!u) return "";
   if (/^https?:\/\//i.test(u)) return u;
   return `${SITE_URL}${u.startsWith("/") ? "" : "/"}${u}`;
-};
-
-/* ── Image envoyée à Pinterest (`media=`) ───────────────────────
-   Pinterest TÉLÉCHARGE cette URL côté serveur au moment du « Enregistrer ».
-   Si le fichier est trop lourd ou dans un format qu'il digère mal (WebP),
-   son fetch dépasse le délai de la passerelle : celle-ci renvoie alors du
-   texte brut (« upstream request timeout ») là où le front attend du JSON,
-   d'où la boîte « Un problème est survenu / Unexpected token 'u' ».
-
-   ⚠️ Ne PAS passer `plant.imageUrl` brut : c'est l'ORIGINAL Sanity, souvent
-   plusieurs Mo et parfois en .webp. On demande au CDN Sanity une version
-   JPEG bornée en largeur — même logique que `shareImage()` dans
-   lib/share-meta.js, mais côté client et sans recadrage (fit=max), pour ne
-   pas décapiter la plante dans un pin vertical.
-
-   `fit=max` : garde le ratio, plafonne la largeur. `fm=jpg` : format lisible
-   par tous les crawlers. `q=80` : ~150–250 Ko au lieu de 3–6 Mo. */
-const PIN_MEDIA_PARAMS = "w=1000&fit=max&fm=jpg&q=80";
-
-const pinMedia = (u) => {
-  if (!u) return "";
-
-  // Asset Sanity : le CDN sait convertir et redimensionner à la volée.
-  if (u.includes("cdn.sanity.io")) {
-    return `${u.split("?")[0]}?${PIN_MEDIA_PARAMS}`;
-  }
-
-  // Photo LOCALE en .webp : aucune conversion possible ici, et Pinterest
-  // échoue dessus une fois sur deux. Mieux vaut un pin au visuel de marque
-  // qu'un pin vide ou une erreur de passerelle.
-  // (Supprimer ces deux lignes le jour où /public/images passe en JPEG.)
-  if (/\.webp($|\?)/i.test(u)) return `${SITE_URL}/og-image.png`;
-
-  return u;
 };
 
 /* ── Glyphes de marque (lucide n'a pas Pinterest) ── */
@@ -274,8 +244,7 @@ export default function ShareButtons({
       t: encodeURIComponent(title.slice(0, 300)),
       // Ce texte est ce que Pinterest indexe : jamais vide.
       d: encodeURIComponent(pinDescription.slice(0, 480)),
-      // pinMedia() AVANT encodeURIComponent : voir le commentaire en tête.
-      i: encodeURIComponent(pinMedia(absolute(image))),
+      i: encodeURIComponent(absolute(image)),
     };
   }, [link, title, name, description, image]);
 

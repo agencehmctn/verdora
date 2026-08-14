@@ -3,7 +3,11 @@ import { routing } from "@/i18n/routing";
 import { getAllPlantSlugs } from "@/lib/plants-data";
 import { getAllNurserySlugs } from "@/lib/nurseries-data";
 
-const baseUrl = "https://www.verdora.tn";
+// Meme source que les canoniques et les og: (voir lib/share-meta.js).
+// Un sitemap sur www pendant que les canoniques pointent sur l'apex
+// faisait arbitrer les crawlers entre deux versions de chaque fiche.
+const baseUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.verdora.tn";
 
 function localizedEntry(route, lastModified, priority) {
   return routing.locales.map((locale) => ({

@@ -1,3 +1,6 @@
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.verdora.tn";
+
 export default function robots() {
   return {
     rules: {
@@ -5,6 +8,6 @@ export default function robots() {
       allow: "/",
       disallow: ["/api/", "/panier", "/checkout"],
     },
-    sitemap: "https://verdora.tn/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

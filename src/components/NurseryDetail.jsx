@@ -45,7 +45,16 @@ import {
 } from "lucide-react";
 import { products } from "@/lib/collection";
 import { buildWhatsAppLink } from "@/lib/nurseries";
-import { pinDescription, productPath } from "@/lib/share-meta";
+import {
+  pinDescription,
+  productPath,
+  // Convertit une source en JPEG 1200x630 via le CDN Sanity, ou renvoie
+  // l'image de marque. Indispensable pour `media` : Pinterest telecharge
+  // le fichier cote serveur et expire sur un WebP pleine resolution.
+  shareImage as shareImageFor,
+  offerImgSources,
+  accessoryImgSources,
+} from "@/lib/share-meta";
 import AddToCartButton from "@/components/AddToCartButton";
 import ShareButtons from "@/components/ShareButtons";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
@@ -352,7 +361,7 @@ function ProductLightbox({
               url={view.shareUrl}
               title={view.shareTitle}
               description={view.shareDescription}
-              image={view.img}
+              image={view.shareImg}
             />
           </div>
         </div>
@@ -568,6 +577,10 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
         price: o.price,
         inStock: o.inStock,
         img: offerImg(o),
+        // Image d'AFFICHAGE ci-dessus (format d'origine, le navigateur
+        // lit le WebP). Image de PARTAGE ci-dessous : ne jamais fusionner
+        // les deux, c'est ce qui faisait expirer le pin builder.
+        shareImg: shareImageFor(offerImgSources(o)),
         href: `/plant/${o.plant.id}`,
         nurseryId: nursery.id,
         nursery: nurseryMini,
@@ -612,6 +625,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
       price: a.price,
       inStock: a.inStock,
       img: a.imageUrl || null,
+      shareImg: shareImageFor(accessoryImgSources(a, nursery)),
       href: null,
       nurseryId: nursery.id,
       nursery: nurseryMini,
@@ -860,7 +874,10 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
                     [city, tGov(nursery.governorate)].filter(Boolean).join(", "),
                     isAr ? "مشتل نباتات · Verdora" : "Pépinière en Tunisie · Verdora",
                   ].join(" | ")}
-                  image={nursery.imageUrl || `/images/${nursery.image}.webp`}
+                  /* mode "logo" : un visuel de pepiniere est souvent carre
+                     ou transparent — on remplit sur fond creme au lieu de
+                     recadrer, sinon le logo est decapite dans le pin. */
+                  image={shareImageFor([nursery.imageUrl], "logo")}
                 />
               </div>
             </div>

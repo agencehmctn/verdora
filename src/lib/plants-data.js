@@ -28,6 +28,7 @@
 //    Le bug restait invisible tant qu'`imageUrl` était rempli.
 //    `stripExt()` normalise : `image` est TOUJOURS un nom sans extension.
 
+import { cache } from "react";
 import { sanityRead } from "./sanity";
 
 // Langues gérées + langue de repli.
@@ -134,7 +135,10 @@ export async function getRecentPlants(limit = 8) {
 // qui déclenche le notFound() de la page. Une fiche "pending" existe donc
 // dans le Studio mais renvoie 404 en ligne : les crawlers sociaux ne
 // peuvent alors construire aucun aperçu.
-export async function getPlantBySlug(slug, locale = FALLBACK) {
+export const getPlantBySlug = cache(async function getPlantBySlug(
+  slug,
+  locale = FALLBACK
+) {
   const lang = LOCALES.includes(locale) ? locale : FALLBACK;
 
   const plant = await sanityRead.fetch(
@@ -168,7 +172,10 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
 
   // 2 plantes similaires (même catégorie, publiées, hors plante courante).
   // On aplatit aussi leur heroDescription dans la langue demandée (repli FR).
-  const similar = await sanityRead.fetch(
+  /* similar et sellers ne dependent pas l'un de l'autre : les lancer
+     en sequence ajoutait un aller-retour reseau pour rien. */
+  const [similar, sellers] = await Promise.all([
+    sanityRead.fetch(
     `*[_type == "plant" && status == "published" && category == $cat && slug.current != $slug][0...2]{
       "id": slug.current,
       name,
@@ -182,8 +189,25 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
       "heroFr": content.fr.heroDescription,
       "heroLoc": content[$lang].heroDescription
     }`,
-    { cat: plant.category, slug, lang }
-  );
+      { cat: plant.category, slug, lang }
+    ),
+    sanityRead.fetch(
+      `*[_type == "offer" && plant->slug.current == $slug]{
+        "offerId": _id,
+        price,
+        size,
+        inStock,
+        "offerImageUrl": image.asset->url,
+        "nurseryId": nursery->_id,
+        "nurseryName": nursery->name,
+        "nurseryCity": nursery->city,
+        "nurseryGovernorate": nursery->governorate,
+        "nurseryDelivery": nursery->delivery
+      } | order(price asc)`,
+      { slug }
+    ),
+  ]);
+
   plant.similar = (similar || []).map((p) => {
     const hero =
       (typeof p.heroLoc === "string" && p.heroLoc.trim()) ? p.heroLoc : p.heroFr || "";
@@ -194,25 +218,10 @@ export async function getPlantBySlug(slug, locale = FALLBACK) {
     };
   });
 
-  // Boutiques (pépinières) qui vendent cette plante.
-  plant.sellers = await sanityRead.fetch(
-    `*[_type == "offer" && plant->slug.current == $slug]{
-      "offerId": _id,
-      price,
-      size,
-      inStock,
-      "offerImageUrl": image.asset->url,
-      "nurseryId": nursery->_id,
-      "nurseryName": nursery->name,
-      "nurseryCity": nursery->city,
-      "nurseryGovernorate": nursery->governorate,
-      "nurseryDelivery": nursery->delivery
-    } | order(price asc)`,
-    { slug }
-  );
+  plant.sellers = sellers;
 
   return plant;
-}
+});
 
 // Tous les slugs des plantes publiées, pour le sitemap.
 // Renvoie [{ id, updatedAt }, ...] — léger, pas de contenu inutile.

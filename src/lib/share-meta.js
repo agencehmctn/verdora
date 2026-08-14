@@ -36,7 +36,7 @@
 import { products } from "@/lib/collection";
 
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://verdora.tn";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.verdora.tn";
 export const SITE_NAME = "Verdora";
 export const LOCALES = ["fr", "ar", "en"];
 export const OG_LOCALE = { fr: "fr_TN", ar: "ar_TN", en: "en_US" };

@@ -30,13 +30,26 @@ import { notFound } from "next/navigation";
 import PlantDetailView from "@/components/PlantDetailView";
 import { getPlantBySlug } from "@/lib/plants-data";
 
-// force-dynamic : chaque requête interroge Sanity. Si les crawlers
-// sociaux dépassent leur délai sur cold start, remplacer par
-// `export const revalidate = 3600;` — le contenu éditorial ne change pas
-// assez souvent pour justifier un rendu à chaque appel.
-export const dynamic = "force-dynamic";
+// ISR au lieu de force-dynamic. Mesure du 14/08 : 1,8 s de TTFB sur la
+// fiche, soit 6 requêtes Sanity séquentielles (getPlantBySlug appelé une
+// fois par generateMetadata + une fois par la page, x3 requêtes chacune,
+// useCdn:false). Trop lent pour les crawlers sociaux quand leur service
+// est chargé.
+//
+// CONTREPARTIE : prix et disponibilité (bloc `sellers`) peuvent dater de
+// 5 min au maximum. Trois façons d'ajuster :
+//   · valeur plus basse ici (60 = une minute) ;
+//   · webhook Sanity -> revalidatePath() pour une mise à jour immédiate
+//     à la publication ;
+//   · isoler `sellers` dans un composant <Suspense> avec son propre
+//     fetch, en laissant la coquille en ISR.
+// Pour revenir en arrière : remettre `export const dynamic = "force-dynamic";`
+export const revalidate = 300;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://verdora.tn";
+// Hôte CANONIQUE : celui réellement servi. L'apex verdora.tn répond 308
+// vers www — un og:image sur l'apex impose une redirection au crawler.
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.verdora.tn";
 const SITE_NAME = "Verdora";
 const LOCALES = ["fr", "ar", "en"];
 const OG_LOCALE = { fr: "fr_TN", ar: "ar_TN", en: "en_US" };
