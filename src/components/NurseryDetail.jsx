@@ -52,6 +52,10 @@ import {
   // l'image de marque. Indispensable pour `media` : Pinterest telecharge
   // le fichier cote serveur et expire sur un WebP pleine resolution.
   shareImage as shareImageFor,
+  // Variante PINTEREST : cadrage d'origine (fit=max, sans crop), JPEG
+  // borne a 1200px. La carte 1200x630 est un format Facebook — dans le
+  // pin builder elle sort petite et mal cadree.
+  pinImage as pinImageFor,
   offerImgSources,
   accessoryImgSources,
 } from "@/lib/share-meta";
@@ -362,6 +366,7 @@ function ProductLightbox({
               title={view.shareTitle}
               description={view.shareDescription}
               image={view.shareImg}
+              pinImage={view.pinImg}
             />
           </div>
         </div>
@@ -581,6 +586,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
         // lit le WebP). Image de PARTAGE ci-dessous : ne jamais fusionner
         // les deux, c'est ce qui faisait expirer le pin builder.
         shareImg: shareImageFor(offerImgSources(o)),
+        pinImg: pinImageFor(offerImgSources(o)),
         href: `/plant/${o.plant.id}`,
         nurseryId: nursery.id,
         nursery: nurseryMini,
@@ -626,6 +632,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
       inStock: a.inStock,
       img: a.imageUrl || null,
       shareImg: shareImageFor(accessoryImgSources(a, nursery)),
+      pinImg: pinImageFor(accessoryImgSources(a, nursery)),
       href: null,
       nurseryId: nursery.id,
       nursery: nurseryMini,
@@ -878,6 +885,7 @@ export default function NurseryDetail({ nursery, initialItem = null }) {
                      ou transparent — on remplit sur fond creme au lieu de
                      recadrer, sinon le logo est decapite dans le pin. */
                   image={shareImageFor([nursery.imageUrl], "logo")}
+                  pinImage={pinImageFor([nursery.imageUrl], "logo")}
                 />
               </div>
             </div>

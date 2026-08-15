@@ -89,6 +89,29 @@ export const shareImage = (sources, mode = "photo") => {
   return BRAND_IMAGE;
 };
 
+/* ── Image PINTEREST ──────────────────────────────────────────
+   Le pin est un format PORTRAIT : la carte 1200×630 (shareImage) y
+   apparaît petite et mal cadrée — c'est un format Facebook, pas un pin.
+   Ici : CADRAGE D'ORIGINE (fit=max = aucun recadrage, aucun upscale),
+   borné à 1200px de côté. Le plafond n'est pas cosmétique : envoyer
+   l'asset brut pleine résolution faisait EXPIRER le téléchargement
+   côté Pinterest (« upstream request timeout ») — ne pas le retirer.
+   `fm=jpg` reste obligatoire : le WebP produit un pin sans visuel.
+   Le logo de pépinière garde le remplissage crème (jamais recadré). */
+const PIN_FIT = {
+  photo: "w=1200&h=1200&fit=max&q=80",
+  logo: "w=1000&h=1000&fit=fill&bg=F5F3EC&q=80",
+};
+
+export const pinImage = (sources, mode = "photo") => {
+  for (const raw of [].concat(sources)) {
+    if (typeof raw === "string" && raw.includes("cdn.sanity.io")) {
+      return `${raw}?${PIN_FIT[mode] || PIN_FIT.photo}&fm=jpg`;
+    }
+  }
+  return BRAND_IMAGE;
+};
+
 /* Bloc openGraph.images prêt à l'emploi — évite d'oublier les
    dimensions d'une route à l'autre. */
 export const ogImages = (image, alt) => [

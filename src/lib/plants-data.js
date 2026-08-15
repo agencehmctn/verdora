@@ -39,6 +39,12 @@ const FALLBACK = "fr";
 // 1200×630 = format de carte attendu par Facebook, Pinterest et Twitter.
 const SHARE_PARAMS = "w=1200&h=630&fit=crop&fm=jpg&q=80";
 
+// Transformation PINTEREST : cadrage d'origine (fit=max = pas de crop,
+// pas d'upscale), borné à 1200px. Le 1200×630 ci-dessus est un format
+// de CARTE Facebook — dans le pin builder il sort petit et mal cadré.
+// Le plafond de taille évite le timeout Pinterest sur l'asset brut.
+const PIN_PARAMS = "w=1200&h=1200&fit=max&fm=jpg&q=80";
+
 // `originalFilename` inclut l'extension, `imageFileName` ne devrait pas
 // en avoir — on normalise les deux vers un nom nu.
 const stripExt = (f) =>
@@ -50,6 +56,11 @@ const stripExt = (f) =>
 const shareImageFor = (imageUrl) =>
   typeof imageUrl === "string" && imageUrl.includes("cdn.sanity.io")
     ? `${imageUrl}?${SHARE_PARAMS}`
+    : null;
+
+const pinImageFor = (imageUrl) =>
+  typeof imageUrl === "string" && imageUrl.includes("cdn.sanity.io")
+    ? `${imageUrl}?${PIN_PARAMS}`
     : null;
 
 // Fusionne la branche traduite avec le français :
@@ -76,6 +87,7 @@ function withDefaults(p) {
     ...p,
     image: stripExt(p.image),
     shareImage: shareImageFor(p.imageUrl),
+    pinImage: pinImageFor(p.imageUrl),
     light: p.light || { level: "medium", labelKey: "" },
     watering: p.watering || { level: "medium", labelKey: "" },
     care: p.care || { level: "easy" },
@@ -161,6 +173,7 @@ export const getPlantBySlug = cache(async function getPlantBySlug(
 
   plant.image = stripExt(plant.image);
   plant.shareImage = shareImageFor(plant.imageUrl);
+  plant.pinImage = pinImageFor(plant.imageUrl);
   plant.light = plant.light || { level: "medium", labelKey: "" };
   plant.watering = plant.watering || { level: "medium", labelKey: "" };
   plant.care = plant.care || { level: "easy" };

@@ -92,9 +92,13 @@ const NETWORKS = [
     // Pas de `title` : Pinterest n'en accepte pas. Le nom de la plante est
     // déjà en tête de `d` (voir `params()`), et le titre définitif du pin
     // provient de og:title une fois la page crawlée.
-    build: ({ u, d, i }) =>
+    // `pi` = image au CADRAGE D'ORIGINE (fit=max, sans crop), calculée
+    // en amont. Ne PAS retomber sur `i` ici : `i` est la carte 1200×630
+    // Facebook, exactement le visuel écrasé qu'on corrige. Le repli
+    // pi → i est déjà fait dans params(), au seul endroit où il est sûr.
+    build: ({ u, d, pi }) =>
       `https://www.pinterest.com/pin/create/button/?url=${u}` +
-      (i ? `&media=${i}` : "") +
+      (pi ? `&media=${pi}` : "") +
       `&description=${d}`,
   },
 ];
@@ -186,6 +190,10 @@ export default function ShareButtons({
   name = "",
   description = "",
   image = "",
+  // Image dédiée au pin Pinterest : cadrage d'origine, JPEG ≤ 1200px.
+  // Si absente, repli sur `image` (la carte og) — moins bien cadré,
+  // mais jamais de pin sans visuel.
+  pinImage = "",
   className = "",
 }) {
   const t = useTranslations("Share");
@@ -245,8 +253,11 @@ export default function ShareButtons({
       // Ce texte est ce que Pinterest indexe : jamais vide.
       d: encodeURIComponent(pinDescription.slice(0, 480)),
       i: encodeURIComponent(absolute(image)),
+      // Pinterest seulement : vraie photo (cadrage d'origine), repli
+      // sur la carte og si aucune image pin n'a été fournie.
+      pi: encodeURIComponent(absolute(pinImage || image)),
     };
-  }, [link, title, name, description, image]);
+  }, [link, title, name, description, image, pinImage]);
 
   const openShare = (e, net) => {
     if (!link) return;

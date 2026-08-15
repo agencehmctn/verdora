@@ -78,6 +78,13 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
      Sanity -> repli sur l'image de marque, jamais sur un WebP local. */
   const shareImage = plant.shareImage || BRAND_IMAGE;
 
+  /* Image du PIN Pinterest : cadrage d'origine (fit=max, sans crop),
+     JPEG borne a 1200px — calculee par plants-data (PIN_PARAMS).
+     La carte 1200x630 ci-dessus est un format Facebook : dans le pin
+     builder elle sort petite et mal cadree. Repli sur shareImage
+     (jamais sur imgSrc() : asset brut = timeout Pinterest). */
+  const sharePinImage = plant.pinImage || shareImage;
+
   const heroDescription = c.heroDescription || "";
 
   const shareTitle = `${displayName} · Verdora`;
@@ -148,6 +155,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
         name={shareName}
         description={shareDescription}
         image={shareImage}
+        pinImage={sharePinImage}
       />
 
       <main className="pt-24 overflow-x-hidden">
@@ -215,6 +223,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 name={shareName}
                 description={shareDescription}
                 image={shareImage}
+                pinImage={sharePinImage}
               />
             </div>
           </div>
@@ -426,6 +435,7 @@ export default function PlantDetailView({ plant, similar = [], sellers = [] }) {
                 name={shareName}
                 description={shareDescription}
                 image={shareImage}
+                pinImage={sharePinImage}
               />
             </div>
           </Reveal>
