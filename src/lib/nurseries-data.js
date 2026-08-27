@@ -37,7 +37,7 @@
 //    /plant/<slug> répond 404 alors que l'offre reste visible dans la
 //    pépinière. Voir le commentaire sur HIDE_UNPUBLISHED_OFFERS.
 
-import { sanityRead } from "./sanity";
+import { sanityPublicFetch } from "./sanity";
 
 // `originalFilename` inclut l'extension ; les composants ajoutent la
 // leur. On normalise vers un nom nu.
@@ -137,7 +137,7 @@ function normalizeNursery(n) {
 
 // Toutes les pépinières PUBLIÉES.
 export async function getAllNurseries() {
-  const rows = await sanityRead.fetch(
+  const rows = await sanityPublicFetch(
     `*[_type == "nursery" && published == true] | order(name asc) ${NURSERY_PROJECTION}`
   );
   return (rows || []).map(normalizeNursery);
@@ -148,7 +148,7 @@ export async function getAllNurseries() {
 // C'est ce null qui déclenche le notFound() des routes /marketplace/[id],
 // /p/[plantId] et /a/[accId] — donc l'absence d'aperçu social.
 export async function getNurseryById(id) {
-  const row = await sanityRead.fetch(
+  const row = await sanityPublicFetch(
     `*[_type == "nursery" && _id == $id && published == true][0] ${NURSERY_PROJECTION}`,
     { id }
   );
@@ -157,7 +157,7 @@ export async function getNurseryById(id) {
 
 // Gouvernorats ayant au moins une pépinière PUBLIÉE (pour le filtre).
 export async function getActiveGovernorates() {
-  const govs = await sanityRead.fetch(
+  const govs = await sanityPublicFetch(
     `array::unique(*[_type == "nursery" && published == true && defined(governorate)].governorate)`
   );
   return (govs || []).filter(Boolean);
@@ -166,7 +166,7 @@ export async function getActiveGovernorates() {
 // Ids des pépinières PUBLIÉES, pour le sitemap.
 // Renvoie [{ id, updatedAt }, ...] — léger, pas de projection complète.
 export async function getAllNurserySlugs() {
-  const rows = await sanityRead.fetch(
+  const rows = await sanityPublicFetch(
     `*[_type == "nursery" && published == true]{
       "id": _id,
       "updatedAt": _updatedAt
@@ -208,7 +208,7 @@ export async function getFeaturedNurseries({
   pool = 24,
   requireOffers = false,
 } = {}) {
-  const data = await sanityRead.fetch(
+  const data = await sanityPublicFetch(
     `{
       "items": *[_type == "nursery" && published == true]
         | order(_createdAt desc) [0...$pool] {

@@ -8,6 +8,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { sanityReadFresh } from "@/lib/sanity";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {

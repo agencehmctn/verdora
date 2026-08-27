@@ -14,7 +14,7 @@ import MarketplaceView from "@/components/MarketplaceView";
 import { getAllNurseries, getActiveGovernorates } from "@/lib/nurseries-data";
 import { SITE_URL, SITE_NAME, LOCALES, OG_LOCALE, BRAND_IMAGE } from "@/lib/share-meta";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;

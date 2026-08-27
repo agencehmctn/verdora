@@ -9,7 +9,7 @@
 // Les requêtes de lecture publique utilisent `sanityReadFresh` pour
 // rester cohérentes avec le dashboard (données non mises en cache).
 
-import { sanityReadFresh } from "@/lib/sanity";
+import { sanityReadFresh, sanityCommunityFetch } from "@/lib/sanity";
 
 // Projection commune d'un post pour l'affichage.
 //
@@ -44,7 +44,7 @@ const POST_FIELDS = `{
  * @param {number} limit
  */
 export async function getRecentCommunityPosts(limit = 4) {
-  return sanityReadFresh.fetch(
+  return sanityCommunityFetch(
     `*[_type == "communityPost" && status == "published"]
       | order(createdAt desc)[0...$limit] ${POST_FIELDS}`,
     { limit }
@@ -59,12 +59,12 @@ export async function getRecentCommunityPosts(limit = 4) {
 export async function getCommunityPosts(offset = 0, pageSize = 12) {
   const end = offset + pageSize;
   const [posts, total] = await Promise.all([
-    sanityReadFresh.fetch(
+    sanityCommunityFetch(
       `*[_type == "communityPost" && status == "published"]
         | order(createdAt desc)[$offset...$end] ${POST_FIELDS}`,
       { offset, end }
     ),
-    sanityReadFresh.fetch(
+    sanityCommunityFetch(
       `count(*[_type == "communityPost" && status == "published"])`
     ),
   ]);
@@ -113,10 +113,10 @@ export async function getPendingCommunityCount() {
  */
 export async function getCommunityStats() {
   const [published, authors] = await Promise.all([
-    sanityReadFresh.fetch(
+    sanityCommunityFetch(
       `count(*[_type == "communityPost" && status == "published"])`
     ),
-    sanityReadFresh.fetch(
+    sanityCommunityFetch(
       `count(array::unique(*[_type == "communityPost" && status == "published"].authorKey))`
     ),
   ]);

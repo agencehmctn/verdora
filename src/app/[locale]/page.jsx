@@ -6,7 +6,7 @@ import { getPublishedPlants, getRecentPlants } from "@/lib/plants-data";
 import { getRecentCommunityPosts } from "@/lib/community-data";
 import { getFeaturedNurseries } from "@/lib/nurseries-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 // HomeView consomme allPlants, recentPlants, communityPosts et nurseries.
 //

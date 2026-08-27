@@ -29,7 +29,7 @@
 //    `stripExt()` normalise : `image` est TOUJOURS un nom sans extension.
 
 import { cache } from "react";
-import { sanityRead } from "./sanity";
+import { sanityPublicFetch } from "./sanity";
 
 // Langues gérées + langue de repli.
 const LOCALES = ["fr", "ar", "en"];
@@ -95,7 +95,7 @@ function withDefaults(p) {
 }
 
 export async function getPublishedPlants() {
-  const rows = await sanityRead.fetch(
+  const rows = await sanityPublicFetch(
     `*[_type == "plant" && status == "published"] | order(name asc){
       "id": slug.current,
       name,
@@ -119,7 +119,7 @@ export async function getPublishedPlants() {
 // Les plantes publiées les plus RÉCENTES (remplace le badge "new").
 // limit : nombre de plantes à renvoyer.
 export async function getRecentPlants(limit = 8) {
-  const rows = await sanityRead.fetch(
+  const rows = await sanityPublicFetch(
     `*[_type == "plant" && status == "published"] | order(_createdAt desc)[0...$limit]{
       "id": slug.current,
       name,
@@ -153,7 +153,7 @@ export const getPlantBySlug = cache(async function getPlantBySlug(
 ) {
   const lang = LOCALES.includes(locale) ? locale : FALLBACK;
 
-  const plant = await sanityRead.fetch(
+  const plant = await sanityPublicFetch(
     `*[_type == "plant" && slug.current == $slug && status == "published"][0]{
       "id": slug.current,
       name,
@@ -188,7 +188,7 @@ export const getPlantBySlug = cache(async function getPlantBySlug(
   /* similar et sellers ne dependent pas l'un de l'autre : les lancer
      en sequence ajoutait un aller-retour reseau pour rien. */
   const [similar, sellers] = await Promise.all([
-    sanityRead.fetch(
+    sanityPublicFetch(
     `*[_type == "plant" && status == "published" && category == $cat && slug.current != $slug][0...2]{
       "id": slug.current,
       name,
@@ -204,7 +204,7 @@ export const getPlantBySlug = cache(async function getPlantBySlug(
     }`,
       { cat: plant.category, slug, lang }
     ),
-    sanityRead.fetch(
+    sanityPublicFetch(
       `*[_type == "offer" && plant->slug.current == $slug]{
         "offerId": _id,
         price,
@@ -239,7 +239,7 @@ export const getPlantBySlug = cache(async function getPlantBySlug(
 // Tous les slugs des plantes publiées, pour le sitemap.
 // Renvoie [{ id, updatedAt }, ...] — léger, pas de contenu inutile.
 export async function getAllPlantSlugs() {
-  const rows = await sanityRead.fetch(
+  const rows = await sanityPublicFetch(
     `*[_type == "plant" && status == "published"]{
       "id": slug.current,
       "updatedAt": _updatedAt

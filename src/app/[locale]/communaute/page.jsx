@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import CommunityHero from "@/components/community/CommunityHero";
 import CommunityWall from "@/components/community/CommunityWall";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata() {
   const t = await getTranslations("Community");

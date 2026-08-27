@@ -3,19 +3,13 @@
 // Emplacement : app/[locale]/collection/rare/  →  URL /fr/collection/rare
 // RareClient.jsx doit se trouver dans CE dossier (import ./RareClient).
 
-import { createClient } from "@sanity/client";
 import { adaptPlants } from "@/lib/adaptPlant";
+import { sanityPublicFetch } from "@/lib/sanity";
 import RareClient from "./RareClient";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
-const sanity = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production",
-  apiVersion: "2024-01-01",
-  useCdn: false,
-});
+
 
 // `status == "published"` : même filtre que /collection, pour qu'une plante ne
 // puisse pas apparaître ici tout en étant absente de la collection.
@@ -60,7 +54,7 @@ export default async function RarePage({ params }) {
 
   let docs = [];
   try {
-    docs = await sanity.fetch(RARE_QUERY);
+    docs = await sanityPublicFetch(RARE_QUERY);
   } catch (err) {
     console.error(
       "[/collection/rare] ❌ requête Sanity :",

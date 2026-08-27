@@ -9,6 +9,7 @@
 //  • sanityWrite      : écriture — routes API protégées.
 
 import { createClient } from "@sanity/client";
+import { unstable_cache } from "next/cache";
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
@@ -38,3 +39,26 @@ export const sanityWrite = createClient({
   useCdn: false,
   token,
 });
+
+// Cache serveur Vercel/Next pour les lectures publiques.
+// Le token reste côté serveur ; on ne met jamais en cache les lectures
+// personnalisées du dashboard avec cette fonction.
+const cachedPublicFetch = unstable_cache(
+  async (query, params = {}) => sanityRead.fetch(query, params),
+  ["sanity-public-fetch"],
+  { revalidate: 300 }
+);
+
+export function sanityPublicFetch(query, params = {}) {
+  return cachedPublicFetch(query, params);
+}
+
+const cachedCommunityFetch = unstable_cache(
+  async (query, params = {}) => sanityRead.fetch(query, params),
+  ["sanity-community-public-fetch"],
+  { revalidate: 60 }
+);
+
+export function sanityCommunityFetch(query, params = {}) {
+  return cachedCommunityFetch(query, params);
+}

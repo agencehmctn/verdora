@@ -7,7 +7,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { ShoppingBag, X } from "lucide-react";
 
-const POLL_MS = 15000; // 15 secondes
+const POLL_MS = 60000; // 60 secondes : réduit fortement les invocations serveur
 
 export default function OrderNotifications() {
   const [toasts, setToasts] = useState([]);
@@ -40,7 +40,11 @@ export default function OrderNotifications() {
 
   const check = useCallback(async () => {
     try {
-      const res = await fetch("/api/order/recent");
+      const since = lastSeenRef.current;
+      const url = since
+        ? `/api/order/recent?since=${encodeURIComponent(since)}`
+        : "/api/order/recent";
+      const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) return;
       const { orders } = await res.json();
       if (!orders?.length) return;
@@ -51,7 +55,9 @@ export default function OrderNotifications() {
         return;
       }
 
-      const fresh = orders.filter((o) => o._createdAt > lastSeenRef.current);
+      const fresh = since
+        ? orders
+        : orders.filter((o) => o._createdAt > lastSeenRef.current);
 
       if (fresh.length) {
         lastSeenRef.current = fresh[0]._createdAt;
@@ -65,12 +71,36 @@ export default function OrderNotifications() {
   }, [playBeep]);
 
   useEffect(() => {
-    check();
-    const id = setInterval(check, POLL_MS);
-    const onFocus = () => check();
-    window.addEventListener("focus", onFocus);
-    return () => {
+    let id = null;
+
+    const startPolling = () => {
+      if (id || document.hidden) return;
+      check();
+      id = setInterval(check, POLL_MS);
+    };
+
+    const stopPolling = () => {
+      if (!id) return;
       clearInterval(id);
+      id = null;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopPolling();
+      else startPolling();
+    };
+
+    const onFocus = () => {
+      if (!document.hidden) check();
+    };
+
+    startPolling();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("focus", onFocus);
     };
   }, [check]);

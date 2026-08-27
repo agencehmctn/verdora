@@ -45,7 +45,7 @@ import {
   PRODUCT_ROBOTS,
 } from "@/lib/share-meta";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 /* Libellé traduit d'une catégorie ; repli sur la valeur brute si Sanity
    envoie une catégorie hors liste. */
