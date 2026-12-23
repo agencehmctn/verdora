@@ -15,7 +15,17 @@ const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
 const apiVersion = "2024-01-01";
 const token = process.env.SANITY_WRITE_TOKEN;
+if (!projectId) {
+  throw new Error(
+    "[SANITY CONFIG] NEXT_PUBLIC_SANITY_PROJECT_ID est absente"
+  );
+}
 
+if (!token) {
+  throw new Error(
+    "[SANITY CONFIG] SANITY_WRITE_TOKEN est absent"
+  );
+}
 export const sanityRead = createClient({
   projectId,
   dataset,
