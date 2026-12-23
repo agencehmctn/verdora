@@ -5,6 +5,7 @@ import HomeView from "@/components/HomeView";
 import { getPublishedPlants, getRecentPlants } from "@/lib/plants-data";
 import { getRecentCommunityPosts } from "@/lib/community-data";
 import { getFeaturedNurseries } from "@/lib/nurseries-data";
+import { setRequestLocale } from "next-intl/server";
 
 export const revalidate = 300;
 
@@ -18,7 +19,9 @@ export const revalidate = 300;
 //
 // Si aucune pépinière n'a d'offre, NurseriesPreview se retire de lui-même
 // et la home s'affiche comme avant.
-export default async function HomePage() {
+export default async function HomePage({ params }) {
+  setRequestLocale((await params).locale);
+
   const [allPlants, recentPlants, communityPosts, nurseries] = await Promise.all([
     getPublishedPlants(),
     getRecentPlants(8),

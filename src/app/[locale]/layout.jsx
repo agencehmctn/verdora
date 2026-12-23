@@ -8,6 +8,7 @@ import AuthProvider from "@/app/providers";
 import "../globals.css";
 import { Fraunces, Inter, Nunito_Sans, Tajawal } from "next/font/google";
 import AnalyticsLoader from "@/components/AnalyticsLoader";
+import { setRequestLocale } from "next-intl/server";
 
 /* ── Latin : titres display ── */
 const fraunces = Fraunces({
@@ -162,6 +163,8 @@ export default async function RootLayout({ children, params }) {
   if (!routing.locales.includes(locale)) {
     notFound();
   }
+
+  setRequestLocale(locale);
 
   const messages = await getMessages();
   const dir = locale === "ar" ? "rtl" : "ltr";

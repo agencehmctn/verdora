@@ -6,15 +6,19 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CommunityHero from "@/components/community/CommunityHero";
 import CommunityWall from "@/components/community/CommunityWall";
+import { setRequestLocale } from "next-intl/server";
 
 export const revalidate = 60;
 
-export async function generateMetadata() {
-  const t = await getTranslations("Community");
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Community" });
   return { title: t("wallTitle"), description: t("wallDescription") };
 }
 
-export default async function CommunautePage() {
+export default async function CommunautePage({ params }) {
+  setRequestLocale((await params).locale);
+
   const [{ posts, total }, plants, stats] = await Promise.all([
     getCommunityPosts(0, 18),
     getPublishedPlants(),

@@ -37,6 +37,7 @@ import {
   ogImages,
   PRODUCT_ROBOTS,
 } from "@/lib/share-meta";
+import { setRequestLocale } from "next-intl/server";
 
 export const revalidate = 300;
 
@@ -96,7 +97,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Liste vide = chaque fiche est générée à la 1re visite puis mise en cache (ISR).
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function NurseryPage({ params }) {
+  setRequestLocale((await params).locale);
+
   const { id } = await params;
   const nursery = await getNurseryById(id);
 

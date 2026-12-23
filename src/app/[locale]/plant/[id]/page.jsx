@@ -29,6 +29,7 @@
 import { notFound } from "next/navigation";
 import PlantDetailView from "@/components/PlantDetailView";
 import { getPlantBySlug } from "@/lib/plants-data";
+import { setRequestLocale } from "next-intl/server";
 
 // ISR au lieu de force-dynamic. Mesure du 14/08 : 1,8 s de TTFB sur la
 // fiche, soit 6 requêtes Sanity séquentielles (getPlantBySlug appelé une
@@ -133,7 +134,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// Liste vide = chaque fiche est générée à la 1re visite puis mise en cache (ISR).
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function PlantPage({ params }) {
+  setRequestLocale((await params).locale);
+
   const { id, locale } = await params;
   const plant = await getPlantBySlug(id, locale);
   if (!plant) notFound();

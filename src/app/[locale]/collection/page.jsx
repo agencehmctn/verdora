@@ -5,10 +5,13 @@
 
 import CollectionView from "@/components/CollectionView";
 import { getPublishedPlants } from "@/lib/plants-data";
+import { setRequestLocale } from "next-intl/server";
 
 export const revalidate = 300;
 
-export default async function CollectionPage() {
+export default async function CollectionPage({ params }) {
+  setRequestLocale((await params).locale);
+
   const plants = await getPublishedPlants();
   return <CollectionView plants={plants} />;
 }

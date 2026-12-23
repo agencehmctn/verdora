@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import MarketplaceView from "@/components/MarketplaceView";
 import { getAllNurseries, getActiveGovernorates } from "@/lib/nurseries-data";
 import { SITE_URL, SITE_NAME, LOCALES, OG_LOCALE, BRAND_IMAGE } from "@/lib/share-meta";
+import { setRequestLocale } from "next-intl/server";
 
 export const revalidate = 300;
 
@@ -57,6 +58,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function MarketplacePage({ params }) {
+  setRequestLocale((await params).locale);
+
   const { locale } = await params;
   const [nurseries, activeGovs] = await Promise.all([
     getAllNurseries(),

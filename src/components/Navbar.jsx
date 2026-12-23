@@ -532,7 +532,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
               aria-label={t("searchPlaceholder")}
               aria-expanded={searchOpen}
               onClick={() => (searchOpen ? closeSearch() : openSearch())}
-              className={`w-9 h-9 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
+              className={`w-9 h-11 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
             >
               {searchOpen ? <X size={18} /> : <Search size={18} />}
             </button>
@@ -592,7 +592,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
           <Link
             href="/favorites"
             aria-label={`${t("favorites")} (${favoriteCount})`}
-            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
+            className={`relative w-9 h-11 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
           >
             <Heart size={18} />
             {favoriteCount > 0 && (
@@ -606,7 +606,7 @@ export default function Navbar({ favoriteCount = 0, embedded = false, floating =
           <Link
             href="/jardin"
             aria-label={`${t("garden")} (${dueCount})`}
-            className={`relative w-9 h-9 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
+            className={`relative w-9 h-11 flex items-center justify-center transition-colors duration-500 ${iconTone}`}
           >
             <Sprout size={18} />
             {dueCount > 0 && (

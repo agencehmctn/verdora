@@ -5,6 +5,7 @@
 import { getTranslations } from "next-intl/server";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { setRequestLocale } from "next-intl/server";
 
 export async function generateMetadata({ params }) {
   const { locale } = await params;
@@ -16,6 +17,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function PrivacyPage({ params }) {
+  setRequestLocale((await params).locale);
+
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Privacy" });
 

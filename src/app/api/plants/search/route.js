@@ -21,5 +21,9 @@ export async function GET(req) {
     { q: `*${q}*` }
   );
 
-  return NextResponse.json({ plants });
+  // Cache CDN : une même recherche ne relance pas la fonction.
+  return NextResponse.json(
+    { plants },
+    { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } }
+  );
 }

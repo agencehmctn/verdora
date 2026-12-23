@@ -6,6 +6,7 @@
 import { adaptPlants } from "@/lib/adaptPlant";
 import { sanityPublicFetch } from "@/lib/sanity";
 import RareClient from "./RareClient";
+import { setRequestLocale } from "next-intl/server";
 
 export const revalidate = 300;
 
@@ -50,6 +51,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function RarePage({ params }) {
+  setRequestLocale((await params).locale);
+
   const { locale } = await params;
 
   let docs = [];

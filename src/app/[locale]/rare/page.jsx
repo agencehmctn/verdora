@@ -5,8 +5,11 @@
 // déplacé dans app/[locale]/collection/rare/.
 
 import { permanentRedirect } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
 
 export default async function LegacyRarePage({ params }) {
+  setRequestLocale((await params).locale);
+
   const { locale } = await params;
   permanentRedirect(`/${locale}/collection/rare`);
 }

@@ -101,21 +101,21 @@ const StethoscopeMark = (props) => <Stethoscope {...props} />;
    page vit dans .hero-shortcut — le JSX ne porte plus que la donnée. */
 function HeroShortcut({ href, icon: Icon, badge, dot = false, eyebrow, label }) {
   return (
-    <Link href={href} className="hero-shortcut">
-      <span className="hero-shortcut__mark">
+    <Link href={href} className="ptag">
+      <span className="ptag__mark">
         <Icon aria-hidden="true" />
-        {badge != null && <span className="hero-shortcut__badge">{badge}</span>}
+        {badge != null && <span className="ptag__badge">{badge}</span>}
         {dot && (
-          <span className="hero-shortcut__dot">
+          <span className="ptag__dot">
             <SpecDot />
           </span>
         )}
       </span>
-      <span className="hero-shortcut__text">
-        <span className="hero-shortcut__eyebrow">{eyebrow}</span>
-        <span className="hero-shortcut__label">
+      <span className="ptag__text">
+        <span className="ptag__eyebrow">{eyebrow}</span>
+        <span className="ptag__label">
           {label}
-          <ArrowRight size={11} aria-hidden="true" className="hero-shortcut__arrow" />
+          <ArrowRight size={11} aria-hidden="true" className="ptag__arrow" />
         </span>
       </span>
     </Link>
@@ -240,7 +240,7 @@ function AssistantBlock() {
   ];
 
   return (
-    <section className="relative py-24 md:py-36 bg-primary overflow-hidden">
+    <section className="relative py-14 md:py-36 bg-primary overflow-hidden">
       <div
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.04]"
@@ -547,155 +547,53 @@ export default function HomeView({
         {/* ── Hero glassmorphisme (Navbar incluse dans le verre) ── */}
         <section
           ref={heroRef}
-          className="relative min-h-[100svh] flex items-center justify-center px-3 sm:px-4 md:px-6 py-3 md:py-5 overflow-hidden"
+          className="hx"
+          onPointerMove={(e) => {
+            // Lampe de serre : la lumière suit le pointeur (100 % côté navigateur)
+            if (e.pointerType !== "mouse") return;
+            const r = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+            e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+          }}
         >
-          {/* Image plein cadre, nette */}
-          <div className="absolute inset-0 z-0" data-hero-image>
-            <Image
-              src="/images/heropicture.jpg"
-              alt={t("heroImageAlt")}
-              fill
-              priority
-              className="object-cover scale-105"
-            />
-            <div className="absolute inset-0 bg-primary/20" />
+          <div className="absolute inset-0" data-hero-image>
+            <Image src="/images/heropicture.jpg" alt={t("heroImageAlt")} fill priority sizes="100vw" className="object-cover" />
+          </div>
+          <div aria-hidden="true" className="hx-scrim" />
+
+          <div className="relative z-20">
+            <Navbar favoriteCount={favoriteCount} embedded />
           </div>
 
-          {/* Panneau de verre */}
-          <div
-            data-hero-item
-            className="relative z-10 w-full max-w-[1600px] min-h-[88svh]
-               rounded-[12px] md:rounded-[24px]
-               border border-white/20
-               bg-black/[0.06] backdrop-blur-2xl backdrop-saturate-120
-               shadow-[0_40px_120px_-30px_rgba(5,25,14,0.6)]
-               overflow-hidden transform-gpu
-               flex flex-col"
-          >
-            {/* Reflet supérieur */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-white/15 to-transparent"
-            />
-            {/* Voile léger pour la lisibilité */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/25 via-primary/10 to-transparent"
-            />
-
-            {/* Navbar dans le verre */}
-            <div className="relative z-20 border-b border-white/15">
-              <Navbar favoriteCount={favoriteCount} embedded />
-            </div>
-
-            {/* Contenu du hero */}
-            <div className="relative flex-grow flex flex-col justify-center px-5 py-8 sm:px-6 sm:py-10 md:px-12 md:py-14 lg:px-16 lg:py-16">
-              <span
-                data-hero-item
-                className="inline-flex items-center gap-2.5 font-label-sm text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-white/90 mb-5 md:mb-7"
-              >
+          <div className="hx-body">
+            <div className="hx-copy">
+              <p data-hero-item className="hx-kicker">
                 <SpecDot />
                 {t("heroEyebrow")}
-              </span>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 items-end">
-                <h1
-                  data-hero-item
-                  className="font-display-lg text-[1.85rem] sm:text-[2.6rem] md:text-[3.4rem] lg:text-[4rem] font-light leading-[1.08] tracking-[-0.035em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,.45)]"
-                >
-                  {t("heroTitle")}
-                </h1>
-
-                <div>
-                  <p
-                    data-hero-item
-                    className="text-white/85 font-display-lg text-[0.95rem] sm:text-[1rem] md:text-[1.15rem] font-light leading-relaxed tracking-[-0.01em] mb-6 md:mb-8"
-                  >
-                    {t("heroDescription")}
-                  </p>
-               <div data-hero-item className="hero-ctas">
-                    <Link href="/collection" className="hero-cta hero-cta--solid">
-                      {t("heroPrimaryCta")}
-                      <ArrowRight size={13} aria-hidden="true" />
-                    </Link>
-                    <Link href="/assistant" className="hero-cta hero-cta--ghost">
-                      {t("heroSecondaryCta")}
-                    </Link>
-                  </div>
-                  {/* Où acheter — ne s'affiche que si des pépinières ont
-                      une offre en ligne. Ne jamais promettre un marché vide. */}
-                  {hasNurseries && (
-                    <div data-hero-item>
-                      <Link href="/marketplace" className="hero-hint">
-                        <span className="hero-hint__mark">
-                          <GreenhouseIcon aria-hidden="true" />
-                        </span>
-                        <span className="hero-hint__text">
-                         <span className="hero-hint__lead">
-                            {t.rich("nurseriesHintLead", {
-                              count: nurseryTotal,
-                              n: (chunks) => <b>{chunks}</b>,
-                            })}
-                          </span>
-                          <span className="hero-hint__cta">
-                            {t("nurseriesHintCta")}
-                            <ArrowRight size={11} aria-hidden="true" />
-                          </span>
-                        </span>
-                      </Link>
-                    </div>
-                  )}
-                </div>
+              </p>
+              <h1 data-hero-item className="hx-title">{t("heroTitle")}</h1>
+              <p data-hero-item className="hx-lead">{t("heroDescription")}</p>
+              <div data-hero-item className="hero-ctas">
+                <Link href="/collection" className="hero-cta hero-cta--solid">
+                  {t("heroPrimaryCta")}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+                <Link href="/assistant" className="hero-cta hero-cta--ghost">
+                  {t("heroSecondaryCta")}
+                </Link>
               </div>
-
-              {/* ── Pied du hero : chiffres + raccourcis ──
-                  Mise en page pilotée par .hero-meta / .hero-shortcuts
-                  (globals.css) : grille de 3 sur mobile, rangée dès lg. */}
-              <div data-hero-item className="hero-meta">
-                <div className="hero-stats">
-                  {/* Espèces référencées */}
-                  <div className="hero-stat">
-                    <span className="hero-stat__value">{String(allPlants.length).padStart(2, "0")}</span>
-                    <span className="hero-stat__label">{t("statsSpeciesLabel")}</span>
-                  </div>
-
-                  <span aria-hidden="true" className="hero-stats__rule" />
-
-               
-                </div>
-
-                <div className="hero-shortcuts">
-                  {/* Calendrier — le bandeau porte le numéro du mois */}
-                  <HeroShortcut
-                    href="/calendrier"
-                    icon={CalendarLeafIcon}
-                    badge={String(currentMonth).padStart(2, "0")}
-                    eyebrow={tc("eyebrow")}
-                    label={tc(`months.${currentMonth}`)}
-                  />
-
-                  {/* Assistant — la pastille vivante signale un outil actif */}
-                  <HeroShortcut
-                    href="/assistant?mode=problem"
-                    icon={StethoscopeMark}
-                    dot
-                    eyebrow={td("eyebrow")}
-                    label={td("problemStep")}
-                  />
-
-                  {/* Pépinières — le bandeau porte le nombre de lieux référencés */}
-                  {hasNurseries && (
-                    <HeroShortcut
-                      href="/marketplace"
-                      icon={GreenhouseIcon}
-                      badge={nurseryTotal > 0 ? String(nurseryTotal).padStart(2, "0") : undefined}
-                      eyebrow={t("nurseriesEyebrow")}
-                      label={t("nurseriesShortcutLabel")}
-                    />
-                  )}
-                </div>
-              </div>
+              <p data-hero-item className="hx-count">
+                <b>{allPlants.length}</b> {t("statsSpeciesLabel")}
+              </p>
             </div>
+
+            <nav data-hero-item className="hx-tags">
+              <HeroShortcut href="/calendrier" icon={CalendarLeafIcon} eyebrow={tc("eyebrow")} label={tc(`months.${currentMonth}`)} />
+              <HeroShortcut href="/assistant?mode=problem" icon={StethoscopeMark} eyebrow={td("eyebrow")} label={td("problemStep")} />
+              {hasNurseries && (
+                <HeroShortcut href="/marketplace" icon={GreenhouseIcon} badge={nurseryTotal > 0 ? nurseryTotal : undefined} eyebrow={t("nurseriesEyebrow")} label={t("nurseriesShortcutLabel")} />
+              )}
+            </nav>
           </div>
         </section>
 
@@ -703,7 +601,7 @@ export default function HomeView({
             Colonne droite : 2 tuiles si aucune plante potagère, 3 sinon.
             Sur mobile, la 3e tuile (edible) prend toute la largeur pour
             éviter une case orpheline à côté d'un vide. */}
-        <section className="py-20 md:py-36 px-6 md:px-margin-desktop max-w-container-max mx-auto">
+        <section className="py-12 md:py-36 px-6 md:px-margin-desktop max-w-container-max mx-auto">
           {/* MOBILE : une seule colonne, les 4 tuiles empilées. Deux colonnes
               sur petit écran donnaient des voisines de hauteurs inégales et
               des trous — l'empilement est plus lisible et plus généreux.
@@ -874,7 +772,7 @@ export default function HomeView({
         />
 
         {/* ── N° 03 · Nouveautés ── */}
-        <section className="py-20 md:py-28 bg-surface-container-lowest">
+        <section className="py-12 md:py-28 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
             <SectionHeader
               n={3}
@@ -897,7 +795,7 @@ export default function HomeView({
         <CommunityPreview posts={communityPosts} plants={plantOptions} />
 
         {/* ── N° 05 · Intérieur ── */}
-        <section className="py-20 md:py-36 bg-background">
+        <section className="py-12 md:py-36 bg-background">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
             <SectionHeader
               n={5}
@@ -911,7 +809,7 @@ export default function HomeView({
         </section>
 
         {/* ── N° 06 · Extérieur ── */}
-        <section className="py-20 md:py-36 bg-surface-container-lowest">
+        <section className="py-12 md:py-36 bg-surface-container-lowest">
           <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
             <SectionHeader
               n={6}
@@ -926,7 +824,7 @@ export default function HomeView({
 
         {/* ── N° 07 · Potager & Fruitiers ── */}
         {hasEdible && (
-          <section className="py-20 md:py-36 bg-background">
+          <section className="py-12 md:py-36 bg-background">
             <div className="px-6 md:px-margin-desktop max-w-container-max mx-auto">
               <SectionHeader
                 n={7}
@@ -941,7 +839,7 @@ export default function HomeView({
         )}
 
         {/* ── Citation philosophie ── */}
-        <section className="relative py-24 md:py-40 bg-primary text-center overflow-hidden">
+        <section className="relative py-14 md:py-40 bg-primary text-center overflow-hidden">
           <div
             aria-hidden="true"
             className="absolute inset-0 opacity-[0.04]"
